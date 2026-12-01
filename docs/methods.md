@@ -1,0 +1,162 @@
+# Methods, checks and limits
+
+How the forecasts in the [README](../README.md) were built and tested: targets, inputs, data
+splits, baselines, the treatment of missing data, sensitivity checks and limits.
+
+## Set-up
+
+**Target.** A cell is in vegetation drought when its Vegetation Condition Index is below 0.35
+(Kogan's moderate-or-worse class). I compute VCI from MODIS NDVI per cell and calendar month,
+after removing each cell's long-term NDVI trend; without that, the greening of the region since
+2001 turns early years into droughts.
+
+**Inputs at the issue month.** Current VCI and its last two months; SPEI at 1, 3, 6 and 12 months
+(CHIRPS rainfall minus TerraClimate reference evapotranspiration); SPI-3; soil moisture, maximum
+temperature and VPD anomalies; PDSI; and the calendar month.
+
+**Two additions.**
+
+* *Drought memory*: for each cell, the SPEI period that best tracks its vegetation (1, 3, 6 or 12
+  months), how strongly, and how often the cell stays green through drought. All three are
+  estimated on the training years only.
+* *Storage*: the GRACE/GRACE-FO water-storage anomaly and its three-month change, lagged by two
+  months because that is roughly how long the data take to appear.
+
+**Splits.** Train 2002–2015, validation 2016–2018 (used to choose model size, whether to include
+storage, and how to treat missing GRACE months), test 2019–2024. Standardisation, VCI ranges and
+the per-cell traits are fitted on 2001–2015, so nothing from the validation or test years reaches
+the inputs.
+
+**Baselines.** Persistence ("next month looks like this month") and seasonal climatology (the
+drought frequency for that cell and month in the training years). A forecast that cannot beat
+persistence is not useful, however good its accuracy looks.
+
+
+## Where the gains come from
+
+I resampled whole cells 500 times to check which gains are real (`scripts/bootstrap_gains.py`).
+Drought memory clearly helps: it adds 0.044 in Brier skill at six months (95% interval 0.028–0.062) and 0.017
+at three. GRACE storage adds a little at three months (+0.013, 0.008–0.018) and loses at six
+(−0.038, −0.048 to −0.026).
+
+That last result is a correction. An earlier version of this repository reported a six-month gain
+from storage. It came partly from interpolating short GRACE gaps, which quietly used a month of
+storage data that a forecaster would not yet have had. With the look-ahead removed, the gain
+disappears. The operational forecast still includes storage, because the validation years favoured
+it at every lead; at six months the model with drought memory alone scores better on the test
+years (0.28 against 0.24).
+
+## Checks
+
+**The test is clean, but short.** Every score in the README comes from 2019–2024, years the models
+never saw, with all inputs fitted on 2001–2015. Six years with a long Maghreb drought in the
+middle is still a small sample. I report confidence intervals where I can.
+
+**The drought threshold does not change the story.** With VCI thresholds of 0.25, 0.35 and 0.45,
+the model beats persistence by 0.17–0.20 at one month, 0.25–0.29 at three months and 0.25–0.32 at
+six months in Brier skill (`outputs/tables/sensitivity_threshold.csv`).
+
+**Against real harvests the picture is more modest.** I compared the forecast issued in January
+for April with FAOSTAT wheat and barley yields in rain-fed countries, 2019–2023, keeping only
+figures FAO marks as official (29 country-years). A higher drought probability goes with lower
+yields (Spearman ρ = −0.45). January's own vegetation condition does better (ρ = −0.57), so for
+harvest losses the model adds nothing over current conditions in this sample. Twenty-nine
+country-years cannot settle this either way. Until a longer test says otherwise, the forecasts are
+best seen as early warning of vegetation stress, not yield forecasts
+(`scripts/validate_yields.py`).
+
+**Inputs are screened.** NDVI is masked with the MODIS quality band and single-month spikes are
+removed (`src/mena_ew/quality.py`; details in the companion repository).
+
+**Missing data.** A forecast cannot use what has not happened yet, and that rules out most
+gap-filling methods. The companion repository benchmarks them for monitoring: a boosted model is
+best for NDVI, linear interpolation for short GRACE gaps and EOFs with singular spectrum analysis
+for long ones, but all three use later months. Here, NDVI gaps (0.24% of months) are filled from
+the same month in neighbouring cells, and months that were filled are never scored as targets. For
+GRACE I compared four treatments that a live system could use, and two that look ahead, through
+the full model (`scripts/missing_data_options.py`, `outputs/tables/missing_data_options.csv`). The
+live ones include the best long-gap method that uses no later months in the companion benchmark:
+the storage field's leading EOFs regressed on the same month's climate, fitted on 2002–2015.
+
+![Treating missing GRACE months](../outputs/figures/missing_data_options.png)
+
+| GRACE gaps | Usable live? | Validation 2016–18 | Rolling check 2010–18 | Test, 6 months |
+|---|---|---|---|---|
+| repeat the last observed month | yes | 0.263 | 0.203 | 0.21 |
+| leave empty (the trees handle it) | yes | 0.260 | 0.199 | 0.24 |
+| EOFs regressed on climate | yes | 0.248 | 0.195 | 0.26 |
+| boosted trees on climate | yes | 0.247 | 0.196 | 0.26 |
+| interpolate gaps up to 2 months (earlier version) | no | 0.263 | | 0.27 |
+| interpolate all gaps | no | 0.266 | | 0.25 |
+
+Brier skill, mean of the 1-, 3- and 6-month leads, except the last column. The rolling check
+trains up to 2009, 2012 and 2015 and scores the three years after each
+(`outputs/tables/missing_data_cv.csv`). Both the validation years and the rolling check pick the
+same treatment, so the forecasts repeat the last observed month. The margins are small: under 0.01
+between the live options. On the test years the climate-based fills do better at six months
+(0.26 against 0.21), and the best test score belongs to a method that looks ahead. Nine years
+of checks cannot separate the live options, so treat the storage features as unproven at six
+months.
+
+One more lesson: my first attempt modelled the gaps with a quadratic trend fitted on 2002–2015.
+Extrapolated to 2018, it ran away and cut six-month skill to 0.21. The trend is now linear
+whenever a fit has to reach past its own data.
+
+**Inputs were checked independently** in the companion repository. Drought indices were compared
+with ERA5-Land, with an irrigation map, with FAOSTAT yields over 2001–2023, and across GRACE
+solutions and their uncertainties. See its [validation
+section](https://github.com/Inesgas/mena-drought-risk-mapping#how-far-the-results-can-be-trusted).
+
+This is an open, reproducible analysis, not a peer-reviewed or operational system.
+
+## Limits
+
+* Six test years, with a long Maghreb drought in the middle, are a short record for judging rare
+  events. The country results rest on a few dozen months each.
+* The drought target is a vegetation index, not crop yields, and the short yield test above does
+  not yet show added value for harvests. Triggers should not be used for money on this basis.
+* The models use observed conditions only. Adding seasonal climate forecasts (ECMWF SEAS5, or the
+  C3S multi-model ensemble) should extend the useful lead in rain-fed areas.
+* In Syria after 2012, part of the vegetation loss reflects farmland abandoned during the
+  conflict.
+
+## Repository contents
+
+The input tables in `data/` come from Google Earth Engine, exported with the notebooks in the
+[risk-mapping repository](https://github.com/Inesgas/mena-drought-risk-mapping).
+
+```
+src/mena_ew/
+    indices.py     SPEI, SPI and detrended VCI, standardised per cell and calendar month
+    features.py    issue-month features, drought memory, GRACE storage with reporting latency
+    evaluation.py  skill scores, relative economic value, trigger hit rate and false alarms
+    grid_maps.py   cell maps
+    quality.py     MODIS QA screening, spike removal, completeness
+    gapfill.py     gap filling (shared with the risk-mapping repository)
+    imputers.py    EOF, SSA, MICE and other imputers used by gapfill.py
+scripts/run_forecasts.py
+scripts/bootstrap_gains.py
+scripts/sensitivity.py
+scripts/validate_yields.py
+scripts/missing_data_options.py
+```
+
+## References
+
+* Gallear, Valadares Galdos, Zeri and Hartley (2025). Evaluation of machine learning approaches
+  for large-scale agricultural drought forecasts. *Natural Hazards and Earth System Sciences*, 25,
+  1521. https://doi.org/10.5194/nhess-25-1521-2025
+* Guimarães Nobre, G., Towner, J., Nhantumbo, B., et al. (2024). Ready, Set & Go! An anticipatory
+  action system against droughts. *Natural Hazards and Earth System Sciences*, 24, 4661.
+  https://doi.org/10.5194/nhess-24-4661-2024
+* Kogan, F. N. (1995). Application of vegetation index and brightness temperature for drought
+  detection. *Advances in Space Research*, 15(11).
+* Richardson, D. S. (2000). Skill and relative economic value of the ECMWF ensemble prediction
+  system. *Quarterly Journal of the Royal Meteorological Society*, 126.
+* Vicente-Serrano, S. M., Beguería, S., López-Moreno, J. I. (2010). A multiscalar drought index
+  sensitive to global warming: the SPEI. *Journal of Climate*, 23(7).
+
+Data: MODIS, CHIRPS, TerraClimate and GRACE/GRACE-FO through Google Earth Engine; map outlines
+from Natural Earth (public domain).
+
+Ines Gasmi · [ines-gasmi.netlify.app](https://ines-gasmi.netlify.app)

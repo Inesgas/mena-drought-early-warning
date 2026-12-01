@@ -1,0 +1,7 @@
+numpy
+pandas>=2.0
+scipy
+scikit-learn
+matplotlib
+pyarrow
+pytest
