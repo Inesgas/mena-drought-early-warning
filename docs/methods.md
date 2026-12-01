@@ -35,9 +35,9 @@ persistence is not useful, however good its accuracy looks.
 ## Where the gains come from
 
 I resampled whole cells 500 times to check which gains are real (`scripts/bootstrap_gains.py`).
-Drought memory clearly helps: it adds 0.044 in Brier skill at six months (95% interval 0.028–0.062) and 0.017
-at three. GRACE storage adds a little at three months (+0.013, 0.008–0.018) and loses at six
-(−0.038, −0.048 to −0.026).
+Drought memory clearly helps: it adds 0.044 in Brier skill at six months (95% interval
+0.028–0.062) and 0.017 at three. GRACE storage adds a little at three months (+0.013, 0.008–0.018)
+and loses at six (−0.038, −0.048 to −0.026).
 
 That last result is a correction. An earlier version of this repository reported a six-month gain
 from storage. It came partly from interpolating short GRACE gaps, which quietly used a month of
@@ -45,6 +45,34 @@ storage data that a forecaster would not yet have had. With the look-ahead remov
 disappears. The operational forecast still includes storage, because the validation years favoured
 it at every lead; at six months the model with drought memory alone scores better on the test
 years (0.28 against 0.24).
+
+## Further analyses
+
+`scripts/insights.py` adds six analyses on top of the tested forecasts:
+
+* **Outlook.** The operational model, refitted on all years with known outcomes (2002–2024), is
+  run on the last month in the data (December 2024) for leads of 1, 3 and 6 months
+  (`outputs/tables/outlook_cells.csv`, `outlook_by_country.csv`).
+* **Case studies.** Country means of the test-year forecasts at each lead against the observed
+  share of vegetated land in drought. An onset is a month with at least 40% of the land in drought
+  after three months below that; the warning time is the longest lead whose forecast for that
+  month was already 0.5 or more (`case_studies_onsets.csv`).
+* **Calibration.** Reliability in ten probability bands on the test years, summarised by the
+  expected calibration error (`calibration.csv`, `calibration_error.csv`).
+* **Importance.** Permutation importance on the test years, scrambling groups of related inputs
+  together and sharing the loss of Brier score between groups, for all land and for the thirds of
+  cells that most and least often stayed green through drought (`importance.csv`).
+* **Crop window.** For each cropland cell (cropland fraction at least 5%), the target is mean
+  detrended VCI below 0.35 over March and April. One model per issue month (October to February)
+  is trained with each harvest year 2003–2024 left out in turn. Country triggers fire when the
+  mean probability over a country's cropland reaches 0.5; a drought season is one with at least
+  40% of the cropland in drought. The harvest check uses official FAOSTAT wheat and barley yields,
+  detrended per country, with a loss year defined as 15% or more below trend (`season_skill.csv`,
+  `season_triggers.csv`, `season_vs_harvest.csv`). Per-cell traits are estimated on 2001–2015, so
+  for harvest years up to 2015 they include the left-out year; the effect is small but makes those
+  years slightly optimistic.
+* **Transferability.** For each country with at least eight vegetated cells, the three-month model
+  is retrained without that country and scored on its test years (`transferability.csv`).
 
 ## Checks
 
@@ -93,10 +121,9 @@ Brier skill, mean of the 1-, 3- and 6-month leads, except the last column. The r
 trains up to 2009, 2012 and 2015 and scores the three years after each
 (`outputs/tables/missing_data_cv.csv`). Both the validation years and the rolling check pick the
 same treatment, so the forecasts repeat the last observed month. The margins are small: under 0.01
-between the live options. On the test years the climate-based fills do better at six months
-(0.26 against 0.21), and the best test score belongs to a method that looks ahead. Nine years
-of checks cannot separate the live options, so treat the storage features as unproven at six
-months.
+between the live options. On the test years the climate-based fills do better at six months (0.26
+against 0.21), and the best test score belongs to a method that looks ahead. Nine years of checks
+cannot separate the live options, so treat the storage features as unproven at six months.
 
 One more lesson: my first attempt modelled the gaps with a quadratic trend fitted on 2002–2015.
 Extrapolated to 2018, it ran away and cut six-month skill to 0.21. The trend is now linear
@@ -139,6 +166,7 @@ scripts/bootstrap_gains.py
 scripts/sensitivity.py
 scripts/validate_yields.py
 scripts/missing_data_options.py
+scripts/insights.py
 ```
 
 ## References

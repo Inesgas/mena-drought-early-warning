@@ -1,0 +1,53 @@
+country,onset,warned_months_ahead
+Egypt,2020-05,0
+Egypt,2020-11,0
+Egypt,2021-03,0
+Egypt,2022-05,0
+Egypt,2023-05,0
+Egypt,2023-10,0
+Egypt,2024-05,0
+Iran,2020-11,0
+Iran,2021-04,0
+Iran,2023-09,0
+Iran,2024-11,0
+Iraq,2020-11,0
+Iraq,2021-11,6
+Iraq,2023-11,0
+Iraq,2024-11,0
+Jordan,2019-12,0
+Jordan,2021-11,0
+Jordan,2022-11,0
+Jordan,2023-10,0
+Jordan,2024-11,0
+Lebanon,2019-10,0
+Lebanon,2020-10,0
+Lebanon,2021-06,0
+Lebanon,2022-04,0
+Lebanon,2023-10,0
+Lebanon,2024-10,0
+Libya,2019-11,0
+Libya,2021-03,0
+Libya,2022-06,0
+Libya,2023-04,0
+Mauritania,2021-07,0
+Mauritania,2023-08,0
+Mauritania,2024-12,0
+Oman,2023-07,0
+Palestine,2019-11,0
+Palestine,2021-11,0
+Palestine,2022-10,0
+Palestine,2023-10,0
+Palestine,2024-11,0
+Saudi Arabia,2019-05,0
+Saudi Arabia,2021-05,0
+Saudi Arabia,2022-05,0
+Saudi Arabia,2023-06,0
+Saudi Arabia,2024-06,0
+Sudan,2023-09,0
+Syria,2019-12,0
+Syria,2021-11,6
+Syria,2022-10,6
+Syria,2024-11,0
+Tunisia,2020-02,0
+Tunisia,2020-08,6
+Yemen,2022-06,0

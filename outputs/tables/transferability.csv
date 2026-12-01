@@ -1,0 +1,12 @@
+country,cells,bss_trained_with_country,bss_country_left_out,bss_persistence
+Egypt,9,-0.008,-0.054,-1.025
+Iraq,22,0.082,0.065,-0.508
+Iran,78,0.086,0.026,-0.507
+Syria,13,0.089,0.069,-0.339
+Mauritania,17,0.181,0.135,-0.317
+Sudan,37,0.297,0.269,0.131
+Tunisia,8,0.461,0.449,0.209
+Yemen,9,0.489,0.418,0.649
+Saudi Arabia,12,0.563,0.388,0.458
+Morocco,32,0.725,0.718,0.63
+Algeria,29,0.765,0.708,0.716
