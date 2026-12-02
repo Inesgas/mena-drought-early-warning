@@ -231,14 +231,20 @@ def season_features(d, cells, cn, month):
 
     now = q[q.sm == sm]
     rain = q.groupby(["country", "hy", "cell_id"]).rainfall.sum().reset_index().assign(w=lambda x: x.cell_id.map(w))
+    spring = q[q.sm >= 5]  # February onward
     X = pd.DataFrame({"rain_cum": wavg(rain, "rainfall"), "spei_6": wavg(now, "spei_6"),
-                      "soil_z": wavg(now, "soil_z"), "vci_1deg": wavg(now, "vci")})
+                      "soil_z": wavg(now, "soil_z"), "vci_1deg": wavg(now, "vci"),
+                      "spei_3": wavg(now, "spei_3"), "spei_12": wavg(now, "spei_12"), "tws": wavg(now, "tws_z"),
+                      "tmax": wavg(spring, "tmax_z") if len(spring) else np.nan,
+                      "vpd": wavg(spring, "vpd_z") if len(spring) else np.nan})
     c = cn[cn.cell_id.isin(crop.index)]
     c = season(c.assign(year=c.date.dt.year), c.date.dt.month)
     c = c[(c.sm <= sm) & (c.sm >= 4)].assign(country=lambda x: x.cell_id.map(crop.country), w=lambda x: x.cell_id.map(w))
     X["cvci_mean"] = wavg(c, "cvci")
     X["cz_now"] = wavg(c[c.date.dt.month == month], "cz")
     X["cvci_now"] = wavg(c[c.date.dt.month == month], "cvci")
+    peak = c.dropna(subset=["cz"]).groupby(["country", "hy", "cell_id"]).cz.max().reset_index().assign(w=lambda x: x.cell_id.map(w))
+    X["cz_peak"] = wavg(peak, "cz")
     return X.reset_index().rename(columns={"hy": "year"})
 
 
