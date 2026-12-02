@@ -25,8 +25,8 @@ where data are scarce.
   all its skill there (Morocco 0.72 instead of 0.73, Tunisia 0.45 instead of 0.46), which matters
   for countries with little ground data.
 * **Blending with current conditions doubles six-month skill.** Learning country by country when
-  to trust the model and when to trust "same as now" lifts six-month skill from 0.11 to 0.21, with
-  the largest gains in Morocco, Algeria and Yemen.
+  to trust the model and when to trust "same as now" nearly doubles six-month skill in a
+  like-for-like test (0.11 to 0.21), with the largest gains in Morocco, Algeria and Yemen.
 * **Irrigation is the limit.** Six-month skill falls from 0.44 on mostly rain-fed land to 0.13
   where irrigation keeps vegetation green, and weather-based triggers should not be used for Egypt
   or Saudi Arabia.
@@ -100,9 +100,10 @@ nowhere else. The approach can be extended to countries with little ground data.
 * **Blending with "same as now" where it is hard to beat.** In long, stable droughts such as the
   Maghreb's since 2020, or where vegetation barely changes, as in Yemen, simply assuming nothing
   changes is a strong forecast. Learning, country by country from nine out-of-sample years
-  (2010–2018), how much to trust the model and how much to trust current conditions doubles
-  six-month skill across the region (Brier skill 0.11 to 0.21). It lifts Morocco from 0.33 to
-  0.64, Algeria from 0.41 to 0.73 and Yemen from 0.22 to 0.53; elsewhere it changes little.
+  (2010–2018), how much to trust the model and how much to trust current conditions nearly doubles
+six-month skill across the region (Brier skill 0.11 to 0.21, scored against the 2002–2018
+climatology, so lower than in the main table). It lifts Morocco from 0.33 to 0.64, Algeria from
+0.41 to 0.73 and Yemen from 0.22 to 0.53; elsewhere it changes little.
 * **Telling the model where land is irrigated.** Adding the mapped irrigated share and how green a
   place stays in its dry season helps most in countries the model has never seen: Yemen rises from
   0.42 to 0.55 and Saudi Arabia from 0.39 to 0.44 three months ahead. Sudan and Egypt lose a
