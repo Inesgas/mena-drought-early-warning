@@ -42,9 +42,23 @@ and loses at six (−0.038, −0.048 to −0.026).
 That last result is a correction. An earlier version of this repository reported a six-month gain
 from storage. It came partly from interpolating short GRACE gaps, which quietly used a month of
 storage data that a forecaster would not yet have had. With the look-ahead removed, the gain
-disappears. The operational forecast still includes storage, because the validation years favoured
-it at every lead; at six months the model with drought memory alone scores better on the test
-years (0.28 against 0.24).
+disappears.
+
+## Choosing the operational model
+
+For each lead the operational model is the one with the lowest Brier score on the validation years
+2016–2018, among boosted trees with drought memory, boosted trees with memory and storage, and a
+random forest on the same inputs as the latter (missing storage values filled with training
+medians inside the pipeline). A tuning check (`scripts/model_check.py`, `model_check.csv`) compared,
+on the same validation years, 16 boosted-tree settings (learning rate, tree size, minimum leaf,
+L2 penalty, with early stopping), a random forest, extra trees and a logistic regression on spline
+features. At one month the settings in use were the best of all (Brier skill 0.525 on validation);
+at three months every tree model was within 0.012. At six months the random forest was best on
+validation and, scored once on the test years, also better than the boosted trees with storage
+(Brier skill 0.28 against 0.24, AUC 0.81 against 0.78), so it is the six-month model. It is less
+well calibrated than the boosted trees (calibration error 0.07 against 0.04), and its
+probabilities are more cautious: the six-month forecast for the November 2021 onset in Syria and
+Iraq fell from 55–57% to 44–46%.
 
 ## Further analyses
 

@@ -33,20 +33,20 @@ lead_months,country,cells,own_weights,model,persistence,safeguarded
 3,Iran,78,True,0.086,-0.507,0.105
 3,Oman,1,False,0.698,0.837,0.646
 3,All,277,True,0.354,0.015,0.37
-6,Mauritania,17,True,0.115,-0.76,0.102
-6,Morocco,32,True,0.333,0.582,0.643
-6,Algeria,29,True,0.413,0.68,0.727
-6,Tunisia,8,True,0.122,0.06,0.145
-6,Libya,5,True,0.17,-0.239,0.154
-6,Sudan,37,True,-0.113,-0.149,-0.0
-6,Egypt,9,True,0.103,-0.42,0.08
-6,Palestine,2,True,0.019,-1.515,-0.075
-6,Jordan,2,True,-0.184,-0.74,-0.024
-6,Lebanon,1,True,0.027,-0.698,-0.244
-6,Syria,13,True,-0.064,-0.705,-0.103
-6,Saudi Arabia,12,True,0.455,0.357,0.299
-6,Iraq,22,True,-0.201,-1.092,-0.098
-6,Yemen,9,True,0.217,0.636,0.534
-6,Iran,78,True,-0.052,-0.746,-0.052
-6,Oman,1,False,0.286,0.816,0.243
-6,All,277,True,0.109,-0.171,0.214
+6,Mauritania,17,True,0.076,-0.76,0.094
+6,Morocco,32,True,0.421,0.582,0.698
+6,Algeria,29,True,0.573,0.68,0.755
+6,Tunisia,8,True,0.36,0.06,0.328
+6,Libya,5,True,0.211,-0.239,0.213
+6,Sudan,37,True,0.08,-0.149,0.027
+6,Egypt,9,True,0.064,-0.42,0.035
+6,Palestine,2,True,-0.107,-1.515,-0.101
+6,Jordan,2,True,-0.293,-0.74,-0.046
+6,Lebanon,1,True,0.017,-0.698,-0.224
+6,Syria,13,True,-0.01,-0.705,-0.094
+6,Saudi Arabia,12,True,0.305,0.357,0.29
+6,Iraq,22,True,-0.114,-1.092,-0.085
+6,Yemen,9,True,0.308,0.636,0.537
+6,Iran,78,True,-0.006,-0.746,-0.044
+6,Oman,1,False,0.355,0.816,0.268
+6,All,277,True,0.187,-0.171,0.239

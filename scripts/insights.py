@@ -43,7 +43,11 @@ GROUPS = {
 MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"]
 
 
-def model(n=300):
+def model(lead=None, n=300):
+    """The operational model for a lead time: the family chosen on the validation years in
+    run_forecasts.py (boosted trees or a random forest)."""
+    if lead is not None and R.operational(lead).startswith("rf"):
+        return R.forest()
     return HistGradientBoostingClassifier(max_iter=n, learning_rate=0.05, max_leaf_nodes=31,
                                           l2_regularization=1.0, random_state=0)
 
@@ -79,7 +83,7 @@ def outlook(d, cells, backdrop):
     for h in R.LEADS:
         y = target(d, h)
         m = y.notna()
-        mod = model().fit(d.loc[m, COLS], y[m])
+        mod = model(h).fit(d.loc[m, COLS], y[m])
         now = d[d.date == last]
         rows.append(pd.DataFrame({"cell_id": now.cell_id.values, "lead_months": h,
                                   "target_month": (last + pd.DateOffset(months=h)).strftime("%Y-%m"),
@@ -232,7 +236,7 @@ def importance(d, repeats=3, sample=25000, seed=0):
         y = target(d, h)
         m = y.notna()
         clim = y[tr & m].groupby([d.cell_id, d.month]).mean()
-        mod = model().fit(d.loc[tr & m, COLS], y[tr & m])
+        mod = model(h).fit(d.loc[tr & m, COLS], y[tr & m])
         for part in ("all", "mostly rain-fed", "mostly irrigated"):
             sel = te & m & ((buff == part) if part != "all" else True)
             idx = d.index[sel]
@@ -303,7 +307,7 @@ def season(d, cells):
         t = t[t.year.between(2003, 2024)]
         for yr in sorted(t.year.unique()):
             trn, tst = t[t.year != yr], t[t.year == yr]
-            mod = model(200).fit(trn[COLS], trn.y)
+            mod = model(n=200).fit(trn[COLS], trn.y)
             cl = trn.groupby("cell_id").y.mean()
             rows.append(pd.DataFrame({"issue": MONTHS[mon - 1], "year": yr, "cell_id": tst.cell_id.values,
                                       "y": tst.y.values, "p": mod.predict_proba(tst[COLS])[:, 1],
@@ -417,12 +421,12 @@ def transfer(d, cells, min_cells=8, lead=3):
     tm = ((d.month - 1 + lead) % 12) + 1
     clim = pd.Series(pd.MultiIndex.from_arrays([d.cell_id, tm]).map(y[tr & m].groupby([d.cell_id, tm]).mean()),
                      index=d.index).fillna(y[tr & m].mean())
-    full = model().fit(d.loc[tr & m, COLS], y[tr & m])
+    full = model(lead).fit(d.loc[tr & m, COLS], y[tr & m])
     rows = []
     counts = cells.country.value_counts()
     for c in counts[counts >= min_cells].index:
         inside = d.country == c
-        out = model().fit(d.loc[tr & m & ~inside, COLS], y[tr & m & ~inside])
+        out = model(lead).fit(d.loc[tr & m & ~inside, COLS], y[tr & m & ~inside])
         s = te & m & inside
         if y[s].nunique() < 2:
             continue

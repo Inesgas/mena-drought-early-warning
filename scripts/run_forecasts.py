@@ -1,6 +1,6 @@
 """Train, evaluate and map the drought forecasts; results go to outputs/.
 
-Train 2002-2015, validation 2016-2018 (model size), test 2019-2024. All standardisation,
+Train 2002-2015, validation 2016-2018 (model size and choice of model), test 2019-2024. All standardisation,
 VCI ranges and per-cell traits are fitted on 2001-2015, so nothing from the validation or
 test years leaks into the inputs.
 """
@@ -12,9 +12,11 @@ from pathlib import Path
 import matplotlib.pyplot as plt
 import numpy as np
 import pandas as pd
-from sklearn.ensemble import HistGradientBoostingClassifier
+from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
+from sklearn.impute import SimpleImputer
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import brier_score_loss
+from sklearn.pipeline import make_pipeline
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
@@ -39,6 +41,20 @@ def gbm(X_tr, y_tr, X_va, y_va, X_fit, y_fit):
                                            l2_regularization=1.0, early_stopping=False, random_state=0).fit(X_fit, y_fit)
     model.validation_brier_ = best
     return model
+
+
+def forest():
+    """Random forest settings from scripts/model_check.py. Missing inputs (storage before GRACE and
+    in its gaps) are filled with medians learnt from the data the forest is fitted on."""
+    return make_pipeline(SimpleImputer(strategy="median"),
+                         RandomForestClassifier(n_estimators=200, min_samples_leaf=20, max_features=0.4, n_jobs=-1, random_state=0))
+
+
+def operational(lead: int):
+    """The model family chosen for a lead time on the validation years (operational_model.csv)."""
+    f = TAB / "operational_model.csv"
+    name = pd.read_csv(f).set_index("lead_months").operational_model.get(lead, "gbm") if f.exists() else "gbm"
+    return name
 
 
 # Gap filling for forecasting must not look ahead. The risk-mapping benchmark found a boosted model
@@ -118,8 +134,14 @@ def main():
             model = gbm(d.loc[tr & m, cols], y[tr & m], d.loc[va & m, cols], y[va & m], d.loc[fit, cols], y[fit])
             p[name] = pd.Series(model.predict_proba(d[cols])[:, 1], index=d.index)
             vb[(h, name)] = model.validation_brier_
-        # the operational forecast: with or without storage, whichever did better on the validation years
-        cands = [n for n in ("gbm_memory", "gbm_memory_storage") if (h, n) in vb]
+        if storage is not None:  # a random forest on the same inputs, the strongest alternative in model_check.py
+            cols = F.BASE + F.MEMORY + F.STORAGE
+            rf = forest().fit(d.loc[tr & m, cols], y[tr & m])
+            vb[(h, "rf_memory_storage")] = brier_score_loss(y[va & m], rf.predict_proba(d.loc[va & m, cols])[:, 1])
+            rf = forest().fit(d.loc[(tr | va) & m, cols], y[(tr | va) & m])
+            p["rf_memory_storage"] = pd.Series(rf.predict_proba(d[cols])[:, 1], index=d.index)
+        # the operational forecast: whichever model did best on the validation years
+        cands = [n for n in ("gbm_memory", "gbm_memory_storage", "rf_memory_storage") if (h, n) in vb]
         pick = min(cands, key=lambda n: vb[(h, n)])
         chosen.append((h, pick))
         p["best"] = p[pick]
@@ -139,7 +161,7 @@ def main():
     P["buffering"] = pd.qcut(P.green_share, 3, labels=["low", "medium", "high"])
     rows = []
     for (lead, b), q in P.dropna(subset=["buffering"]).groupby(["lead", "buffering"], observed=True):
-        for name in [c for c in ("clim", "persist", "gbm", "gbm_memory", "gbm_memory_storage") if c in q]:
+        for name in [c for c in ("clim", "persist", "gbm", "gbm_memory", "gbm_memory_storage", "rf_memory_storage", "best") if c in q]:
             rows.append((lead, b, name, 1 - brier_score_loss(q.y, q[name]) / brier_score_loss(q.y, q.clim)))
     pd.DataFrame(rows, columns=["lead_months", "irrigation_buffering", "model", "bss_vs_clim"]).round(3).to_csv(TAB / "skill_by_buffering.csv", index=False)
 
@@ -178,9 +200,10 @@ def main():
 def figures(skill, hz, val, cells, best):
     style()
     names = {"persist": "Persistence", "logistic": "Logistic regression", "gbm": "Gradient boosting",
-             "gbm_memory": "+ drought memory", "gbm_memory_storage": "+ memory + GRACE storage"}
+             "gbm_memory": "+ drought memory", "gbm_memory_storage": "+ memory + GRACE storage",
+             "rf_memory_storage": "Random forest, same inputs"}
     colours = {"persist": "#b9b2a5", "logistic": "#9cbcd0", "gbm": "#5a8fb5", "gbm_memory": "#1f6f8b",
-               "gbm_memory_storage": "#0b2f4a"}
+               "gbm_memory_storage": "#0b2f4a", "rf_memory_storage": "#c98a3d"}
     models = [m for m in names if m in set(skill.model)]
     fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.8), gridspec_kw={"wspace": 0.28})
     for ax, metric, title in ((axes[0], "bss_vs_clim", "Brier skill score against seasonal climatology"),

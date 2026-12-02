@@ -87,11 +87,11 @@ def safeguard(d, cells):
                          index=d.index).fillna(y[tr_all & m].mean())
         oos = []
         for end, (a0, b0) in folds:
-            mf = I.model().fit(d.loc[d.year.between(2002, end) & m, I.COLS], y[d.year.between(2002, end) & m])
+            mf = I.model(h).fit(d.loc[d.year.between(2002, end) & m, I.COLS], y[d.year.between(2002, end) & m])
             idx = d.index[d.year.between(a0, b0) & m]
             oos.append(pd.Series(mf.predict_proba(d.loc[idx, I.COLS])[:, 1], index=idx))
         pv = pd.concat(oos)
-        m2 = I.model().fit(d.loc[tr_all & m, I.COLS], y[tr_all & m])
+        m2 = I.model(h).fit(d.loc[tr_all & m, I.COLS], y[tr_all & m])
         pt = pd.Series(m2.predict_proba(d.loc[te & m, I.COLS])[:, 1], index=d.index[te & m])
         glob = LogisticRegression(C=1.0).fit(feats(pv.index, pv), y[pv.index])
         out = pd.Series(index=pt.index, dtype=float)
@@ -138,8 +138,8 @@ def irrigation(d, cells, lead=3):
     with_irr = I.COLS + IRR
     rows = []
     counts = cells.country.value_counts()
-    full0 = I.model().fit(d.loc[tr & m, I.COLS], y[tr & m])
-    full1 = I.model().fit(d.loc[tr & m, with_irr], y[tr & m])
+    full0 = I.model(lead).fit(d.loc[tr & m, I.COLS], y[tr & m])
+    full1 = I.model(lead).fit(d.loc[tr & m, with_irr], y[tr & m])
     s_all = te & m
     rows.append({"country": "All", "trained_with": bss(y[s_all], full0.predict_proba(d.loc[s_all, I.COLS])[:, 1], clim[s_all]),
                  "trained_with_irr": bss(y[s_all], full1.predict_proba(d.loc[s_all, with_irr])[:, 1], clim[s_all])})
@@ -148,8 +148,8 @@ def irrigation(d, cells, lead=3):
         s = te & m & inside
         if y[s].nunique() < 2:
             continue
-        o0 = I.model().fit(d.loc[tr & m & ~inside, I.COLS], y[tr & m & ~inside])
-        o1 = I.model().fit(d.loc[tr & m & ~inside, with_irr], y[tr & m & ~inside])
+        o0 = I.model(lead).fit(d.loc[tr & m & ~inside, I.COLS], y[tr & m & ~inside])
+        o1 = I.model(lead).fit(d.loc[tr & m & ~inside, with_irr], y[tr & m & ~inside])
         rows.append({"country": c,
                      "trained_with": bss(y[s], full0.predict_proba(d.loc[s, I.COLS])[:, 1], clim[s]),
                      "trained_with_irr": bss(y[s], full1.predict_proba(d.loc[s, with_irr])[:, 1], clim[s]),
