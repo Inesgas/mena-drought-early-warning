@@ -75,12 +75,12 @@ For harvests the season is followed month by month. Rain so far, the water balan
 cropland-only greenness at 250 m, each measured against the country's own record, separate years
 when wheat and barley production fell 15% or more below trend from normal years with a ROC AUC of
 0.79 by the end of January, 0.84 in February, 0.87 in March and 0.93 by the end of April, a month
-or two before harvest (131 official country-years, each year left out in turn). By April it is 0.95
-or higher in Morocco, Algeria, Tunisia and Syria, 0.87 in Iran and 0.83 in Iraq.
+or two before harvest (126 official country-years, harvests 2002–2023, each year left out in turn). By April it is 0.95
+or higher in Morocco, Algeria, Tunisia and Syria, 0.84 in Iraq and 0.81 in Iran.
 
 Production is the right measure here, not yield. In the years production fell that far, about 43%
 of the shortfall on average was harvested area: fields sown and then grazed or abandoned, which a
-yield figure never records. Scored on yield the same model reaches only 0.77 by April.
+yield figure never records. Scored on yield the same model reaches 0.80 by April.
 
 ## Can the probabilities be trusted?
 
@@ -154,7 +154,7 @@ drought when at least 40% of its vegetated land is; the trigger fires above 0.5)
 * **Holds across drought definitions.** The gain over persistence holds for drought thresholds
   from mild to severe.
 * **Harvest losses are flagged before harvest.** The AUC rises from 0.79 in January (90% interval
-  0.73–0.86) to 0.93 in April (0.89–0.96), with whole years resampled. Six countries and 39 loss
+  0.73–0.86) to 0.93 in April (0.88–0.97), with whole years resampled. Six countries and 37 loss
   years are a small sample, and January skill rests mostly on rain already fallen; seasonal rainfall
   forecasts (ECMWF SEAS5) are the next addition.
 * **Storage data are still unproven at long leads.** GRACE helps at three months but not at six

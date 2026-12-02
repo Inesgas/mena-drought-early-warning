@@ -1,7 +1,8 @@
 """Which model predicts harvest losses best? A nested, leave-one-year-out comparison.
 
 Targets: official FAOSTAT wheat and barley production and yield in the rain-fed producers,
-2001-2023, at least 15% below each country's trend (improvements.harvest_targets).
+2001-2023, at least 15% below trend (improvements.harvest_series). Trends are refitted in every
+fold without the year being predicted.
 Inputs: what is known about the season by the end of January, February, March or April
 (improvements.season_features), each standardised within its country on the training years.
 
@@ -86,10 +87,10 @@ def families(cols):
         "Support vector machine": (lambda C, g: Clf(SVC(C=C, gamma=g, class_weight="balanced")),
                                    {"C": [0.3, 1, 3], "g": [0.03, 0.1, 0.3]}),
         "k nearest neighbours": (lambda k: Clf(KNeighborsClassifier(n_neighbors=k, weights="distance")), {"k": [7, 15, 25]}),
-        "Random forest": (lambda leaf: Clf(RandomForestClassifier(n_estimators=150, min_samples_leaf=leaf, max_features="sqrt",
+        "Random forest": (lambda leaf: Clf(RandomForestClassifier(n_estimators=100, min_samples_leaf=leaf, max_features="sqrt",
                                                                   class_weight="balanced", random_state=0, n_jobs=-1)),
                           {"leaf": [3, 8]}),
-        "Extra trees": (lambda leaf: Clf(ExtraTreesClassifier(n_estimators=150, min_samples_leaf=leaf, max_features="sqrt",
+        "Extra trees": (lambda leaf: Clf(ExtraTreesClassifier(n_estimators=100, min_samples_leaf=leaf, max_features="sqrt",
                                                               class_weight="balanced", random_state=0, n_jobs=-1)),
                         {"leaf": [3, 8]}),
         "Gradient boosting": (lambda lr, leaves: Clf(HistGradientBoostingClassifier(learning_rate=lr, max_iter=150, max_leaf_nodes=leaves,
@@ -122,65 +123,83 @@ def inner_best(make, grid, Z, anom, loss, years):
     return best
 
 
-def evaluate(X, cols):
-    """Outer leave-one-year-out loop. Returns out-of-sample scores for every family, for the
-    family chosen on the inner folds, and for an equal-weight average of the ranked scores of the
-    linear, kernel and tree families (also built only from training data)."""
-    fam = families(cols)
-    anom, loss, years = X.anom.to_numpy(), X.loss.to_numpy().astype(int), X.year.to_numpy()
-    scores = {k: np.full(len(X), np.nan) for k in list(fam) + ["Selected on inner folds", "Average of three families"]}
+def evaluate(X, L):
+    """Outer leave-one-year-out loop over every family and both input sets.
+
+    Within each outer fold the trend, the within-country scaling and the gap filling use the
+    training years only. Returns the out-of-sample scores of every family-and-input-set pair, of the
+    pair chosen on the inner folds, and of an equal-weight average of three families (ridge, support
+    vector machine, random forest, each on the input set its inner folds preferred), plus the
+    left-out years' own labels."""
+    sets = {"core": CORE, "full": FULL}
+    keys = [(f, k) for k in sets for f in families(sets[k])]
+    n = len(X)
+    scores = {k: np.full(n, np.nan) for k in keys + [("Selected on inner folds", "nested"), ("Average of three families", "nested")]}
+    anom_out, loss_out = np.full(n, np.nan), np.full(n, np.nan)
     chosen = []
-    for yr in np.unique(years):
+    years = X.year.to_numpy()
+    for yr in np.sort(np.unique(years)):
         tr, te = years != yr, years == yr
-        Z = M._within_country(X, pd.Series(tr, index=X.index), cols).to_numpy()
+        lab = M.fold_labels(L, X, yr)
+        anom, loss = lab.anom.to_numpy(), lab.loss.to_numpy().astype(int)
+        anom_out[te], loss_out[te] = anom[te], loss[te]
         inner = {}
-        for name, (make, grid) in fam.items():
-            auc, params = inner_best(make, grid, Z[tr], anom[tr], loss[tr], years[tr])
-            m = make(**params).fit(Z[tr], anom[tr], loss[tr])
-            scores[name][te] = m.score(Z[te])
-            inner[name] = (auc, m)
-        pick = max(inner, key=lambda k: inner[k][0])
-        chosen.append({"left_out": yr, "chosen": pick, "inner_auc": inner[pick][0]})
-        scores["Selected on inner folds"][te] = scores[pick][te]
-        # average of ranks against the training-year distribution, so each family counts equally
+        for k, cols in sets.items():
+            Z = M._within_country(X, pd.Series(tr, index=X.index), cols).to_numpy()
+            for name, (make, grid) in families(cols).items():
+                auc, params = inner_best(make, grid, Z[tr], anom[tr], loss[tr], years[tr])
+                m = make(**params).fit(Z[tr], anom[tr], loss[tr])
+                scores[(name, k)][te] = m.score(Z[te])
+                inner[(name, k)] = (auc, m, Z)
+        pick = max(inner, key=lambda q: inner[q][0])
+        chosen.append({"left_out": yr, "family": pick[0], "inputs": pick[1], "inner_auc": inner[pick][0]})
+        scores[("Selected on inner folds", "nested")][te] = scores[pick][te]
         mix = []
         for name in ("Ridge regression", "Support vector machine", "Random forest"):
-            m = inner[name][1]
-            ref = m.score(Z[tr])
-            mix.append(np.searchsorted(np.sort(ref), m.score(Z[te])) / len(ref))
-        scores["Average of three families"][te] = np.mean(mix, axis=0)
-    return scores, pd.DataFrame(chosen)
+            k = max(sets, key=lambda kk: inner[(name, kk)][0])
+            _, m, Z = inner[(name, k)]
+            ref = np.sort(m.score(Z[tr]))
+            mix.append(np.searchsorted(ref, m.score(Z[te])) / len(ref))
+        scores[("Average of three families", "nested")][te] = np.mean(mix, axis=0)
+    return scores, anom_out, loss_out.astype(bool), pd.DataFrame(chosen)
 
 
-def _ci(y, s, years, n=1000, seed=0):
-    return M._auc_ci(np.asarray(y), np.asarray(s), np.asarray(years), n=n, seed=seed)
+def audit(frames, L):
+    """What goes into the comparison: official harvest figures kept and dropped, and the share of
+    missing season inputs, by country."""
+    fao = pd.read_csv(M.DATA / "validation" / "faostat_wheat_barley.csv").assign(country=lambda x: x.Area.replace(M.I.FAO_NAMES))
+    fao = fao[fao.country.isin(M.I.RAINFED) & fao.Year.between(2001, 2023) & fao.Element.isin(["Yield", "Production"])]
+    a = fao.groupby("country").agg(records=("Value", "size"), official=("Flag", lambda f: (f == "A").sum()),
+                                   duplicates=("Year", lambda y: 0))
+    a["duplicates"] = fao.duplicated(["country", "Item", "Element", "Year"]).groupby(fao.country).sum()
+    used = L.groupby(["country", "target"]).year.nunique().unstack()
+    a = a.join(used.add_prefix("years_used_"))
+    F = frames["Apr"]
+    G = F[F.country.isin(a.index) & F.year.between(2002, 2023)]
+    miss = G[FULL].isna().groupby(G.country).mean().max(axis=1)
+    a["max_missing_input_share_april"] = miss.round(3)
+    return a.reset_index()
 
 
-def main(features: pd.DataFrame | None = None):
-    if features is None:
+def main(frames: dict | None = None):
+    if frames is None:
         import insights as I
         d, cells, _ = I.prepare()
-        cn = M.crop_ndvi_16day()
-        st = cn[cn.date.dt.year <= R.TRAIN_END].groupby(["cell_id", "doy"]).ndvi.agg(["mean", "std"])
-        cn = cn.join(st, on=["cell_id", "doy"])
-        cn["cz"] = (cn.ndvi - cn["mean"]) / cn["std"].replace(0, np.nan)
-        features = pd.concat([M.season_features(d, cells, cn, mo).assign(month=mon) for mon, mo in M.ISSUE.items()])
-    T = M.harvest_targets()
+        frames = M.harvest_season_frames(d, cells)
+    L = M.harvest_series()
+    audit(frames, L).to_csv(TAB / "harvest_audit.csv", index=False)
     rows, sel = [], []
-    for mon in M.ISSUE:
-        Fm = features[features.month == mon].drop(columns="month")
-        for target, Tt in T.groupby("target"):
-            X = Tt.merge(Fm, on=["country", "year"]).dropna(subset=["cvci_now"]).reset_index(drop=True)
-            X = X.fillna(X.median(numeric_only=True))
-            for fs, cols in (("core", CORE), ("full", FULL)):
-                sc, ch = evaluate(X, cols)
-                for name, s in sc.items():
-                    lo, hi = _ci(X.loss, s, X.year)
-                    rows.append({"target": target, "known_by_end_of": mon, "inputs": fs, "model": name,
-                                 "country_years": len(X), "loss_years": int(X.loss.sum()),
-                                 "auc": roc_auc_score(X.loss, s), "auc_5": lo, "auc_95": hi})
-                sel.append(ch.assign(target=target, known_by_end_of=mon, inputs=fs))
-                print(target, mon, fs, {k: round(roc_auc_score(X.loss, v), 3) for k, v in sc.items()}, flush=True)
+    for mon, Fm in frames.items():
+        for target, Lt in L.groupby("target"):
+            X = M.harvest_frame(Lt, Fm)
+            sc, anom, loss, ch = evaluate(X, Lt)
+            for (name, k), s in sc.items():
+                lo, hi = M._auc_ci(loss, s, X.year.to_numpy())
+                rows.append({"target": target, "known_by_end_of": mon, "model": name, "inputs": k,
+                             "country_years": len(X), "loss_years": int(loss.sum()),
+                             "auc": roc_auc_score(loss, s), "auc_5": lo, "auc_95": hi})
+            sel.append(ch.assign(target=target, known_by_end_of=mon))
+            print(target, mon, {f"{n}|{k}": round(roc_auc_score(loss, v), 3) for (n, k), v in sc.items()}, flush=True)
     O = pd.DataFrame(rows)
     O.round(3).to_csv(TAB / "harvest_models.csv", index=False)
     pd.concat(sel).round(3).to_csv(TAB / "harvest_models_selected.csv", index=False)
@@ -193,17 +212,20 @@ def plot():
     from mena_ew.grid_maps import INK, MUTED, style
     style()
     O = pd.read_csv(TAB / "harvest_models.csv")
-    fig, axes = plt.subplots(1, 2, figsize=(13, 5.6), sharey=True, gridspec_kw={"wspace": 0.06})
-    order = (O[(O.target == "production") & (O.known_by_end_of == "Apr")].groupby("model").auc.max().sort_values().index)
+    O["label"] = np.where(O.inputs == "nested", O.model, O.model + " (" + O.inputs + ")")
+    fam = O[O.inputs != "nested"]
+    # one row per family: the input set its own scores favour across months and targets
+    pref = fam.groupby(["model", "inputs"]).auc.mean().reset_index().sort_values("auc").drop_duplicates("model", keep="last")
+    keep = set(zip(pref.model, pref.inputs)) | {(m, "nested") for m in O[O.inputs == "nested"].model.unique()}
+    O = O[[(m, i) in keep for m, i in zip(O.model, O.inputs)]]
+    order = O[(O.target == "production") & (O.known_by_end_of == "Apr")].sort_values("auc").label.tolist()
     yy = np.arange(len(order))
+    fig, axes = plt.subplots(1, 2, figsize=(13.5, 6), sharey=True, gridspec_kw={"wspace": 0.06})
     for ax, target in zip(axes, ("production", "yield")):
         for mon, col, mk in (("Jan", "#b9b2a5", "o"), ("Apr", "#1f6f8b", "D")):
-            q = O[(O.target == target) & (O.known_by_end_of == mon)]
-            best_fs = q.groupby("inputs").auc.median().idxmax()
-            q = q[q.inputs == best_fs].set_index("model").loc[order]
+            q = O[(O.target == target) & (O.known_by_end_of == mon)].set_index("label").loc[order]
             ax.hlines(yy, q.auc_5, q.auc_95, color=col, lw=1.2, alpha=0.5)
-            ax.scatter(q.auc, yy, color=col, marker=mk, s=46, zorder=3,
-                       label=f"end of {'January' if mon == 'Jan' else 'April'} ({best_fs} inputs)")
+            ax.scatter(q.auc, yy, color=col, marker=mk, s=46, zorder=3, label=f"end of {'January' if mon == 'Jan' else 'April'}")
         ax.axvline(0.5, color="#c9c3b8", lw=0.8, ls=(0, (3, 3)))
         ax.set_xlim(0.45, 1.0)
         ax.set_title(f"{target.capitalize()} losses ≥ 15%", loc="left", fontsize=12)
@@ -212,11 +234,15 @@ def plot():
         ax.grid(axis="x", color="#eeeae3", lw=0.6); ax.set_axisbelow(True)
         ax.legend(frameon=False, fontsize=8.5, loc="lower left")
     axes[0].set_yticks(yy)
-    axes[0].set_yticklabels([("▸ " if m == "Selected on inner folds" else "") + m for m in order])
-    fig.suptitle("Ten model families for harvest losses, tuned and chosen without the year being predicted",
+    axes[0].set_yticklabels(order)
+    for t in axes[0].get_yticklabels():
+        if t.get_text() in ("Selected on inner folds", "Average of three families"):
+            t.set_fontweight("semibold")
+    fig.suptitle("Ten model families for harvest losses, tuned without the year being predicted",
                  x=0.01, ha="left", y=1.02, fontsize=14, fontweight="semibold", color=INK)
-    fig.text(0.01, -0.06, "Wheat and barley, official FAOSTAT figures for six rain-fed countries, 2001–2023. "
-             "\"Selected on inner folds\" picks the family and its settings on the training years only.",
+    fig.text(0.01, -0.06, "Wheat and barley, official FAOSTAT figures for six rain-fed countries, harvests 2002–2023. Core inputs: rain "
+             "so far, SPEI-6, soil moisture, cropland greenness. Full: plus heat, humidity deficit, storage and more.\n"
+             "\"Selected on inner folds\" chooses the family, its settings and the input set on the training years only.",
              fontsize=8.5, color=MUTED)
     fig.savefig(FIG / "harvest_models.png", dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
@@ -225,7 +251,8 @@ def plot():
 if __name__ == "__main__":
     if "--plot" in sys.argv:
         plot()
-    elif len(sys.argv) > 1 and sys.argv[1].endswith(".parquet"):
-        main(pd.read_parquet(sys.argv[1]))
+    elif len(sys.argv) > 1 and sys.argv[1].endswith(".pkl"):
+        import pickle
+        main(pickle.load(open(sys.argv[1], "rb")))
     else:
         main()

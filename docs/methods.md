@@ -96,16 +96,19 @@ years (0.28 against 0.24).
   converted to a VCI per cell and 16-day period on 2001–2015, and to a departure from the
   2001–2015 mean for the same period.
 * **Harvest model.** Targets are official FAOSTAT wheat and barley figures for the rain-fed
-  producers, 2001–2023, as log departures from each country's linear trend: yield (mean of the two
-  crops) and production (their sum). A loss year is one at least 15% below trend. Inputs are known
-  by the end of January, February, March or April and averaged over cropland cells weighted by
-  cropland share: rain since September, SPEI-6, soil moisture, mean 250 m cropland VCI since
-  January and the latest 250 m departure. Each is standardised within its country using the
-  training years only. A ridge regression of the departure (penalty chosen by internal
-  cross-validation) is fitted with each year left out, and the predicted departure is scored with
-  the ROC AUC; intervals resample whole years (`harvest_model.csv`, `harvest_by_country.csv`).
-  The share of production losses due to harvested area is the area departure divided by the
-  production departure, averaged over loss years (`harvest_area_share.csv`).
+  producers, 2001–2023: yield per crop, and production as the sum of both crops when both are
+  official. Estimates, imputations and figures from other organisations are dropped; a series needs
+  15 official years; there are no duplicates or zero values. A loss year is at least 15% below the
+  country's log-linear trend. Inputs are what is known by the end of January, February, March or
+  April, averaged over cropland cells weighted by cropland share: rain since September, SPEI-6, soil
+  moisture, mean 250 m cropland VCI since January and the latest 250 m departure. A 16-day
+  composite counts for a month only if it ended within it, and the 2001 harvest is left out because
+  its season began before the record. Each year is left out in turn, and within every fold the trend
+  that defines a loss, the within-country scaling, the filling of missing inputs (with the country's
+  training mean; 4% of storage values, nothing else) and the ridge penalty use the other years only.
+  Intervals resample whole years (`harvest_model.csv`, `harvest_by_country.csv`). The share of
+  production losses due to harvested area is the area departure divided by the production
+  departure, averaged over loss years (`harvest_area_share.csv`).
 
 ## Checks
 
@@ -128,10 +131,10 @@ best seen as early warning of vegetation stress, not yield forecasts
 
 **A model built for harvests does much better.** Trained directly on harvests over 2001–2023, with
 each year left out, the season-to-date model separates production losses from normal years with an
-AUC of 0.79 at the end of January and 0.93 at the end of April (131 country-years, 39 losses).
-Scored on yield the AUC is 0.70 and 0.77. The difference is harvested area: on average 43% of a
+AUC of 0.79 at the end of January and 0.93 at the end of April (126 country-years, 37 losses).
+Scored on yield the AUC is 0.69 and 0.80. The difference is harvested area: on average 43% of a
 production loss is area that was never harvested, and in Tunisia and Iraq yield barely registers
-the bad years (April AUC 0.49 and 0.40 for yield, 0.95 and 0.83 for production). Within-country
+the bad years (April AUC 0.63 and 0.35 for yield, 0.96 and 0.84 for production). Within-country
 standardisation matters because the same VCI means different things in Morocco and in Iran.
 
 **Inputs are screened.** NDVI is masked with the MODIS quality band and single-month spikes are
@@ -182,7 +185,7 @@ This is an open, reproducible analysis, not a peer-reviewed or operational syste
 * Six test years, with a long Maghreb drought in the middle, are a short record for judging rare
   events. The country results rest on a few dozen months each.
 * The monthly drought target is a vegetation index, not crop yields. The harvest model is tested on
-  six countries and 39 loss years; triggers tied to money would need a longer record and
+  six countries and 37 loss years; triggers tied to money would need a longer record and
   sub-national production data.
 * The models use observed conditions only. Adding seasonal climate forecasts (ECMWF SEAS5, or the
   C3S multi-model ensemble) should extend the useful lead in rain-fed areas.

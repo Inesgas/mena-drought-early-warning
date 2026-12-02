@@ -1,49 +1,49 @@
 target,known_by_end_of,inputs,country_years,loss_years,auc,auc_5,auc_95,spearman
-production,Jan,rain so far,131,39,0.774,0.703,0.847,0.556
-production,Jan,water balance,131,39,0.775,0.696,0.85,0.551
-production,Jan,cropland greenness,131,39,0.699,0.629,0.772,0.396
-production,Jan,water + greenness,131,39,0.793,0.728,0.863,0.582
-production,Jan,"1° greenness, all vegetation",131,39,0.733,,,0.442
-production,Jan,"250 m greenness, cropland",131,39,0.687,,,0.422
-yield,Jan,rain so far,130,30,0.688,0.617,0.761,0.381
-yield,Jan,water balance,130,30,0.68,0.605,0.763,0.358
-yield,Jan,cropland greenness,130,30,0.656,0.575,0.73,0.294
-yield,Jan,water + greenness,130,30,0.704,0.621,0.785,0.394
-yield,Jan,"1° greenness, all vegetation",130,30,0.698,,,0.336
-yield,Jan,"250 m greenness, cropland",130,30,0.662,,,0.335
-production,Feb,rain so far,131,39,0.78,0.707,0.858,0.557
-production,Feb,water balance,131,39,0.797,0.725,0.87,0.58
-production,Feb,cropland greenness,131,39,0.764,0.694,0.838,0.486
-production,Feb,water + greenness,131,39,0.843,0.788,0.901,0.641
-production,Feb,"1° greenness, all vegetation",131,39,0.807,,,0.549
-production,Feb,"250 m greenness, cropland",131,39,0.753,,,0.513
-yield,Feb,rain so far,130,30,0.683,0.626,0.752,0.391
-yield,Feb,water balance,130,30,0.678,0.612,0.752,0.38
-yield,Feb,cropland greenness,130,30,0.714,0.635,0.786,0.365
-yield,Feb,water + greenness,130,30,0.726,0.651,0.802,0.431
-yield,Feb,"1° greenness, all vegetation",130,30,0.725,,,0.38
-yield,Feb,"250 m greenness, cropland",130,30,0.707,,,0.39
-production,Mar,rain so far,131,39,0.806,0.74,0.871,0.618
-production,Mar,water balance,131,39,0.813,0.745,0.878,0.674
-production,Mar,cropland greenness,131,39,0.854,0.783,0.919,0.633
-production,Mar,water + greenness,131,39,0.872,0.819,0.925,0.725
-production,Mar,"1° greenness, all vegetation",131,39,0.848,,,0.609
-production,Mar,"250 m greenness, cropland",131,39,0.84,,,0.635
-yield,Mar,rain so far,130,30,0.726,0.666,0.787,0.467
-yield,Mar,water balance,130,30,0.697,0.618,0.767,0.505
-yield,Mar,cropland greenness,130,30,0.732,0.633,0.811,0.428
-yield,Mar,water + greenness,130,30,0.738,0.657,0.805,0.542
-yield,Mar,"1° greenness, all vegetation",130,30,0.731,,,0.431
-yield,Mar,"250 m greenness, cropland",130,30,0.737,,,0.464
-production,Apr,rain so far,131,39,0.823,0.761,0.883,0.652
-production,Apr,water balance,131,39,0.851,0.799,0.902,0.697
-production,Apr,cropland greenness,131,39,0.897,0.849,0.941,0.746
-production,Apr,water + greenness,131,39,0.925,0.885,0.962,0.801
-production,Apr,"1° greenness, all vegetation",131,39,0.89,,,0.712
-production,Apr,"250 m greenness, cropland",131,39,0.899,,,0.749
-yield,Apr,rain so far,130,30,0.758,0.69,0.82,0.52
-yield,Apr,water balance,130,30,0.725,0.667,0.785,0.525
-yield,Apr,cropland greenness,130,30,0.77,0.675,0.845,0.551
-yield,Apr,water + greenness,130,30,0.765,0.679,0.831,0.592
-yield,Apr,"1° greenness, all vegetation",130,30,0.766,,,0.542
-yield,Apr,"250 m greenness, cropland",130,30,0.755,,,0.553
+production,Jan,rain so far,126,37,0.796,0.723,0.869,0.554
+production,Jan,water balance,126,37,0.798,0.725,0.87,0.555
+production,Jan,cropland greenness,126,37,0.683,0.616,0.76,0.398
+production,Jan,water + greenness,126,37,0.794,0.728,0.86,0.565
+production,Jan,"1° greenness, all vegetation",126,37,0.744,,,0.472
+production,Jan,"250 m greenness, cropland",126,37,0.678,,,0.409
+yield,Jan,rain so far,125,30,0.689,0.606,0.776,0.378
+yield,Jan,water balance,125,30,0.688,0.608,0.776,0.361
+yield,Jan,cropland greenness,125,30,0.635,0.55,0.718,0.317
+yield,Jan,water + greenness,125,30,0.686,0.592,0.785,0.344
+yield,Jan,"1° greenness, all vegetation",125,30,0.7,,,0.36
+yield,Jan,"250 m greenness, cropland",125,30,0.648,,,0.319
+production,Feb,rain so far,126,37,0.804,0.726,0.881,0.563
+production,Feb,water balance,126,37,0.806,0.729,0.882,0.577
+production,Feb,cropland greenness,126,37,0.77,0.706,0.837,0.481
+production,Feb,water + greenness,126,37,0.848,0.791,0.903,0.66
+production,Feb,"1° greenness, all vegetation",126,37,0.819,,,0.576
+production,Feb,"250 m greenness, cropland",126,37,0.746,,,0.492
+yield,Feb,rain so far,125,30,0.693,0.622,0.762,0.401
+yield,Feb,water balance,125,30,0.69,0.624,0.769,0.384
+yield,Feb,cropland greenness,125,30,0.738,0.664,0.807,0.378
+yield,Feb,water + greenness,125,30,0.74,0.672,0.81,0.449
+yield,Feb,"1° greenness, all vegetation",125,30,0.734,,,0.408
+yield,Feb,"250 m greenness, cropland",125,30,0.711,,,0.378
+production,Mar,rain so far,126,37,0.833,0.762,0.898,0.627
+production,Mar,water balance,126,37,0.832,0.764,0.9,0.683
+production,Mar,cropland greenness,126,37,0.816,0.743,0.887,0.57
+production,Mar,water + greenness,126,37,0.858,0.801,0.915,0.719
+production,Mar,"1° greenness, all vegetation",126,37,0.861,,,0.642
+production,Mar,"250 m greenness, cropland",126,37,0.793,,,0.555
+yield,Mar,rain so far,125,30,0.738,0.668,0.803,0.48
+yield,Mar,water balance,125,30,0.734,0.66,0.805,0.522
+yield,Mar,cropland greenness,125,30,0.732,0.648,0.806,0.424
+yield,Mar,water + greenness,125,30,0.746,0.677,0.81,0.548
+yield,Mar,"1° greenness, all vegetation",125,30,0.747,,,0.47
+yield,Mar,"250 m greenness, cropland",125,30,0.719,,,0.402
+production,Apr,rain so far,126,37,0.853,0.792,0.909,0.66
+production,Apr,water balance,126,37,0.864,0.808,0.918,0.698
+production,Apr,cropland greenness,126,37,0.902,0.851,0.945,0.736
+production,Apr,water + greenness,126,37,0.927,0.877,0.968,0.808
+production,Apr,"1° greenness, all vegetation",126,37,0.894,,,0.726
+production,Apr,"250 m greenness, cropland",126,37,0.88,,,0.714
+yield,Apr,rain so far,125,30,0.773,0.698,0.841,0.531
+yield,Apr,water balance,125,30,0.754,0.691,0.823,0.535
+yield,Apr,cropland greenness,125,30,0.788,0.707,0.857,0.571
+yield,Apr,water + greenness,125,30,0.798,0.726,0.86,0.627
+yield,Apr,"1° greenness, all vegetation",125,30,0.783,,,0.566
+yield,Apr,"250 m greenness, cropland",125,30,0.78,,,0.535
