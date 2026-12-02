@@ -74,6 +74,30 @@ years (0.28 against 0.24).
 * **Transferability.** For each country with at least eight vegetated cells, the three-month model
   is retrained without that country and scored on its test years (`transferability.csv`).
 
+## Fixes for the weak points
+
+`scripts/improvements.py`:
+
+* **Blend with persistence.** The operational model is retrained up to 2009, 2012 and 2015 and
+  scored on the three years after each, giving out-of-sample forecasts for 2010–2018. For each
+  country with at least 100 such cases and 20 of each outcome, a logistic regression on the
+  model's log-odds and the current drought state (detrended VCI below 0.35) is fitted to them;
+  other countries use the regional fit. The blend is applied to the test-year forecasts of the
+  model trained on 2002–2018 (`outputs/tables/safeguard.csv`). The Brier skill scores in this
+  analysis use climatology from 2002–2018, so they are not directly comparable with the main skill
+  table, which uses 2002–2015.
+* **Irrigation inputs.** The GFSAD1000 irrigated share (major and minor irrigation, 2010) and the
+  ratio of mean NDVI in each cell's three driest months to its three wettest, 2001–2015, are added
+  as fixed inputs; skill is compared with and without them for every country and with each country
+  left out of training (`irrigation_inputs.csv`).
+* **Cropland greenness at 250 m.** MODIS MOD13Q1 16-day NDVI, screened with its SummaryQA band and
+  restricted to ESA WorldCover 2020 cropland, averaged over each 1° cell
+  (`data/crop_ndvi_16day_2001_2024.csv`, with the share of good-quality cropland pixels). It is
+  converted to a VCI per cell and 16-day period on 2001–2015. Country-year harvest losses are
+  compared with this index and with the 1° index averaged over cropland cells, month by month
+  (`harvest_by_month.csv`); a logistic model of harvest losses from January information is tested
+  with each year left out (`harvest_model.csv`).
+
 ## Checks
 
 **The test is clean, but short.** Every score in the README comes from 2019–2024, years the models
@@ -167,6 +191,7 @@ scripts/sensitivity.py
 scripts/validate_yields.py
 scripts/missing_data_options.py
 scripts/insights.py
+scripts/improvements.py
 ```
 
 ## References

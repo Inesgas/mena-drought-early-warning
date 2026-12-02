@@ -1,0 +1,5 @@
+inputs,country_years,loss_years,auc,loss_years_warned,warnings_followed_by_loss
+current conditions,119,27,0.721,0.704,0.365
+forecast for March–April,119,27,0.7,0.593,0.372
+forecast + season so far,119,27,0.692,0.667,0.36
++ cropland greenness at 250 m,119,27,0.706,0.667,0.375

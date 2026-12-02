@@ -24,6 +24,9 @@ where data are scarce.
 * **It works in countries it has never seen.** Trained without a country, the model keeps almost
   all its skill there (Morocco 0.72 instead of 0.73, Tunisia 0.45 instead of 0.46), which matters
   for countries with little ground data.
+* **Blending with current conditions doubles six-month skill.** Learning country by country when
+  to trust the model and when to trust "same as now" lifts six-month skill from 0.11 to 0.21, with
+  the largest gains in Morocco, Algeria and Yemen.
 * **Irrigation is the limit.** Six-month skill falls from 0.44 on mostly rain-fed land to 0.13
   where irrigation keeps vegetation green, and weather-based triggers should not be used for Egypt
   or Saudi Arabia.
@@ -90,6 +93,27 @@ Each country with enough vegetated land was removed from training in turn. The l
 small almost everywhere, larger in Saudi Arabia, probably because its irrigated pivots behave like
 nowhere else. The approach can be extended to countries with little ground data.
 
+## Fixing the weak points
+
+![Fixing the weak points](outputs/figures/improvements.png)
+
+* **Blending with "same as now" where it is hard to beat.** In long, stable droughts such as the
+  Maghreb's since 2020, or where vegetation barely changes, as in Yemen, simply assuming nothing
+  changes is a strong forecast. Learning, country by country from nine out-of-sample years
+  (2010–2018), how much to trust the model and how much to trust current conditions doubles
+  six-month skill across the region (Brier skill 0.11 to 0.21). It lifts Morocco from 0.33 to
+  0.64, Algeria from 0.41 to 0.73 and Yemen from 0.22 to 0.53; elsewhere it changes little.
+* **Telling the model where land is irrigated.** Adding the mapped irrigated share and how green a
+  place stays in its dry season helps most in countries the model has never seen: Yemen rises from
+  0.42 to 0.55 and Saudi Arabia from 0.39 to 0.44 three months ahead. Sudan and Egypt lose a
+  little, so the gain is real but uneven.
+* **Cropland only, at 250 m, every 16 days.** Greenness measured on cropland alone (ESA
+  WorldCover) tracks harvests better than the 1° index from March onward (Spearman ρ 0.49 against
+  0.43 at the end of March). By the end of March, two to three months before harvest, it separates
+  loss years from normal years with an AUC of 0.76. In January it adds nothing: the rain that
+  decides the harvest has not fallen yet, which is why seasonal rainfall forecasts are the next
+  step.
+
 ## Value for decisions
 
 ![Economic value](outputs/figures/economic_value.png)
@@ -117,8 +141,9 @@ drought when at least 40% of its vegetated land is; the trigger fires above 0.5)
   confidence intervals and the 22-season crop-window test are reported alongside.
 * **Holds across drought definitions.** The gain over persistence holds for drought thresholds
   from mild to severe.
-* **Not a yield forecast.** It anticipates vegetation stress well, harvest losses only as well as
-  current conditions do.
+* **Harvests are seen early, not predicted in January.** Harvest losses become visible from space
+  by the end of March, two to three months before harvest. In January the forecast does no better
+  than current conditions; seasonal rainfall forecasts (ECMWF SEAS5) are the next addition.
 * **Storage data are still unproven at long leads.** GRACE helps at three months but not at six
   once its gaps are handled without using future data.
 

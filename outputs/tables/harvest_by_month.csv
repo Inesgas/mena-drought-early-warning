@@ -1,0 +1,5 @@
+month,country_years,auc_cropland_250m,auc_1deg,rho_cropland_250m,rho_1deg
+Jan,119,0.698,0.727,0.335,0.341
+Feb,119,0.736,0.746,0.396,0.378
+Mar,119,0.764,0.749,0.485,0.43
+Apr,119,0.781,0.77,0.548,0.523
