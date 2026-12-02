@@ -21,6 +21,10 @@ where data are scarce.
 * **A season ahead for the crops.** Issued in January for March–April, the forecast caught 75% of
   Morocco's drought seasons since 2003, 70% of Tunisia's with no false alarm, and 88% of Syria's,
   with fewer false alarms than simply extrapolating current conditions.
+* **Harvest losses are flagged a month or two before harvest.** By the end of April the season so
+  far separates years of 15% or greater wheat and barley production losses from normal years with
+  a ROC AUC of 0.93 (0.79 already in January). Measured on yield alone the same losses look much
+  less predictable, because about 43% of the shortfall is fields that were never harvested.
 * **It works in countries it has never seen.** Trained without a country, the model keeps almost
   all its skill there (Morocco 0.72 instead of 0.73, Tunisia 0.45 instead of 0.46), which matters
   for countries with little ground data.
@@ -66,8 +70,17 @@ for that window, issued from October to February and tested by leaving each year
 (2003–2024), have skill from December onward (Brier skill 0.18 in December, 0.26 in January, 0.43
 in February), when extrapolating current conditions does worse than the seasonal average. As
 country triggers they catch most drought seasons in the Maghreb and Syria with few false alarms.
-For harvest losses themselves the forecast is no better than current conditions (ROC AUC 0.71 in
-January for both), so it warns of crop stress rather than predicting yields.
+
+For harvests the season is followed month by month. Rain so far, the water balance and
+cropland-only greenness at 250 m, each measured against the country's own record, separate years
+when wheat and barley production fell 15% or more below trend from normal years with a ROC AUC of
+0.79 by the end of January, 0.84 in February, 0.87 in March and 0.93 by the end of April, a month
+or two before harvest (131 official country-years, each year left out in turn). By April it is 0.95
+or higher in Morocco, Algeria, Tunisia and Syria, 0.87 in Iran and 0.83 in Iraq.
+
+Production is the right measure here, not yield. In the years production fell that far, about 43%
+of the shortfall on average was harvested area: fields sown and then grazed or abandoned, which a
+yield figure never records. Scored on yield the same model reaches only 0.77 by April.
 
 ## Can the probabilities be trusted?
 
@@ -108,12 +121,10 @@ climatology, so lower than in the main table). It lifts Morocco from 0.33 to 0.6
   place stays in its dry season helps most in countries the model has never seen: Yemen rises from
   0.42 to 0.55 and Saudi Arabia from 0.39 to 0.44 three months ahead. Sudan and Egypt lose a
   little, so the gain is real but uneven.
-* **Cropland only, at 250 m, every 16 days.** Greenness measured on cropland alone (ESA
-  WorldCover) tracks harvests better than the 1° index from March onward (Spearman ρ 0.49 against
-  0.43 at the end of March). By the end of March, two to three months before harvest, it separates
-  loss years from normal years with an AUC of 0.76. In January it adds nothing: the rain that
-  decides the harvest has not fallen yet, which is why seasonal rainfall forecasts are the next
-  step.
+* **Following the season to harvest.** A harvest model that adds up the season so far (rain
+  since September, water balance, soil moisture and cropland greenness at 250 m every 16 days,
+  each against its own country's record) and is scored on production rather than yield lifts the
+  harvest-loss AUC from 0.70 to 0.79 in January and from 0.78 to 0.93 by April.
 
 ## Value for decisions
 
@@ -142,9 +153,10 @@ drought when at least 40% of its vegetated land is; the trigger fires above 0.5)
   confidence intervals and the 22-season crop-window test are reported alongside.
 * **Holds across drought definitions.** The gain over persistence holds for drought thresholds
   from mild to severe.
-* **Harvests are seen early, not predicted in January.** Harvest losses become visible from space
-  by the end of March, two to three months before harvest. In January the forecast does no better
-  than current conditions; seasonal rainfall forecasts (ECMWF SEAS5) are the next addition.
+* **Harvest losses are flagged before harvest.** The AUC rises from 0.79 in January (90% interval
+  0.73–0.86) to 0.93 in April (0.89–0.96), with whole years resampled. Six countries and 39 loss
+  years are a small sample, and January skill rests mostly on rain already fallen; seasonal rainfall
+  forecasts (ECMWF SEAS5) are the next addition.
 * **Storage data are still unproven at long leads.** GRACE helps at three months but not at six
   once its gaps are handled without using future data.
 

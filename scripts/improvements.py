@@ -4,8 +4,8 @@
                 so the forecast is never worse than "same as now" where that rule is hard to beat
     irrigation  inputs that describe irrigation (mapped irrigated area, dry-season greenness) so the
                 model can recognise irrigated land in a country it has not seen
-    harvest     a direct model of harvest losses from January information, including cropland-only
-                greenness at 250 m every 16 days
+    harvest     a direct model of harvest losses from what is known by the end of each month from
+                January to April: rain so far, water balance and cropland-only greenness at 250 m
 
 Tables go to outputs/tables, figures to outputs/figures.
 """
@@ -178,68 +178,165 @@ def crop_ndvi_16day():
     return c
 
 
-def harvest(d, cells):
-    """Country-year harvest losses (official FAOSTAT wheat and barley, at least 15% below trend)
-    predicted from what is known by the end of January; each year left out in turn."""
-    S = pd.read_parquet(TAB / "season_predictions.parquet")
-    S = S[S.issue == "Jan"]
-    crop = set(cells.loc[cells.crop_frac >= 0.05, "cell_id"])
-    ctry = cells.set_index("cell_id").country
-    q = d[d.cell_id.isin(crop)].assign(country=lambda x: x.cell_id.map(ctry))
-    # season so far: water balance and soil moisture from October to January, at the end of January
-    jan = q[q.month == 1].groupby(["country", "year"]).agg(spei_4=("spei_3", "mean"), soil=("soil_z", "mean"),
-                                                           vci_now=("vci", "mean"))
-    fc = S.groupby(["country", "year"]).p.mean().rename("p_window")
-    X = jan.join(fc, how="inner").reset_index()
-    cn = crop_ndvi_16day()
-    if cn is not None:
-        late = cn[(cn.date.dt.month == 1) & (cn.date.dt.day >= 17)].assign(country=lambda x: x.cell_id.map(ctry))
-        late = late[late.cell_id.isin(crop)]
-        X = X.merge(late.assign(year=late.date.dt.year).groupby(["country", "year"]).cvci.mean().rename("crop_vci_250m").reset_index(),
-                    on=["country", "year"], how="left")
-    H = pd.read_csv(TAB / "season_vs_harvest_detail.csv")
-    H = H[H.issue == "Jan"][["country", "year", "yield_anom", "loss"]]
-    X = X.merge(H, on=["country", "year"]).dropna()
-    sets = {"current conditions": ["vci_now"],
-            "forecast for March–April": ["p_window"],
-            "forecast + season so far": ["p_window", "spei_4", "soil", "vci_now"]}
-    if "crop_vci_250m" in X:
-        sets["+ cropland greenness at 250 m"] = ["p_window", "spei_4", "soil", "vci_now", "crop_vci_250m"]
-    out = []
-    for name, cols in sets.items():
-        p = pd.Series(index=X.index, dtype=float)
-        for yr in X.year.unique():
-            tr, tst = X.year != yr, X.year == yr
-            if X.loss[tr].nunique() < 2:
-                continue
-            lr = LogisticRegression(C=0.5, class_weight="balanced").fit(X.loc[tr, cols], X.loss[tr])
-            p[tst] = lr.predict_proba(X.loc[tst, cols])[:, 1]
-        ok = p.notna()
-        fire = p >= 0.5
-        out.append({"inputs": name, "country_years": int(ok.sum()), "loss_years": int(X.loss[ok].sum()),
-                    "auc": roc_auc_score(X.loss[ok], p[ok]),
-                    "loss_years_warned": (fire & X.loss)[ok].sum() / X.loss[ok].sum(),
-                    "warnings_followed_by_loss": (fire & X.loss)[ok].sum() / max(fire[ok].sum(), 1)})
-    O = pd.DataFrame(out)
-    O.round(3).to_csv(TAB / "harvest_model.csv", index=False)
+HARVEST_INPUTS = {"rain so far": ["rain_cum"],
+                  "water balance": ["rain_cum", "spei_6", "soil_z"],
+                  "cropland greenness": ["cvci_mean", "cz_now"],
+                  "water + greenness": ["rain_cum", "spei_6", "soil_z", "cvci_mean", "cz_now"]}
+ISSUE = {"Jan": 1, "Feb": 2, "Mar": 3, "Apr": 4}
 
-    # how early a harvest loss shows: cropland-only greenness at 250 m against the 1-degree index,
-    # month by month through the season (no model, just the index averaged over cropland)
-    if cn is not None:
-        from scipy.stats import spearmanr
+
+def harvest_targets():
+    """Official FAOSTAT wheat and barley figures for the rain-fed producers, as departures from each
+    country's log-linear trend. Yield is the mean of the two crops; production is their sum, so it
+    also counts the fields that were sown but never harvested."""
+    fao = pd.read_csv(DATA / "validation" / "faostat_wheat_barley.csv").assign(country=lambda x: x.Area.replace(I.FAO_NAMES))
+    fao = fao[fao.country.isin(I.RAINFED) & fao.Year.between(2001, 2023)]
+    out = []
+    for kind, element in (("yield", "Yield"), ("production", "Production")):
+        f = fao[fao.Element == element]
+        if kind == "yield":
+            series = [(c, g[g.Flag == "A"].set_index("Year").Value.sort_index()) for (c, _), g in f.groupby(["country", "Item"])]
+        else:
+            t = f.groupby(["country", "Year"]).agg(v=("Value", "sum"), ok=("Flag", lambda x: (x == "A").all()))
+            series = [(c, g.loc[c].v[g.loc[c].ok]) for c, g in t.groupby(level=0)]
         rows = []
-        for mo in (1, 2, 3, 4):
-            c250 = cn[(cn.date.dt.month == mo) & cn.cell_id.isin(crop)].assign(country=lambda x: x.cell_id.map(ctry))
-            c250 = c250.assign(year=c250.date.dt.year).groupby(["country", "year"]).cvci.mean().rename("v250")
-            c1 = q[q.month == mo].groupby(["country", "year"]).vci.mean().rename("v1")
-            Z = H.merge(pd.concat([c250, c1], axis=1).reset_index(), on=["country", "year"]).dropna()
-            rows.append({"month": I.MONTHS[mo - 1], "country_years": len(Z),
-                         "auc_cropland_250m": roc_auc_score(Z.loss, -Z.v250), "auc_1deg": roc_auc_score(Z.loss, -Z.v1),
-                         "rho_cropland_250m": spearmanr(Z.v250, Z.yield_anom)[0], "rho_1deg": spearmanr(Z.v1, Z.yield_anom)[0]})
-        Bm = pd.DataFrame(rows)
-        Bm.round(3).to_csv(TAB / "harvest_by_month.csv", index=False)
-        print(Bm.round(3).to_string(index=False))
-    print(O.round(3).to_string(index=False))
+        for c, g in series:
+            g = g[g > 0]
+            if len(g) >= 15:
+                b = np.polyfit(g.index, np.log(g.values), 1)
+                rows.append(pd.DataFrame({"country": c, "year": g.index, "anom": np.log(g.values) - np.polyval(b, g.index)}))
+        r = pd.concat(rows).groupby(["country", "year"]).anom.mean().reset_index()
+        out.append(r.assign(target=kind, loss=r.anom <= np.log(0.85)))
+    return pd.concat(out)
+
+
+def season_features(d, cells, cn, month):
+    """What is known about the growing season by the end of a month (January to April), averaged
+    over each country's cropland with cells weighted by their cropland share. The season starts in
+    September of the year before the harvest."""
+    crop = cells[cells.crop_frac >= 0.05].set_index("cell_id")
+    w = crop.crop_frac
+    sm = (month - 9) % 12
+
+    def season(x, m):
+        return x.assign(hy=x.year + (m >= 9), sm=(m - 9) % 12)
+
+    q = d[d.cell_id.isin(crop.index)]
+    q = season(q, q.month)
+    q = q[q.sm <= sm].assign(w=lambda x: x.cell_id.map(w))
+
+    def wavg(x, col, by=("country", "hy")):
+        x = x.dropna(subset=[col])
+        return x.groupby(list(by)).apply(lambda g: np.average(g[col], weights=g.w))
+
+    now = q[q.sm == sm]
+    rain = q.groupby(["country", "hy", "cell_id"]).rainfall.sum().reset_index().assign(w=lambda x: x.cell_id.map(w))
+    X = pd.DataFrame({"rain_cum": wavg(rain, "rainfall"), "spei_6": wavg(now, "spei_6"),
+                      "soil_z": wavg(now, "soil_z"), "vci_1deg": wavg(now, "vci")})
+    c = cn[cn.cell_id.isin(crop.index)]
+    c = season(c.assign(year=c.date.dt.year), c.date.dt.month)
+    c = c[(c.sm <= sm) & (c.sm >= 4)].assign(country=lambda x: x.cell_id.map(crop.country), w=lambda x: x.cell_id.map(w))
+    X["cvci_mean"] = wavg(c, "cvci")
+    X["cz_now"] = wavg(c[c.date.dt.month == month], "cz")
+    X["cvci_now"] = wavg(c[c.date.dt.month == month], "cvci")
+    return X.reset_index().rename(columns={"hy": "year"})
+
+
+def _within_country(X, train, cols):
+    """Each input as a departure from its own country's mean, using the training years only."""
+    Z = X[cols].copy()
+    for col in cols:
+        g = X[train].groupby("country")[col]
+        Z[col] = (X[col] - X.country.map(g.mean())) / X.country.map(g.std()).replace(0, np.nan)
+    return Z.fillna(0)
+
+
+def harvest_loyo(X, cols):
+    """Ridge regression of the harvest departure, each year left out in turn. The score is minus the
+    predicted departure, so a higher score means a worse harvest."""
+    from sklearn.linear_model import RidgeCV
+    score = pd.Series(np.nan, index=X.index)
+    for yr in X.year.unique():
+        tr, te = X.year != yr, X.year == yr
+        Z = _within_country(X, tr, cols)
+        m = RidgeCV(alphas=np.logspace(-1, 3, 20)).fit(Z[tr], X.anom[tr])
+        score[te] = -m.predict(Z[te])
+    return score
+
+
+def _auc_ci(y, s, years, n=1000, seed=0):
+    """Bootstrap interval for the AUC, resampling whole years (all countries in a year together)."""
+    rng = np.random.default_rng(seed)
+    uy = np.unique(years)
+    idx = {u: np.flatnonzero(years == u) for u in uy}
+    vals = []
+    for _ in range(n):
+        k = np.concatenate([idx[u] for u in rng.choice(uy, len(uy))])
+        if y[k].min() != y[k].max():
+            vals.append(roc_auc_score(y[k], s[k]))
+    return np.percentile(vals, [5, 95])
+
+
+def harvest(d, cells):
+    """Harvest losses (wheat and barley at least 15% below trend) predicted from what is known by the
+    end of each month from January to April; each year left out in turn."""
+    from scipy.stats import spearmanr
+    cn = crop_ndvi_16day()
+    st = cn[cn.date.dt.year <= R.TRAIN_END].groupby(["cell_id", "doy"]).ndvi.agg(["mean", "std"])
+    cn = cn.join(st, on=["cell_id", "doy"])
+    cn["cz"] = (cn.ndvi - cn["mean"]) / cn["std"].replace(0, np.nan)
+    T = harvest_targets()
+    rows, scored = [], []
+    for mon, mo in ISSUE.items():
+        Xf = season_features(d, cells, cn, mo)
+        for target, Tt in T.groupby("target"):
+            X = Tt.merge(Xf, on=["country", "year"]).dropna(subset=["cvci_now"]).reset_index(drop=True)
+            X = X.fillna(X.median(numeric_only=True))
+            for name, cols in HARVEST_INPUTS.items():
+                s = harvest_loyo(X, cols)
+                lo, hi = _auc_ci(X.loss.to_numpy(), s.to_numpy(), X.year.to_numpy())
+                rows.append({"target": target, "known_by_end_of": mon, "inputs": name, "country_years": len(X),
+                             "loss_years": int(X.loss.sum()), "auc": roc_auc_score(X.loss, s), "auc_5": lo, "auc_95": hi,
+                             "spearman": spearmanr(-s, X.anom)[0]})
+                if name == "water + greenness":
+                    scored.append(X[["country", "year", "anom", "loss"]].assign(target=target, known_by_end_of=mon, score=s))
+            for col, lab in (("vci_1deg", "1° greenness, all vegetation"), ("cvci_now", "250 m greenness, cropland")):
+                rows.append({"target": target, "known_by_end_of": mon, "inputs": lab, "country_years": len(X),
+                             "loss_years": int(X.loss.sum()), "auc": roc_auc_score(X.loss, -X[col]),
+                             "spearman": spearmanr(X[col], X.anom)[0]})
+    O = pd.DataFrame(rows)
+    O.round(3).to_csv(TAB / "harvest_model.csv", index=False)
+    Sc = pd.concat(scored)
+    Sc.round(3).to_csv(TAB / "harvest_scores.csv", index=False)
+    byc = []
+    for (target, mon, c), g in Sc.groupby(["target", "known_by_end_of", "country"]):
+        byc.append({"target": target, "known_by_end_of": mon, "country": c, "years": len(g), "loss_years": int(g.loss.sum()),
+                    "auc": roc_auc_score(g.loss, g.score) if g.loss.nunique() > 1 else np.nan,
+                    "spearman": spearmanr(-g.score, g.anom)[0]})
+    B = pd.DataFrame(byc)
+    B.round(3).to_csv(TAB / "harvest_by_country.csv", index=False)
+
+    # where the shortfall comes from: harvested area or yield, in the years production fell by 15% or more
+    fao = pd.read_csv(DATA / "validation" / "faostat_wheat_barley.csv").assign(country=lambda x: x.Area.replace(I.FAO_NAMES))
+    fao = fao[fao.country.isin(I.RAINFED) & fao.Year.between(2001, 2023) & (fao.Flag == "A")]
+    w = fao.pivot_table(index=["country", "Year"], columns="Element", values="Value", aggfunc="sum").dropna()
+    w = w[(w > 0).all(axis=1)]
+    dec = []
+    for c, g in w.groupby(level=0):
+        g = g.droplevel(0)
+        if len(g) < 15:
+            continue
+        a = {}
+        for col in ("Area harvested", "Production"):
+            b = np.polyfit(g.index, np.log(g[col]), 1)
+            a[col] = np.log(g[col]) - np.polyval(b, g.index)
+        dec.append(pd.DataFrame({"country": c, "year": g.index, "area": a["Area harvested"], "production": a["Production"]}))
+    dec = pd.concat(dec)
+    bad = dec[dec.production <= np.log(0.85)]
+    share = pd.DataFrame([{"loss_years": len(bad), "share_from_area": (bad.area / bad.production).clip(0, 1).mean()}])
+    share.round(3).to_csv(TAB / "harvest_area_share.csv", index=False)
+    print(O.pivot_table(index=["target", "inputs"], columns="known_by_end_of", values="auc")[list(ISSUE)].round(3).to_string())
+    print(B[B.known_by_end_of == "Apr"].round(2).to_string(index=False)); print(share.round(3))
     return O
 
 
@@ -273,14 +370,18 @@ def figure():
     ax.set_xlabel("Brier skill, 3 months ahead", color=INK)
     ax.legend(frameon=False, fontsize=8.5, loc="lower right")
     ax = axes[2]
-    Bm = pd.read_csv(TAB / "harvest_by_month.csv")
-    ax.plot(Bm.month, Bm.auc_cropland_250m, "-o", color="#1f6f8b", lw=2.2, label="cropland only, 250 m, every 16 days")
-    ax.plot(Bm.month, Bm.auc_1deg, "-o", color="#b9b2a5", lw=1.4, label="all vegetation, 1° monthly")
+    Hm = pd.read_csv(TAB / "harvest_model.csv")
+    for target, col, lab in (("production", "#1f6f8b", "production loss"), ("yield", "#b9b2a5", "yield loss")):
+        h = Hm[(Hm.target == target) & (Hm.inputs == "water + greenness")].set_index("known_by_end_of").loc[list(ISSUE)]
+        ax.fill_between(h.index, h.auc_5, h.auc_95, color=col, alpha=0.18, lw=0)
+        ax.plot(h.index, h.auc, "-o", color=col, lw=2.2, label=lab)
+        ax.text(3.08, h.auc.iloc[-1], f"{h.auc.iloc[-1]:.2f}", va="center", fontsize=8.5, color=INK)
     ax.axhline(0.5, color="#c9c3b8", lw=0.8, ls=(0, (3, 3)))
-    ax.set_ylim(0.5, 0.85)
-    ax.set_title("How early harvest losses show", loc="left", fontsize=12)
-    ax.set_xlabel("greenness observed up to the end of", color=INK)
-    ax.set_ylabel("ROC AUC, wheat and barley loss ≥ 15%", color=INK)
+    ax.set_ylim(0.5, 1.0)
+    ax.set_title("Wheat and barley losses ≥ 15%", loc="left", fontsize=12)
+    ax.set_xlabel("season observed up to the end of", color=INK)
+    ax.set_ylabel("ROC AUC, each year left out", color=INK)
+    ax.text(0, -0.19, "Band: 90% interval, whole years resampled.", transform=ax.transAxes, fontsize=8, color=MUTED)
     ax.legend(frameon=False, fontsize=8.5, loc="lower right")
     for a in axes:
         a.spines[["top", "right"]].set_visible(False); a.tick_params(axis="y", length=0)

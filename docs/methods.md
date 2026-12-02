@@ -93,10 +93,19 @@ years (0.28 against 0.24).
 * **Cropland greenness at 250 m.** MODIS MOD13Q1 16-day NDVI, screened with its SummaryQA band and
   restricted to ESA WorldCover 2020 cropland, averaged over each 1° cell
   (`data/crop_ndvi_16day_2001_2024.csv`, with the share of good-quality cropland pixels). It is
-  converted to a VCI per cell and 16-day period on 2001–2015. Country-year harvest losses are
-  compared with this index and with the 1° index averaged over cropland cells, month by month
-  (`harvest_by_month.csv`); a logistic model of harvest losses from January information is tested
-  with each year left out (`harvest_model.csv`).
+  converted to a VCI per cell and 16-day period on 2001–2015, and to a departure from the
+  2001–2015 mean for the same period.
+* **Harvest model.** Targets are official FAOSTAT wheat and barley figures for the rain-fed
+  producers, 2001–2023, as log departures from each country's linear trend: yield (mean of the two
+  crops) and production (their sum). A loss year is one at least 15% below trend. Inputs are known
+  by the end of January, February, March or April and averaged over cropland cells weighted by
+  cropland share: rain since September, SPEI-6, soil moisture, mean 250 m cropland VCI since
+  January and the latest 250 m departure. Each is standardised within its country using the
+  training years only. A ridge regression of the departure (penalty chosen by internal
+  cross-validation) is fitted with each year left out, and the predicted departure is scored with
+  the ROC AUC; intervals resample whole years (`harvest_model.csv`, `harvest_by_country.csv`).
+  The share of production losses due to harvested area is the area departure divided by the
+  production departure, averaged over loss years (`harvest_area_share.csv`).
 
 ## Checks
 
@@ -116,6 +125,14 @@ harvest losses the model adds nothing over current conditions in this sample. Tw
 country-years cannot settle this either way. Until a longer test says otherwise, the forecasts are
 best seen as early warning of vegetation stress, not yield forecasts
 (`scripts/validate_yields.py`).
+
+**A model built for harvests does much better.** Trained directly on harvests over 2001–2023, with
+each year left out, the season-to-date model separates production losses from normal years with an
+AUC of 0.79 at the end of January and 0.93 at the end of April (131 country-years, 39 losses).
+Scored on yield the AUC is 0.70 and 0.77. The difference is harvested area: on average 43% of a
+production loss is area that was never harvested, and in Tunisia and Iraq yield barely registers
+the bad years (April AUC 0.49 and 0.40 for yield, 0.95 and 0.83 for production). Within-country
+standardisation matters because the same VCI means different things in Morocco and in Iran.
 
 **Inputs are screened.** NDVI is masked with the MODIS quality band and single-month spikes are
 removed (`src/mena_ew/quality.py`; details in the companion repository).
@@ -164,8 +181,9 @@ This is an open, reproducible analysis, not a peer-reviewed or operational syste
 
 * Six test years, with a long Maghreb drought in the middle, are a short record for judging rare
   events. The country results rest on a few dozen months each.
-* The drought target is a vegetation index, not crop yields, and the short yield test above does
-  not yet show added value for harvests. Triggers should not be used for money on this basis.
+* The monthly drought target is a vegetation index, not crop yields. The harvest model is tested on
+  six countries and 39 loss years; triggers tied to money would need a longer record and
+  sub-national production data.
 * The models use observed conditions only. Adding seasonal climate forecasts (ECMWF SEAS5, or the
   C3S multi-model ensemble) should extend the useful lead in rain-fed areas.
 * In Syria after 2012, part of the vegetation loss reflects farmland abandoned during the
