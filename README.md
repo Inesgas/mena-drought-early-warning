@@ -82,6 +82,16 @@ Production is the right measure here, not yield. In the years production fell th
 of the shortfall on average was harvested area: fields sown and then grazed or abandoned, which a
 yield figure never records. Scored on yield the same model reaches 0.80 by April.
 
+The model is a ridge regression on five inputs, and a more flexible one does not beat it. Ten model
+families (linear, kernel, nearest-neighbour and tree ensembles, including gradient boosting
+constrained so that wetter or greener conditions can only lower the risk) were tuned and compared
+in a nested test that never saw the year being predicted. All score within the uncertainty of one
+another, 0.87–0.93 by April. Letting the training years pick the winner does worse (0.87), because
+with 126 country-years the winner changes from year to year. The skill is in the inputs and in
+measuring production, not in the algorithm.
+
+![Ten model families](outputs/figures/harvest_models.png)
+
 ## Can the probabilities be trusted?
 
 ![Calibration](outputs/figures/calibration.png)

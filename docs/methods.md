@@ -137,6 +137,23 @@ production loss is area that was never harvested, and in Tunisia and Iraq yield 
 the bad years (April AUC 0.63 and 0.35 for yield, 0.96 and 0.84 for production). Within-country
 standardisation matters because the same VCI means different things in Morocco and in Iran.
 
+**Choosing the model.** Ten families were compared on the same country-years: ridge, elastic net,
+partial least squares and logistic regression, a support vector machine (RBF kernel), nearest
+neighbours, random forest, extra trees, and gradient boosting with and without monotone
+constraints. Each was given the five inputs above and a fuller set that adds SPEI-3, SPEI-12,
+storage, February–April heat and humidity deficit, the 1° VCI and the 250 m seasonal peak. For
+every left-out year, the hyperparameters of each family, the family and the input set were chosen
+by five-fold cross-validation grouped by year on the remaining years, with labels, scaling and gap
+filling refitted in each outer fold (`scripts/harvest_models.py`, `harvest_models.csv`).
+
+By the end of April all twenty combinations score 0.87–0.93 on production losses, with 90%
+intervals of about ±0.04; in January 0.75–0.81. The linear models are at the top, and the boosted
+trees at the bottom, especially on yield (0.71 against 0.80 by April). The combination chosen on
+the inner folds scores lower than any fixed linear model (0.87 in April, 0.74 in January) because
+the choice is unstable: elastic net in nine of the 22 April folds, ridge in seven, others in the
+rest. An equal-weight blend of ridge, support vector machine and random forest matches ridge alone.
+The ridge regression on the five core inputs, fixed before this comparison, is therefore kept.
+
 **Inputs are screened.** NDVI is masked with the MODIS quality band and single-month spikes are
 removed (`src/mena_ew/quality.py`; details in the companion repository).
 
@@ -213,6 +230,8 @@ scripts/validate_yields.py
 scripts/missing_data_options.py
 scripts/insights.py
 scripts/improvements.py
+scripts/harvest_models.py
+scripts/model_check.py
 ```
 
 ## References
