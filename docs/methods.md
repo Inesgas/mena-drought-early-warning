@@ -223,6 +223,29 @@ section](https://github.com/Inesgas/mena-drought-risk-mapping#how-far-the-result
 
 This is an open, reproducible analysis, not a peer-reviewed or operational system.
 
+## Seasonal climate forecasts
+
+Most of the January skill comes from rain that has already fallen, so the obvious addition is a
+forecast of the rain still to come. I took the ECMWF SEAS5 seasonal forecasts from the Copernicus
+Climate Data Store (monthly ensemble means; system 51 for 2002–2016, system 5 for 2017–2020) and,
+for each forecast month and cell, formed the rainfall anomaly expected over the next three and
+five months and the temperature anomaly over the next three, standardised against 2002–2015
+(`data/seas5_outlook_2002_2020.csv`, `scripts/seasonal_forecast_test.py`).
+
+| Test | Without SEAS5 | With SEAS5 |
+|---|---|---|
+| Monthly forecast, validation 2016–18, 1 month | 0.529 | 0.524 |
+| 3 months | 0.211 | 0.193 |
+| 6 months | 0.049 | 0.036 |
+| Harvest losses, January (AUC, 2002–2020) | 0.80 | 0.80 (rain) / 0.77 (rain and temperature) |
+| Harvest losses, April | 0.92 | 0.91 / 0.90 |
+
+The outlook makes the validation scores slightly worse at every lead, so it is not used. On its own,
+the January outlook for February–April rainfall cannot separate harvest-loss years from normal ones
+(AUC 0.50); the outlooks issued from February on carry some signal (0.71–0.76), but nothing the
+observed season does not already provide. Winter rainfall over the region remains largely
+unpredictable a season ahead.
+
 ## How each choice stands against the literature
 
 | Step | What is done here | Basis in the literature | Where it departs, and why |
@@ -248,8 +271,8 @@ This is an open, reproducible analysis, not a peer-reviewed or operational syste
 * The monthly drought target is a vegetation index, not crop yields. The harvest model is tested on
   six countries and 37 loss years; triggers tied to money would need a longer record and
   sub-national production data.
-* The models use observed conditions only. Adding seasonal climate forecasts (ECMWF SEAS5, or the
-  C3S multi-model ensemble) should extend the useful lead in rain-fed areas.
+* The models use observed conditions only. Seasonal climate forecasts were tested and did not
+  help (see *Seasonal climate forecasts* above).
 * In Syria after 2012, part of the vegetation loss reflects farmland abandoned during the
   conflict.
 

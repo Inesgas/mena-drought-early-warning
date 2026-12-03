@@ -187,6 +187,15 @@ performs as follows:
 | Libya | 37% | 18% |
 | Iran | 26% | 36% |
 
+## What did not help
+
+Not every idea earns its place, and the ones that failed are as informative as the ones that
+worked. Seasonal rainfall and temperature forecasts from ECMWF SEAS5 did not improve either the
+monthly forecasts or the harvest model. Nor did predicting harvested area and yield separately,
+splitting sowing rains from growing-season rains, or giving each country its own model shrunk
+towards the regional one. With the data available, the forecasts are limited by what can be
+known about the coming season, not by the choice of algorithm.
+
 ## How far the results can be trusted
 
 * **A strict test.** All scores come from held-out years, and every input is built from data
@@ -220,9 +229,11 @@ flows, reservoir levels and groundwater, which the companion study maps.
 
 ## Way forward
 
-1. **Add seasonal climate forecasts** (ECMWF SEAS5 or the Copernicus multi-model ensemble). Most of
-   the January skill now comes from rain that has already fallen; knowing what the rest of the
-   winter is likely to bring should lift early-season skill, especially in rain-fed areas.
+1. **Watch the next generation of seasonal forecasts.** I tested ECMWF's SEAS5 seasonal outlook
+   for 2002–2020 as an extra input. It added nothing: the validation years scored slightly worse
+   with it, and in January its rainfall outlook for February–April could not tell loss years from
+   normal ones (AUC 0.50). Winter rainfall over North Africa and the Middle East is still largely
+   unpredictable a season ahead. The test is ready to rerun as forecast systems improve.
 2. **Move to provinces.** Sub-national production data would let the harvest model work at the
    scale where aid is targeted.
 3. **Run it live.** Every step updates as new satellite data arrive. A monthly operational run,
@@ -234,7 +245,8 @@ flows, reservoir levels and groundwater, which the companion study maps.
 ## Data
 
 Built from MODIS NDVI, CHIRPS rainfall, TerraClimate and GRACE/GRACE-FO, exported from Google
-Earth Engine. Inputs, code and outputs are all in this repository. Methods, checks, limits and their
+Earth Engine. Seasonal forecasts were tested using Copernicus Climate Change Service
+information (ECMWF SEAS5, 2026). Inputs, code and outputs are all in this repository. Methods, checks, limits and their
 basis in the literature are in [docs/methods.md](docs/methods.md).
 
 The companion study, [mena-drought-risk-mapping](https://github.com/Inesgas/mena-drought-risk-mapping),
