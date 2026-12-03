@@ -254,6 +254,53 @@ the January outlook for February–April rainfall cannot separate harvest-loss y
 observed season does not already provide. Winter rainfall over the region remains largely
 unpredictable a season ahead.
 
+## A finer grid
+
+The monthly inputs were exported again from Google Earth Engine on a 0.25° grid: 4,325 land cells,
+of which 3,405 have enough vegetation to score (`data/fine_grid/`). GRACE storage is far coarser
+than either grid, so each fine cell takes the storage of the 1° cell that contains it. The test
+compares two forecasts of the same fine-cell targets: the 1° model, whose probability for a 1° cell
+is given to every fine cell inside it, and the same boosted trees (operational inputs, same
+settings) trained on the fine grid. Both learn from 2002–2015 for the validation years and from
+2002–2018 for the test years, and both are scored against each fine cell's own seasonal average
+(`scripts/fine_grid.py`, `fine_grid_skill.csv`).
+
+| Lead | Period | 1° model | 0.25° model | Average | AUC, 1° | AUC, 0.25° |
+|---|---|---|---|---|---|---|
+| 1 month | validation 2016–18 | 0.33 | **0.47** | 0.45 | 0.85 | 0.90 |
+| | test 2019–24 | 0.39 | 0.54 | 0.52 | 0.90 | 0.94 |
+| 3 months | validation | 0.14 | 0.18 | **0.18** | 0.75 | 0.76 |
+| | test | 0.27 | 0.31 | 0.31 | 0.84 | 0.86 |
+| 6 months | validation | 0.01 | 0.01 | **0.03** | 0.67 | 0.66 |
+| | test | 0.13 | 0.15 | 0.16 | 0.77 | 0.78 |
+
+The validation years choose the fine model one month ahead and the average of the two at three and
+six months (in bold), and the test years confirm each choice. Scores are lower than in the main
+table because a fine cell is a noisier target than the mean of sixteen. Six months ahead the fine
+model alone gains little: the skill there rests on slow, large-scale signals that the 1° grid
+already captures, and the average works as a form of smoothing.
+
+## Other inputs and models tested
+
+Each was added to the operational inputs and judged on the validation years and the rolling
+three-fold check; none is used.
+
+* **Climate modes.** NOAA's monthly NAO index at the issue month, and three-month means of the NAO,
+  AO, Niño 3.4 and Indian Ocean Dipole indices. The rolling check preferred the current inputs at
+  every lead.
+* **Neighbours and local drought frequency.** The mean VCI, SPEI-6 and one-month VCI change of the
+  eight surrounding cells, and how often each cell was in drought in the target calendar month over
+  2002–2015. Gains of up to 0.02 on the validation years at six months were offset by losses at one
+  and three months, and the rolling check again preferred the current inputs.
+* **ERA5-Land soil moisture.** Root-zone soil water (0–100 cm) as a standardised anomaly per cell
+  and calendar month, added to the TerraClimate soil moisture already used. Brier skill rose by
+  0.003–0.007 in the rolling check and by up to 0.02 on validation at six months, but fell on the
+  test years one and six months ahead (0.586 to 0.582 and 0.182 to 0.167), and the harvest model did
+  not change (April AUC 0.940 and 0.939). The gain is too small and too unstable to justify another
+  data dependency.
+* **Other boosting libraries.** LightGBM, XGBoost and CatBoost, tuned in the same way, scored within
+  0.015 of the current boosted trees on validation at every lead, with no consistent winner.
+
 ## How each choice stands against the literature
 
 | Step | What is done here | Basis in the literature | Where it departs, and why |
@@ -277,7 +324,7 @@ unpredictable a season ahead.
 * Six test years, with a long Maghreb drought in the middle, are a short record for judging rare
   events. The country results rest on a few dozen months each.
 * The monthly drought target is a vegetation index, not crop yields. The harvest model is tested on
-  six countries and 37 loss years; triggers tied to money would need a longer record and
+  seven countries and 37 loss years; triggers tied to money would need a longer record and
   sub-national production data.
 * The models use observed conditions only. Seasonal climate forecasts were tested and did not
   help (see *Seasonal climate forecasts* above).
@@ -307,7 +354,11 @@ scripts/insights.py
 scripts/improvements.py
 scripts/harvest_models.py
 scripts/model_check.py
+scripts/seasonal_forecast_test.py
+scripts/fine_grid.py
 ```
+
+`data/fine_grid/` holds the 0.25° inputs used by `scripts/fine_grid.py`.
 
 ## References
 

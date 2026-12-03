@@ -91,6 +91,31 @@ while the best models keep more than a quarter of the possible improvement.
 Of the 216 cells that can be scored, 103 have useful skill six months ahead, most of them in Iran,
 Sudan, Mauritania, Morocco and Algeria.
 
+## Sharper maps at 0.25°
+
+A 1° cell is about 100 km across. It can hold a green irrigated valley, a dry plateau and a
+mountain range, and the 1° forecast gives them all the same number. So I exported the same inputs
+again on a 0.25° grid (4,325 land cells, sixteen to each 1° cell) and trained the same model on it.
+The comparison is like for like: both models forecast the same fine cells, learn from the same years
+and are scored against each fine cell's own seasonal average.
+
+| Lead | 1° model | 0.25° model | Average of the two |
+|---|---|---|---|
+| 1 month | 0.39 | **0.54** | 0.52 |
+| 3 months | 0.27 | 0.31 | **0.31** |
+| 6 months | 0.13 | 0.15 | **0.16** |
+
+*Brier skill score on the test years 2019–2024, at 0.25°. In bold: the choice made on the validation
+years 2016–2018, which pointed the same way.*
+
+The finer grid wins at every lead, and by a wide margin one month ahead, where the AUC rises from
+0.90 to 0.94. Six months ahead most of the skill comes from slow, large-scale signals, so averaging
+the two models does best. The map shows why the finer grid helps: in the deep drought of March 2022
+it picks out the pockets of central Morocco and northern Tunisia that stayed green, which the 1°
+forecast smears into the dry land around them.
+
+![One forecast on both grids](outputs/figures/fine_grid.png)
+
 ## Can the probabilities be trusted?
 
 ![Calibration](outputs/figures/calibration.png)
@@ -198,7 +223,13 @@ performs as follows:
 
 Not every idea earns its place, and the ones that failed are as informative as the ones that
 worked. Seasonal rainfall and temperature forecasts from ECMWF SEAS5 did not improve either the
-monthly forecasts or the harvest model. Nor did predicting harvested area and yield separately,
+monthly forecasts or the harvest model. Nor did the large-scale climate modes (the North Atlantic
+and Arctic Oscillations, El Niño and the Indian Ocean Dipole), or the state of neighbouring cells
+and how often each place has been in drought: the rolling check preferred the current inputs at
+every lead. Soil moisture from ERA5-Land, added to TerraClimate's, gained less than 0.01 in
+validation and lost on the test years one and six months ahead; on harvests it changed nothing. Three
+other boosting libraries (LightGBM, XGBoost and CatBoost) landed within 0.015 of the current
+boosted trees on the validation years, with no consistent winner. Nor did predicting harvested area and yield separately,
 splitting sowing rains from growing-season rains, or giving each country its own model shrunk
 towards the regional one. With the data available, the forecasts are limited by what can be
 known about the coming season, not by the choice of algorithm.
@@ -244,17 +275,20 @@ flows, reservoir levels and groundwater, which the companion study maps.
    unpredictable a season ahead. The test is ready to rerun as forecast systems improve.
 2. **Move to provinces.** Sub-national production data would let the harvest model work at the
    scale where aid is targeted.
-3. **Run it live.** Every step updates as new satellite data arrive. A monthly operational run,
+3. **Make 0.25° the operational grid.** The finer model already wins in every test. Moving the
+   whole system to it, including the crop window and the trigger tables, is the next step.
+4. **Run it live.** Every step updates as new satellite data arrive. A monthly operational run,
    with each forecast archived, would build the independent record needed to trust triggers tied
    to money.
-4. **Co-design triggers with users,** setting action thresholds from each agency's own costs and
+5. **Co-design triggers with users,** setting action thresholds from each agency's own costs and
    losses.
 
 ## Data
 
 Built from MODIS NDVI, CHIRPS rainfall, TerraClimate and GRACE/GRACE-FO, exported from Google
-Earth Engine. Seasonal forecasts were tested using Copernicus Climate Change Service
-information (ECMWF SEAS5, 2026). Inputs, code and outputs are all in this repository. Methods, checks, limits and their
+Earth Engine on a 1° and a 0.25° grid. Seasonal forecasts and soil moisture were tested using
+Copernicus Climate Change Service information (ECMWF SEAS5 and ERA5-Land, 2026). Harvests are the
+USDA Production, Supply and Distribution estimates, checked against FAOSTAT. Inputs, code and outputs are all in this repository. Methods, checks, limits and their
 basis in the literature are in [docs/methods.md](docs/methods.md).
 
 The companion study, [mena-drought-risk-mapping](https://github.com/Inesgas/mena-drought-risk-mapping),
