@@ -1,0 +1,13 @@
+window_months,model,mean_bss_selection_folds,chosen
+1,"onset model, + warning signs",0.3447,False
+1,"onset model, + warning signs + climate modes",0.3463,False
+1,"onset model, + warning signs, small trees",0.3526,True
+1,"onset model, current inputs",0.3295,False
+3,"onset model, + warning signs",0.188,False
+3,"onset model, + warning signs + climate modes",0.2055,True
+3,"onset model, + warning signs, small trees",0.2014,False
+3,"onset model, current inputs",0.1567,False
+6,"onset model, + warning signs",0.1234,False
+6,"onset model, + warning signs + climate modes",0.1303,False
+6,"onset model, + warning signs, small trees",0.1342,True
+6,"onset model, current inputs",0.1105,False
