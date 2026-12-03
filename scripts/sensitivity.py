@@ -16,7 +16,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 from mena_ew import features as F  # noqa: E402
-from mena_ew import indices, quality
+from mena_ew import indices
 from run_forecasts import load_inputs  # noqa: E402  # noqa: E402
 
 DATA, TAB = ROOT / "data", ROOT / "outputs" / "tables"

@@ -89,7 +89,9 @@ separate models this close. Six-month probabilities are less well calibrated tha
   mean probability over a country's cropland reaches 0.5; a drought season is one with at least
   40% of the cropland in drought. The harvest check uses official FAOSTAT wheat and barley yields,
   detrended per country, with a loss year defined as 15% or more below trend (`season_skill.csv`,
-  `season_triggers.csv`, `season_vs_harvest.csv`). Per-cell traits are estimated on 2001–2015, so
+  `season_triggers.csv`, `season_vs_harvest.csv`). Against harvests, the crop-window forecast does
+  no better than current conditions (January AUC 0.69 against 0.71), which is why a separate
+  harvest model was built. Per-cell traits are estimated on 2001–2015, so
   for harvest years up to 2015 they include the left-out year; the effect is small but makes those
   years slightly optimistic.
 * **Transferability.** For each country with at least eight vegetated cells, the three-month model
@@ -120,8 +122,8 @@ separate models this close. Six-month probabilities are less well calibrated tha
   barley for the rain-fed producers (Morocco, Algeria, Tunisia, Libya, Syria, Iraq, Iran),
   2001–2023, by marketing year: production as the sum of both crops, and yield as production over
   harvested area (`data/validation/usda_psd_wheat_barley.csv`). Jordan and Lebanon are left out
-  because each has a single cropland cell. The USDA series has no gaps, which the official FAOSTAT
-  series lacks in Libya, Iran and Iraq. As a check, the same model is rerun on FAOSTAT figures marked
+  because each has a single cropland cell. Unlike the official FAOSTAT series, which has gaps in
+  Libya, Iran and Iraq, the USDA series is complete. As a check, the same model is rerun on FAOSTAT figures marked
   official (estimates and imputations dropped, at least 15 official years per series): the two
   sources agree on production (r = 0.90, same loss call in 91% of years) and give the same skill
   (`harvest_sources.csv`, `harvest_model_fao_check.csv`). A loss year is at least 15% below the
@@ -131,7 +133,8 @@ separate models this close. Six-month probabilities are less well calibrated tha
   composite counts for a month only if it ended within it, and the 2001 harvest is left out because
   its season began before the record. Each year is left out in turn, and within every fold the trend
   that defines a loss, the within-country scaling, the filling of missing inputs (with the country's
-  training mean; 4% of storage values, nothing else) and the ridge penalty use the other years only.
+  training mean) and the ridge penalty use the other years only. The five core inputs have no gaps;
+  in the fuller set used for the model comparison below, 5–9% of storage values are missing.
   Intervals resample whole years (`harvest_model.csv`, `harvest_by_country.csv`). The share of
   production losses due to harvested area is the area departure divided by the production
   departure, averaged over loss years (`harvest_area_share.csv`).
@@ -207,7 +210,9 @@ full model (`scripts/missing_data_options.py`, `outputs/tables/missing_data_opti
 | interpolate gaps up to 2 months (earlier version) | no | 0.263 | | 0.27 |
 | interpolate all gaps | no | 0.266 | | 0.25 |
 
-Brier skill, mean of the 1-, 3- and 6-month leads, except the last column. The rolling check
+Brier skill, mean of the 1-, 3- and 6-month leads, except the last column. The boosted trees here
+use fixed settings rather than the tuned number of trees of the main run, so the scores differ
+slightly from the main table. The rolling check
 trains up to 2009, 2012 and 2015 and scores the three years after each
 (`outputs/tables/missing_data_cv.csv`). A treatment is chosen on the validation years and the
 rolling check together. The water-balance bridge, which fills gaps best when both ends are

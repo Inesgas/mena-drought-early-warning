@@ -237,7 +237,6 @@ def importance(d, repeats=3, sample=25000, seed=0):
     for h in R.LEADS:
         y = target(d, h)
         m = y.notna()
-        clim = y[tr & m].groupby([d.cell_id, d.month]).mean()
         mod = model(h).fit(d.loc[tr & m, COLS], y[tr & m])
         for part in ("all", "mostly rain-fed", "mostly irrigated"):
             sel = te & m & ((buff == part) if part != "all" else True)

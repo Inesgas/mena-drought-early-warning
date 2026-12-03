@@ -25,7 +25,6 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 import insights as I  # noqa: E402
 import run_forecasts as R  # noqa: E402
-from mena_ew import features as F  # noqa: E402
 from mena_ew.grid_maps import INK, MUTED, style  # noqa: E402
 
 TAB, FIG, DATA = R.TAB, R.FIG, R.DATA
@@ -313,11 +312,11 @@ def _within_country(X, train, cols):
     return Z.fillna(0)
 
 
-def harvest_frame(L, F):
+def harvest_frame(L, season):
     """Country-years that have a harvest figure and season inputs. Departures are attached later,
     fold by fold."""
     keys = L[["target", "country", "year"]].drop_duplicates()
-    return keys.merge(F, on=["country", "year"]).reset_index(drop=True)
+    return keys.merge(season, on=["country", "year"]).reset_index(drop=True)
 
 
 def fold_labels(L, X, yr):

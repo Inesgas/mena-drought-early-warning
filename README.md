@@ -19,7 +19,7 @@ the day.
 
 ## What the forecasts can do
 
-**They see drought coming months ahead, and they know how sure they are.** One month ahead, the
+**They track drought months ahead, and they know how sure they are.** One month ahead, the
 forecast removes 63% of the error of a seasonal-average guess; three months ahead, 44%; six months ahead, 29%. Its probabilities can be taken at face value: when it says 70%, drought follows about
 70% of the time.
 
@@ -60,10 +60,16 @@ scored once. A forecast is only useful if it beats two simple rivals: the season
 ![Case studies](outputs/figures/case_studies.png)
 
 Each line is a forecast made one, three or six months before the month on the axis. Morocco was in
-drought almost continuously from 2020, and the forecasts stayed high throughout. The onsets of
-drought in Tunisia in August 2020 and in Syria in October 2022 were both flagged six months
-ahead, and Iraq's in November 2023 three months ahead. The forecasts were less sure about the
-November 2021 onset in Syria and Iraq: six months earlier they gave it 45–47%, just short of even odds. Short, isolated dry spells were mostly missed at long leads.
+drought almost continuously from 2020, and the forecasts stayed high throughout: once a drought is
+under way, the model carries it forward well.
+
+Onsets are the hard part. In 2019–2024 a country's drought share crossed 40% after three quieter
+months 52 times, and the forecast issued a month before had reached even odds only three times. A
+few onsets crossed 50% at a longer lead (Tunisia in August 2020 and Syria in October 2022, six
+months ahead), but the shorter-lead forecasts for the same months stayed below it, so these are
+near misses rather than clean warnings. Syria and Iraq's November 2021 onset sat at 42–49% at
+every lead. The first month of a drought is mostly decided by rain that has not yet fallen, which
+no input here can see.
 
 ## Skill, lead by lead
 
@@ -219,6 +225,9 @@ performs as follows:
 | Libya | 37% | 18% |
 | Iran | 26% | 36% |
 
+Most of the months caught in Morocco and Algeria lie inside the drought that began in 2020, so these
+rates reward tracking a drought more than calling its start.
+
 ## What did not help
 
 Not every idea earns its place, and the ones that failed are as informative as the ones that
@@ -240,6 +249,9 @@ known about the coming season, not by the choice of algorithm.
   available at the time of the forecast. Missing satellite months are covered only from the past.
   The choices for missing data, model family and settings were made on the validation years and
   checked against the published literature ([docs/methods.md](docs/methods.md)).
+* **Onsets are rarely called in advance.** The skill comes from carrying droughts forward and from
+  the seasonal crop window; the month a drought begins was flagged a month ahead in only 3 of 52
+  country onsets.
 * **A short record.** Six test years, with a long Maghreb drought in the middle, is a small sample
   for rare events. Confidence intervals and the 22-season crop-window test are reported alongside.
 * **Holds across definitions of drought.** The gain over persistence holds for drought thresholds
