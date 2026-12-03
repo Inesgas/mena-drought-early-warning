@@ -24,7 +24,8 @@ from mena_ew import features as F  # noqa: E402
 from mena_ew import indices, quality  # noqa: E402
 
 OPTIONS = [("neighbours", "gap"), ("neighbours", "carry"), ("neighbours", "climate"), ("neighbours", "eof"),
-           ("neighbours", "linear"), ("neighbours", "interp2"), ("none", "gap"), ("neighbours", "ar")]
+           ("neighbours", "linear"), ("neighbours", "interp2"), ("none", "gap"), ("neighbours", "ar"),
+           ("neighbours", "wb")]
 
 
 def frame(ndvi_option: str):
@@ -87,7 +88,7 @@ def main():
 
 
 FOLDS = [(2009, (2010, 2012)), (2012, (2013, 2015)), (2015, (2016, 2018))]
-LIVE = ["carry", "gap", "climate", "eof", "ar"]
+LIVE = ["carry", "gap", "climate", "eof", "ar", "wb"]
 
 
 def cv():
@@ -129,7 +130,7 @@ def cv():
 LABELS = {"carry": "Repeat last observed month", "gap": "Leave empty (trees handle it)",
           "climate": "Boosted trees on climate", "eof": "EOFs regressed on climate",
           "interp2": "Interpolate gaps ≤ 2 months", "linear": "Interpolate all gaps",
-          "ar": "Autoregressive forecast"}
+          "ar": "Autoregressive forecast", "wb": "Water-balance bridge, forward"}
 
 
 def plot():
@@ -141,7 +142,7 @@ def plot():
     v = o.groupby("grace").bss_validation.mean()
     t6 = o[o.lead_months == 6].set_index("grace").bss_test
     order = v.sort_values().index
-    chosen = v[[g for g in v.index if g not in ("linear", "interp2")]].idxmax()
+    chosen = R.GRACE_OPTION  # chosen on the validation years and the rolling check together
     fig, axes = plt.subplots(1, 2, figsize=(12, 4.2), sharey=True, gridspec_kw={"wspace": 0.08})
     for ax, series, title, xl in ((axes[0], v, "Validation 2016–2018 (used to choose)", "Brier skill, mean of 1, 3, 6 months"),
                                   (axes[1], t6, "Test 2019–2024, 6 months ahead", "Brier skill")):
@@ -161,7 +162,7 @@ def plot():
     axes[0].set_yticklabels([LABELS.get(g, g) for g in order])
     fig.suptitle("Treating missing GRACE months in a forecast", x=0.01, ha="left", y=1.04, fontsize=14,
                  fontweight="semibold", color=INK)
-    fig.text(0.01, -0.06, "Blue: the treatment chosen on the validation years. Hatched: uses months a forecaster would "
+    fig.text(0.01, -0.06, "Blue: the treatment used, chosen on the validation years and the rolling check together. Hatched: uses months a forecaster would "
              "not yet have, shown for reference only. Axes start above zero to show the differences.",
              fontsize=8.5, color=MUTED)
     fig.savefig(R.FIG / "missing_data_options.png", dpi=170, bbox_inches="tight", facecolor="white")

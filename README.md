@@ -3,7 +3,7 @@
 ### Forecasts of agricultural drought one to six months ahead, tested on years the models never saw
 
 In December 2024, the satellite record already showed that something was badly wrong in Syria.
-Run on that month's data, the forecast in this repository put 77% of the country's vegetated land at
+Run on that month's data, the forecast in this repository put 85% of the country's vegetated land at
 likely drought by March 2025. Over the following months, Syria went through what FAO called its
 worst drought in more than four decades
 ([FAO, 2025](https://www.fao.org/syria/news/details/fao-and-the-ministry-of-emergency-and-disaster-management-join-efforts-to-address-syria-s-worst-drought-in-over-four-decades/en)).
@@ -20,8 +20,7 @@ the day.
 ## What the forecasts can do
 
 **They see drought coming months ahead, and they know how sure they are.** One month ahead, the
-forecast removes 63% of the error of a seasonal-average guess; three months ahead, 43%; six months
-ahead, 28%. Its probabilities can be taken at face value: when it says 70%, drought follows about
+forecast removes 63% of the error of a seasonal-average guess; three months ahead, 44%; six months ahead, 29%. Its probabilities can be taken at face value: when it says 70%, drought follows about
 70% of the time.
 
 **They work a season ahead for the crops.** Issued in January for the decisive March–April window,
@@ -33,10 +32,9 @@ grain is in, the model picks out years of 15% or greater wheat and barley losses
 0.93 (0.79 already in January). The key was to measure losses as production, not yield: in a
 drought, about 43% of the shortfall is fields that were sown but never harvested.
 
-**They transfer to countries they have never seen.** A model trained without Morocco still scores 0.73 there, slightly more than one trained with it (0.71). That matters for countries with little ground data.
+**They transfer to countries they have never seen.** A model trained without Morocco still scores 0.72 there, slightly more than one trained with it (0.71). That matters for countries with little ground data.
 
-**Their limit is irrigation.** Six months ahead, skill is 0.45 on mostly rain-fed land and 0.13
-where irrigation keeps vegetation green. Weather-based triggers are not a good idea for Egypt or
+**Their limit is irrigation.** Six months ahead, skill is 0.46 on mostly rain-fed land and 0.14 where irrigation keeps vegetation green. Weather-based triggers are not a good idea for Egypt or
 Saudi Arabia.
 
 ## How the forecasts work
@@ -65,22 +63,23 @@ Each line is a forecast made one, three or six months before the month on the ax
 drought almost continuously from 2020, and the forecasts stayed high throughout. The onsets of
 drought in Tunisia in August 2020 and in Syria in October 2022 were both flagged six months
 ahead, and Iraq's in November 2023 three months ahead. The forecasts were less sure about the
-November 2021 onset in Syria and Iraq: six months earlier they gave it 41–44%, just short of even
-odds. Short, isolated dry spells were mostly missed at long leads.
+November 2021 onset in Syria and Iraq: six months earlier they gave it 45–47%, just short of even odds. Short, isolated dry spells were mostly missed at long leads.
 
 ## Skill, lead by lead
 
 Brier skill score on the test years 2019–2024 (1 is perfect; 0 is no better than the seasonal
 average):
 
-| Lead | Persistence | Logistic regression | Boosted trees | + drought memory | + memory + storage | Random forest, same inputs |
-|---|---|---|---|---|---|---|
-| 1 month | 0.44 | 0.58 | 0.62 | 0.63 | **0.63** | 0.62 |
-| 3 months | 0.13 | 0.35 | 0.40 | 0.42 | **0.43** | 0.43 |
-| 6 months | −0.04 | 0.18 | 0.23 | 0.28 | 0.30 | **0.28** |
+| Lead | Persistence | Logistic regression | Boosted trees | + drought memory | + memory + storage | Random forest, same inputs | Blend of the two |
+|---|---|---|---|---|---|---|---|
+| 1 month | 0.44 | 0.58 | 0.62 | 0.63 | **0.63** | 0.62 | 0.63 |
+| 3 months | 0.13 | 0.35 | 0.40 | 0.42 | 0.43 | 0.43 | **0.44** |
+| 6 months | −0.04 | 0.18 | 0.23 | 0.28 | 0.30 | 0.28 | **0.29** |
 
 The model in bold at each lead is the one the validation years chose, and the one used everywhere
-below. Each addition pays for itself. Drought memory adds most at six months; water storage adds
+below. At three and six months it is a weighted blend of the boosted trees and the random forest,
+the weights also set on the validation years: averaging two models that make different mistakes
+gives a steadier forecast than either alone. Each addition pays for itself. Drought memory adds most at six months; water storage adds
 at three and six months, once its data gaps are covered by a forecast from past months rather than
 interpolation. At six months, persistence is already worse than guessing the seasonal average,
 while the best models keep more than a quarter of the possible improvement.
@@ -89,7 +88,7 @@ while the best models keep more than a quarter of the possible improvement.
 
 ![How far ahead drought can be forecast](outputs/figures/skill_horizon_map.png)
 
-Of the 216 cells that can be scored, 105 have useful skill six months ahead, most of them in Iran,
+Of the 216 cells that can be scored, 103 have useful skill six months ahead, most of them in Iran,
 Sudan, Mauritania, Morocco and Algeria.
 
 ## Can the probabilities be trusted?
@@ -141,7 +140,7 @@ in measuring the right thing, not in a more complex algorithm.
 
 Current vegetation condition carries most of the skill, especially at short leads. Six months
 ahead, what the model knows about each place becomes important: its drought memory, and on
-irrigated land the time of year, together account for about 30% of the skill there. Water storage
+irrigated land the time of year, together account for about a third of the skill there. Water storage
 carries about a tenth of the skill at six months.
 
 ## Countries the model has never seen
@@ -159,12 +158,12 @@ little ground data.
   where vegetation barely changes, as in Yemen, assuming that nothing changes is hard to beat.
   Learning, country by country from nine out-of-sample years (2010–2018), how much to trust the
   model and how much to trust current conditions raises six-month skill across the region from
-  0.19 to 0.24. Morocco rises from 0.42 to 0.69, Algeria from 0.57 to 0.76 and Yemen from 0.31 to
+  0.20 to 0.25. Morocco rises from 0.44 to 0.70, Algeria from 0.58 to 0.77 and Yemen from 0.31 to
   0.55. (These scores use 2002–2018 as the reference period, so they are not directly comparable
   with the main table.)
 * **Telling the model where land is irrigated.** Adding the mapped irrigated share, and how green
   each place stays in its dry season, helps most in countries left out of training: Yemen rises
-  from 0.53 to 0.58 and Mauritania from 0.14 to 0.18 three months ahead. Saudi Arabia and Sudan lose
+  from 0.55 to 0.60 and Mauritania from 0.15 to 0.19 three months ahead. Saudi Arabia and Sudan lose
   a little, so the gain is real but uneven.
 
 ## Is it worth acting on?
@@ -181,12 +180,12 @@ performs as follows:
 |---|---|---|
 | Morocco | 100% | 0% |
 | Algeria | 100% | 0% |
-| Tunisia | 85% | 14% |
+| Tunisia | 85% | 8% |
 | Iraq | 62% | 33% |
 | Mauritania | 54% | 17% |
-| Syria | 46% | 57% |
+| Syria | 38% | 62% |
 | Libya | 37% | 18% |
-| Iran | 30% | 33% |
+| Iran | 26% | 36% |
 
 ## How far the results can be trusted
 

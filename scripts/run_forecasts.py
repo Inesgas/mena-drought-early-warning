@@ -40,6 +40,9 @@ def gbm(X_tr, y_tr, X_va, y_va, X_fit, y_fit):
     model = HistGradientBoostingClassifier(max_iter=best_n, learning_rate=0.05, max_leaf_nodes=31,
                                            l2_regularization=1.0, early_stopping=False, random_state=0).fit(X_fit, y_fit)
     model.validation_brier_ = best
+    model.validation_pred_ = HistGradientBoostingClassifier(max_iter=best_n, learning_rate=0.05, max_leaf_nodes=31,
+                                                            l2_regularization=1.0, early_stopping=False,
+                                                            random_state=0).fit(X_tr, y_tr).predict_proba(X_va)[:, 1]
     return model
 
 
@@ -48,6 +51,28 @@ def forest():
     in its gaps) are filled with medians learnt from the data the forest is fitted on."""
     return make_pipeline(SimpleImputer(strategy="median"),
                          RandomForestClassifier(n_estimators=200, min_samples_leaf=20, max_features=0.4, n_jobs=-1, random_state=0))
+
+
+class Blend:
+    """Weighted average of the boosted trees and the random forest, the weight chosen on the
+    validation years (operational_model.csv)."""
+    def __init__(self, w_gbm: float):
+        self.w = w_gbm
+
+    def fit(self, X, y):
+        self.g = HistGradientBoostingClassifier(max_iter=300, learning_rate=0.05, max_leaf_nodes=31,
+                                                l2_regularization=1.0, random_state=0).fit(X, y)
+        self.f = forest().fit(X, y)
+        return self
+
+    def predict_proba(self, X):
+        return self.w * self.g.predict_proba(X) + (1 - self.w) * self.f.predict_proba(X)
+
+
+def blend_weight(lead: int) -> float:
+    f = TAB / "operational_model.csv"
+    t = pd.read_csv(f).set_index("lead_months")
+    return float(t.blend_weight_gbm.get(lead, 0.5)) if "blend_weight_gbm" in t else 0.5
 
 
 def operational(lead: int):
@@ -62,7 +87,7 @@ def operational(lead: int):
 # Here NDVI gaps are filled from the same month's neighbouring cells, and GRACE gaps by an
 # autoregressive forecast from the months already observed (see docs/methods.md, "Missing data").
 NDVI_FILL = "neighbours"
-GRACE_OPTION = "ar"   # chosen on the validation years by scripts/missing_data_options.py
+GRACE_OPTION = "ar"   # chosen on the validation years and rolling check (scripts/missing_data_options.py)
 GRID = CELLS = None
 
 
@@ -76,6 +101,9 @@ def grace_input(option: str) -> pd.DataFrame:
              the best long-gap method in the risk-mapping benchmark that uses no later months
     ar       autoregressive forecast of the storage field's leading EOFs (after the seasonal cycle,
              fitted on 2002-2015) forward from the last observed month; uses no later months
+    wb       water-balance bridge run forward only: storage carried on from the last observed month by
+             the month-to-month water balance (rainfall minus actual evapotranspiration), with the
+             relation fitted on 2002-2015
     linear   interpolate between neighbours; uses later months, so a reference only, not usable live
     interp2  interpolate gaps of up to two months only, as earlier versions did; also looks ahead
     """
@@ -88,7 +116,8 @@ def grace_input(option: str) -> pd.DataFrame:
     if option == "carry":
         w = gapfill.grace_monthly(raw).ffill()
         return w.stack().rename("tws_cm").reset_index().rename(columns={"level_0": "date"})
-    method = {"climate": "boosted", "eof": "eof_climate", "linear": "linear", "ar": "ar_causal"}[option]
+    method = {"climate": "boosted", "eof": "eof_climate", "linear": "linear", "ar": "ar_causal",
+              "wb": "wb_bridge_causal"}[option]
     return gapfill.fill_grace(raw, GRID, CELLS, method, fit_until=None if option == "linear" else TRAIN_END)
 
 
@@ -117,7 +146,7 @@ def main():
     g = d.groupby("cell_id", sort=False)
     tr, va, te = d.year.between(2002, TRAIN_END), d.year.between(TRAIN_END + 1, VALID_END), d.year.between(VALID_END + 1, 2024)
 
-    skill, preds, vb, chosen = [], [], {}, []
+    skill, preds, vb, chosen, weights = [], [], {}, [], {}
     for h in LEADS:
         y = (g.vci.shift(-h) < THR).astype(float).where(g.vci.shift(-h).notna())
         y = y.where(~g.ndvi_filled.shift(-h).fillna(True).astype(bool))  # score only months actually observed
@@ -131,19 +160,30 @@ def main():
         sets = {"gbm": F.BASE, "gbm_memory": F.BASE + F.MEMORY}
         if storage is not None:
             sets["gbm_memory_storage"] = F.BASE + F.MEMORY + F.STORAGE
+        fitted = {}
         for name, cols in sets.items():
             fit = (tr | va) & m
             model = gbm(d.loc[tr & m, cols], y[tr & m], d.loc[va & m, cols], y[va & m], d.loc[fit, cols], y[fit])
             p[name] = pd.Series(model.predict_proba(d[cols])[:, 1], index=d.index)
             vb[(h, name)] = model.validation_brier_
+            fitted[name] = model
         if storage is not None:  # a random forest on the same inputs, the strongest alternative in model_check.py
             cols = F.BASE + F.MEMORY + F.STORAGE
             rf = forest().fit(d.loc[tr & m, cols], y[tr & m])
-            vb[(h, "rf_memory_storage")] = brier_score_loss(y[va & m], rf.predict_proba(d.loc[va & m, cols])[:, 1])
+            pv_rf = rf.predict_proba(d.loc[va & m, cols])[:, 1]
+            vb[(h, "rf_memory_storage")] = brier_score_loss(y[va & m], pv_rf)
             rf = forest().fit(d.loc[(tr | va) & m, cols], y[(tr | va) & m])
             p["rf_memory_storage"] = pd.Series(rf.predict_proba(d[cols])[:, 1], index=d.index)
+            # blend of the two, the weight chosen on the validation years
+            pv_g = fitted["gbm_memory_storage"].validation_pred_
+            ws = np.round(np.linspace(0, 1, 11), 1)
+            briers = [brier_score_loss(y[va & m], w * pv_g + (1 - w) * pv_rf) for w in ws]
+            wbest = float(ws[int(np.argmin(briers))])
+            vb[(h, "blend")] = min(briers)
+            weights[h] = wbest
+            p["blend"] = wbest * p["gbm_memory_storage"] + (1 - wbest) * p["rf_memory_storage"]
         # the operational forecast: whichever model did best on the validation years
-        cands = [n for n in ("gbm_memory", "gbm_memory_storage", "rf_memory_storage") if (h, n) in vb]
+        cands = [n for n in ("gbm_memory", "gbm_memory_storage", "rf_memory_storage", "blend") if (h, n) in vb]
         pick = min(cands, key=lambda n: vb[(h, n)])
         chosen.append((h, pick))
         p["best"] = p[pick]
@@ -156,14 +196,16 @@ def main():
     P = pd.concat(preds, ignore_index=True)
     P.to_parquet(TAB / "test_predictions.parquet")
     best = "best"
-    pd.DataFrame(chosen, columns=["lead_months", "operational_model"]).to_csv(TAB / "operational_model.csv", index=False)
+    om = pd.DataFrame(chosen, columns=["lead_months", "operational_model"])
+    om["blend_weight_gbm"] = om.lead_months.map(weights)
+    om.to_csv(TAB / "operational_model.csv", index=False)
     print(pd.DataFrame(chosen, columns=["lead_months", "operational_model"]))
 
     # skill by how strongly a cell is buffered by irrigation (green_share terciles, training years)
     P["buffering"] = pd.qcut(P.green_share, 3, labels=["low", "medium", "high"])
     rows = []
     for (lead, b), q in P.dropna(subset=["buffering"]).groupby(["lead", "buffering"], observed=True):
-        for name in [c for c in ("clim", "persist", "gbm", "gbm_memory", "gbm_memory_storage", "rf_memory_storage", "best") if c in q]:
+        for name in [c for c in ("clim", "persist", "gbm", "gbm_memory", "gbm_memory_storage", "rf_memory_storage", "blend", "best") if c in q]:
             rows.append((lead, b, name, 1 - brier_score_loss(q.y, q[name]) / brier_score_loss(q.y, q.clim)))
     pd.DataFrame(rows, columns=["lead_months", "irrigation_buffering", "model", "bss_vs_clim"]).round(3).to_csv(TAB / "skill_by_buffering.csv", index=False)
 
@@ -203,9 +245,9 @@ def figures(skill, hz, val, cells, best):
     style()
     names = {"persist": "Persistence", "logistic": "Logistic regression", "gbm": "Gradient boosting",
              "gbm_memory": "+ drought memory", "gbm_memory_storage": "+ memory + GRACE storage",
-             "rf_memory_storage": "Random forest, same inputs"}
+             "rf_memory_storage": "Random forest, same inputs", "blend": "Blend of trees and forest"}
     colours = {"persist": "#b9b2a5", "logistic": "#9cbcd0", "gbm": "#5a8fb5", "gbm_memory": "#1f6f8b",
-               "gbm_memory_storage": "#0b2f4a", "rf_memory_storage": "#c98a3d"}
+               "gbm_memory_storage": "#0b2f4a", "rf_memory_storage": "#c98a3d", "blend": "#7a3e65"}
     models = [m for m in names if m in set(skill.model)]
     fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.8), gridspec_kw={"wspace": 0.28})
     for ax, metric, title in ((axes[0], "bss_vs_clim", "Brier skill score against seasonal climatology"),

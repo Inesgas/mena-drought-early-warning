@@ -50,19 +50,22 @@ et al., 2024), restores a real gain that uses no future data.
 ## Choosing the operational model
 
 For each lead the operational model is the one with the lowest Brier score on the validation years
-2016–2018, among boosted trees with drought memory, boosted trees with memory and storage, and a
-random forest on the same inputs as the latter (missing storage values filled with training
-medians inside the pipeline). A tuning check (`scripts/model_check.py`, `model_check.csv`) compared,
+2016–2018, among boosted trees with drought memory, boosted trees with memory and storage, a random
+forest on the same inputs as the latter (missing storage values filled with training medians inside
+the pipeline), and a weighted average of those two, with the weight (0 to 1 in steps of 0.1) also
+chosen on the validation years. A tuning check (`scripts/model_check.py`, `model_check.csv`) compared,
 on the same validation years, 16 boosted-tree settings (learning rate, tree size, minimum leaf,
 L2 penalty, with early stopping), a random forest, extra trees and a logistic regression on spline
 features. At one month the settings in use were the best of all (Brier skill 0.529 on validation).
-At three months the random forest and the boosted trees were within 0.002 of each other, and the
-boosted trees are kept. At six months the random forest was best on validation, so it is the
-six-month model. Scored once on the test years, it comes out slightly behind the boosted trees with
-storage (0.281 against 0.295 in Brier skill, AUC 0.812 against 0.813): a reminder that three
-validation years cannot separate models this close. Six-month probabilities are less well
-calibrated than shorter ones (calibration error 0.07) and more cautious; the forecast for the
-November 2021 onset in Syria and Iraq stood at 41–44%.
+At three and six months the random forest and the boosted trees were within a few thousandths of
+each other on validation, and the blend beat both: it is the operational model at those leads,
+with 70% weight on the boosted trees at three months and 20% at six. On the test years the blend
+is never worse than the model the validation years would otherwise have chosen (Brier skill 0.438
+against 0.434 at three months, 0.287 against 0.281 at six). At six months the boosted trees alone
+score slightly higher on the test years (0.295), a reminder that three validation years cannot
+separate models this close. Six-month probabilities are less well calibrated than shorter ones
+(calibration error 0.07); the forecast for the November 2021 onset in Syria and Iraq stood at
+45–47%.
 
 ## Further analyses
 
@@ -180,7 +183,7 @@ gap-filling methods. The companion repository benchmarks them for monitoring: a 
 best for NDVI, linear interpolation for short GRACE gaps and EOFs with singular spectrum analysis
 for long ones, but all three use later months. Here, NDVI gaps (0.24% of months) are filled from
 the same month in neighbouring cells, and months that were filled are never scored as targets. For
-GRACE I compared five treatments that a live system could use, and two that look ahead, through the
+GRACE I compared six treatments that a live system could use, and two that look ahead, through the
 full model (`scripts/missing_data_options.py`, `outputs/tables/missing_data_options.csv`).
 
 ![Treating missing GRACE months](../outputs/figures/missing_data_options.png)
@@ -188,6 +191,7 @@ full model (`scripts/missing_data_options.py`, `outputs/tables/missing_data_opti
 | GRACE gaps | Usable live? | Validation 2016–18 | Rolling check 2010–18 | Test, 6 months |
 |---|---|---|---|---|
 | autoregressive forecast from past months | yes | 0.263 | 0.203 | 0.28 |
+| water-balance bridge, forward only | yes | 0.264 | 0.201 | 0.23 |
 | repeat the last observed month | yes | 0.263 | 0.203 | 0.21 |
 | leave empty (the trees handle it) | yes | 0.260 | 0.199 | 0.24 |
 | EOFs regressed on climate | yes | 0.248 | 0.195 | 0.26 |
@@ -197,9 +201,12 @@ full model (`scripts/missing_data_options.py`, `outputs/tables/missing_data_opti
 
 Brier skill, mean of the 1-, 3- and 6-month leads, except the last column. The rolling check
 trains up to 2009, 2012 and 2015 and scores the three years after each
-(`outputs/tables/missing_data_cv.csv`). The autoregressive forecast and repeating the last month
-tie on both checks, to the third decimal; the autoregressive forecast is ahead on both by a few
-ten-thousandths and is the treatment used. It is the better-founded of the two: repeating the last
+(`outputs/tables/missing_data_cv.csv`). A treatment is chosen on the validation years and the
+rolling check together. The water-balance bridge, which fills gaps best when both ends are
+observed (see the companion repository), leads on the validation years when run forward only but
+falls behind on the rolling check: with no observation to land on, its path drifts. The
+autoregressive forecast and repeating the last month tie on both checks to the third decimal; the
+autoregressive forecast is ahead on both by a few ten-thousandths and is the treatment used. It is the better-founded of the two: repeating the last
 value is known to bias estimates when a series is trending, while autoregressive prediction is
 the best-performing method for the GRACE mission gap in a recent comparison (Lecomte et al., 2024).
 On the test years it is also the best treatment at six months (0.28), including the two that look
@@ -225,6 +232,7 @@ This is an open, reproducible analysis, not a peer-reviewed or operational syste
 | Missing inputs in the models | Boosted trees route missing values natively; the random forest fills them with training medians inside the pipeline | Sparsity-aware split finding (Chen and Guestrin, 2016) | — |
 | Avoiding leakage | Every scaling, trend and trait fitted on 2001–2015; harvest folds refit everything without the year predicted | Kaufman et al. (2012); Kapoor and Narayanan (2023) | — |
 | Data splits and model choice | Train, validation, test in time order; model chosen on validation, test scored once | Standard practice for forecast evaluation (Hastie et al., 2009) | Three validation years are few; the choice is checked with a rolling three-fold test |
+| Combining models | Weighted average of boosted trees and random forest, weight set on validation years | Forecast combination (Bates and Granger, 1969; Clemen, 1989) | — |
 | Verification | Brier skill against climatology and persistence, reliability, ROC and precision-recall | Wilks (2011) | — |
 | Value for decisions | Relative economic value over cost-loss ratios | Richardson (2000) | — |
 | Confidence intervals | Bootstrap over whole cells, or whole years for harvests | Resampling for spatially correlated fields (Wilks, 1997) | — |
@@ -272,9 +280,13 @@ scripts/model_check.py
 
 ## References
 
+* Bates, J. M., Granger, C. W. J. (1969). The combination of forecasts. *Operational Research
+  Quarterly*, 20(4), 451–468.
 * Breiman, L. (2001). Random forests. *Machine Learning*, 45, 5–32.
 * Chen, T., Guestrin, C. (2016). XGBoost: a scalable tree boosting system. *Proceedings of the
   22nd ACM SIGKDD Conference*, 785–794.
+* Clemen, R. T. (1989). Combining forecasts: a review and annotated bibliography. *International
+  Journal of Forecasting*, 5(4), 559–583.
 * Gallear, Valadares Galdos, Zeri and Hartley (2025). Evaluation of machine learning approaches
   for large-scale agricultural drought forecasts. *Natural Hazards and Earth System Sciences*, 25,
   1521. https://doi.org/10.5194/nhess-25-1521-2025

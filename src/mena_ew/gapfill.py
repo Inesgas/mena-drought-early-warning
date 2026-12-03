@@ -204,7 +204,8 @@ def fill_ndvi(grid: pd.DataFrame, cells: pd.DataFrame, veg_ids, method: str, cli
 
 # ----------------------------------------------------------------------------- GRACE
 
-GRACE_METHODS = ["linear", "harmonic", "harmonic_climate", "boosted", "mice", "ssa", "eof_climate", "ssa_climate", "ar"]
+GRACE_METHODS = ["linear", "harmonic", "harmonic_climate", "boosted", "mice", "ssa", "eof_climate", "ssa_climate", "ar",
+                 "wb_bridge", "wb_ssa_mean"]
 N_EOF = 30  # leading EOFs of the storage field; they hold over 99% of its variance in MENA
 SHORT_GAP = 2  # months; the hybrid interpolates gaps up to this length and models longer ones
 MISSION_GAP = (pd.Timestamp("2017-07-01"), pd.Timestamp("2018-05-01"))
@@ -251,7 +252,65 @@ def _climate_drivers(grid: pd.DataFrame, w: pd.DataFrame) -> dict[str, pd.DataFr
     d = {"soil": soil_a}
     for k in (3, 6, 12, 24):
         d[f"bal{k}"] = bal_a.rolling(k, min_periods=1).sum()
+    # monthly water input at the surface, rainfall minus actual evapotranspiration, in cm; kept
+    # apart (leading underscore) because only the water-balance bridge uses it
+    d["_flux"] = bal / 10.0
     return {k: v.reindex(index=w.index, columns=w.columns) for k, v in d.items()}
+
+
+def _predictors(drivers: dict) -> dict:
+    return {k: v for k, v in drivers.items() if not k.startswith("_")}
+
+
+def water_balance_bridge(w: pd.DataFrame, flux: pd.DataFrame, fit_rows: np.ndarray, causal: bool = False) -> pd.DataFrame:
+    """Fill storage gaps by integrating the month-to-month water balance across the gap.
+
+    For each cell, the observed monthly change in storage is regressed on rainfall minus actual
+    evapotranspiration in the same and the previous month, plus a constant (net drainage and
+    pumping) and a seasonal cycle (what the flux data miss, such as irrigation return flows and snow).
+    Across a gap, the predicted changes are added up forward from the last month observed before
+    it and backward from the first month observed after it, and the two paths are blended with
+    weights that fall linearly with distance. The fill therefore starts and ends on the observed
+    values and follows the water balance in between. With causal=True only the forward path is
+    used, as a forecaster would have to."""
+    S = w.to_numpy()
+    Fx = np.nan_to_num(flux.reindex(index=w.index, columns=w.columns).to_numpy())
+    T = len(w)
+    t = np.arange(T) / 12.0
+    seas = np.column_stack([np.sin(2 * np.pi * t), np.cos(2 * np.pi * t), np.sin(4 * np.pi * t), np.cos(4 * np.pi * t)])
+    out = S.copy()
+    for j in range(S.shape[1]):
+        s = S[:, j]
+        f_lag = np.r_[0.0, Fx[:-1, j]]
+        X = np.column_stack([np.ones(T), Fx[:, j], f_lag, seas])
+        d = np.r_[np.nan, np.diff(s)]
+        ok = ~np.isnan(d) & fit_rows & np.r_[False, fit_rows[:-1]]
+        if ok.sum() < 36:
+            continue
+        lam = 1e-3 * np.eye(X.shape[1])
+        b = np.linalg.solve(X[ok].T @ X[ok] + lam, X[ok].T @ d[ok])
+        dh = X @ b
+        miss = np.isnan(s)
+        i = 0
+        while i < T:
+            if not miss[i]:
+                i += 1
+                continue
+            k = i
+            while k + 1 < T and miss[k + 1]:
+                k += 1
+            n = k - i + 1
+            fwd = s[i - 1] + np.cumsum(dh[i:k + 1]) if i > 0 else None
+            bwd = (s[k + 1] - np.cumsum(dh[i + 1:k + 2][::-1])[::-1]) if (k + 1 < T and not causal) else None
+            if fwd is not None and bwd is not None:
+                wf = (n - np.arange(n)) / (n + 1)
+                out[i:k + 1, j] = wf * fwd + (1 - wf) * bwd
+            elif fwd is not None:
+                out[i:k + 1, j] = fwd
+            elif bwd is not None:
+                out[i:k + 1, j] = bwd
+            i = k + 1
+    return pd.DataFrame(out, index=w.index, columns=w.columns)
 
 
 def fill_grace_wide(w: pd.DataFrame, method: str, drivers: dict | None, fit_rows: np.ndarray | None = None,
@@ -265,7 +324,7 @@ def fill_grace_wide(w: pd.DataFrame, method: str, drivers: dict | None, fit_rows
         h = _harmonic(w, fit_rows)
         res = (w - h)
         f = h.copy()
-        X = np.stack([drivers[k].to_numpy() for k in sorted(drivers)], axis=-1)  # time x cell x k
+        X = np.stack([v.to_numpy() for _, v in sorted(_predictors(drivers).items())], axis=-1)  # time x cell x k
         R = res.to_numpy()
         for j in range(w.shape[1]):
             ok = ~np.isnan(R[:, j]) & fit_rows & ~np.isnan(X[:, j]).any(axis=1)
@@ -283,7 +342,7 @@ def fill_grace_wide(w: pd.DataFrame, method: str, drivers: dict | None, fit_rows
         pcs = np.full((len(w), P.shape[0]), np.nan)
         pcs[full_rows] = (Y[full_rows] - mu) @ P.T
         how = {"ssa": "ssa", "eof_climate": "climate", "ssa_climate": "ssa_climate"}[method]
-        pcs = imputers.pcs_fill(pcs, how, drivers, fit_rows)
+        pcs = imputers.pcs_fill(pcs, how, _predictors(drivers) if drivers else drivers, fit_rows)
         f = pd.DataFrame(mu + pcs @ P, index=w.index, columns=w.columns)
     elif method in ("ar", "ar_causal"):
         # autoregressive prediction of the leading EOF components of what the seasonal fit leaves;
@@ -298,9 +357,17 @@ def fill_grace_wide(w: pd.DataFrame, method: str, drivers: dict | None, fit_rows
         for k in range(pcs.shape[1]):
             pcs[:, k] = imputers.ar_fill(pcs[:, k], causal=method == "ar_causal")
         f = h + pd.DataFrame(mu + pcs @ P, index=w.index, columns=w.columns)
+    elif method in ("wb_bridge", "wb_bridge_causal"):
+        f = water_balance_bridge(w, drivers["_flux"], fit_rows, causal=method.endswith("causal"))
+        f = f.fillna(_harmonic(w, fit_rows))  # cells too short to fit
+    elif method == "wb_ssa_mean":
+        # equal-weight average of the water-balance bridge and the EOF-climate-SSA reconstruction
+        a = fill_grace_wide(w, "wb_bridge", drivers, fit_rows, cells)
+        b = fill_grace_wide(w, "ssa_climate", drivers, fit_rows, cells)
+        f = (a + b) / 2
     elif method == "mice":
         from . import imputers
-        f = pd.DataFrame(imputers.mice_grace(np.where(fit_rows[:, None], w.to_numpy(), np.nan), drivers),
+        f = pd.DataFrame(imputers.mice_grace(np.where(fit_rows[:, None], w.to_numpy(), np.nan), _predictors(drivers)),
                          index=w.index, columns=w.columns)
     elif method.startswith("hybrid"):
         # "hybrid:<short>+<long>": one method for gaps of up to SHORT_GAP months, another for longer

@@ -20,45 +20,45 @@ lead_months,land,inputs,brier_increase,share
 1,mostly irrigated,drought memory of the place,0.0032,0.0158
 1,mostly irrigated,water storage (GRACE),0.003,0.0152
 1,mostly irrigated,time of year,0.009,0.0453
-3,all,current vegetation,0.1035,0.702
-3,all,recent climate (1–3 months),0.0076,0.0514
-3,all,longer climate (6–12 months),0.0038,0.0257
-3,all,"soil, heat and air dryness",0.003,0.0203
-3,all,drought memory of the place,0.0114,0.0771
-3,all,water storage (GRACE),0.0089,0.0606
-3,all,time of year,0.0093,0.0628
-3,mostly rain-fed,current vegetation,0.114,0.7548
-3,mostly rain-fed,recent climate (1–3 months),0.0104,0.069
-3,mostly rain-fed,longer climate (6–12 months),0.0053,0.0353
-3,mostly rain-fed,"soil, heat and air dryness",0.0025,0.0163
-3,mostly rain-fed,drought memory of the place,0.0049,0.0323
-3,mostly rain-fed,water storage (GRACE),0.0083,0.055
-3,mostly rain-fed,time of year,0.0056,0.0373
-3,mostly irrigated,current vegetation,0.058,0.5764
-3,mostly irrigated,recent climate (1–3 months),0.0043,0.0424
-3,mostly irrigated,longer climate (6–12 months),0.0008,0.0076
-3,mostly irrigated,"soil, heat and air dryness",0.0034,0.0338
-3,mostly irrigated,drought memory of the place,0.0105,0.1042
-3,mostly irrigated,water storage (GRACE),0.0082,0.082
-3,mostly irrigated,time of year,0.0155,0.1537
-6,all,current vegetation,0.0517,0.5582
-6,all,recent climate (1–3 months),0.0076,0.0825
-6,all,longer climate (6–12 months),-0.0005,0.0
-6,all,"soil, heat and air dryness",0.0026,0.0277
-6,all,drought memory of the place,0.0175,0.1887
-6,all,water storage (GRACE),0.0079,0.0857
-6,all,time of year,0.0053,0.0573
-6,mostly rain-fed,current vegetation,0.068,0.6545
-6,mostly rain-fed,recent climate (1–3 months),0.0069,0.0664
-6,mostly rain-fed,longer climate (6–12 months),0.0002,0.0021
-6,mostly rain-fed,"soil, heat and air dryness",0.0029,0.0276
-6,mostly rain-fed,drought memory of the place,0.0136,0.1309
-6,mostly rain-fed,water storage (GRACE),0.0099,0.095
-6,mostly rain-fed,time of year,0.0024,0.0235
-6,mostly irrigated,current vegetation,0.025,0.5178
-6,mostly irrigated,recent climate (1–3 months),0.0024,0.0508
-6,mostly irrigated,longer climate (6–12 months),-0.0006,0.0
-6,mostly irrigated,"soil, heat and air dryness",0.0018,0.0376
-6,mostly irrigated,drought memory of the place,0.0067,0.1389
-6,mostly irrigated,water storage (GRACE),0.0049,0.1019
-6,mostly irrigated,time of year,0.0074,0.1531
+3,all,current vegetation,0.1035,0.7223
+3,all,recent climate (1–3 months),0.0066,0.0463
+3,all,longer climate (6–12 months),0.0034,0.0237
+3,all,"soil, heat and air dryness",0.0025,0.0174
+3,all,drought memory of the place,0.0101,0.0704
+3,all,water storage (GRACE),0.0083,0.0577
+3,all,time of year,0.0089,0.0621
+3,mostly rain-fed,current vegetation,0.1144,0.7696
+3,mostly rain-fed,recent climate (1–3 months),0.0097,0.065
+3,mostly rain-fed,longer climate (6–12 months),0.0044,0.0296
+3,mostly rain-fed,"soil, heat and air dryness",0.0019,0.013
+3,mostly rain-fed,drought memory of the place,0.005,0.0333
+3,mostly rain-fed,water storage (GRACE),0.0076,0.051
+3,mostly rain-fed,time of year,0.0057,0.0386
+3,mostly irrigated,current vegetation,0.057,0.6088
+3,mostly irrigated,recent climate (1–3 months),0.0032,0.0338
+3,mostly irrigated,longer climate (6–12 months),0.0007,0.0073
+3,mostly irrigated,"soil, heat and air dryness",0.0029,0.0307
+3,mostly irrigated,drought memory of the place,0.0083,0.0882
+3,mostly irrigated,water storage (GRACE),0.0076,0.0816
+3,mostly irrigated,time of year,0.014,0.1496
+6,all,current vegetation,0.0525,0.5629
+6,all,recent climate (1–3 months),0.0077,0.0828
+6,all,longer climate (6–12 months),-0.0001,0.0
+6,all,"soil, heat and air dryness",0.0025,0.0267
+6,all,drought memory of the place,0.0171,0.1832
+6,all,water storage (GRACE),0.0081,0.0865
+6,all,time of year,0.0054,0.0579
+6,mostly rain-fed,current vegetation,0.069,0.6678
+6,mostly rain-fed,recent climate (1–3 months),0.0069,0.0671
+6,mostly rain-fed,longer climate (6–12 months),0.0007,0.0067
+6,mostly rain-fed,"soil, heat and air dryness",0.0025,0.0238
+6,mostly rain-fed,drought memory of the place,0.0129,0.1249
+6,mostly rain-fed,water storage (GRACE),0.0095,0.0917
+6,mostly rain-fed,time of year,0.0019,0.018
+6,mostly irrigated,current vegetation,0.025,0.4758
+6,mostly irrigated,recent climate (1–3 months),0.0025,0.0478
+6,mostly irrigated,longer climate (6–12 months),-0.0008,0.0
+6,mostly irrigated,"soil, heat and air dryness",0.002,0.0385
+6,mostly irrigated,drought memory of the place,0.0087,0.1654
+6,mostly irrigated,water storage (GRACE),0.0058,0.1101
+6,mostly irrigated,time of year,0.0085,0.1624

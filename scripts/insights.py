@@ -48,6 +48,8 @@ def model(lead=None, n=300):
     run_forecasts.py (boosted trees or a random forest)."""
     if lead is not None and R.operational(lead).startswith("rf"):
         return R.forest()
+    if lead is not None and R.operational(lead) == "blend":
+        return R.Blend(R.blend_weight(lead))
     return HistGradientBoostingClassifier(max_iter=n, learning_rate=0.05, max_leaf_nodes=31,
                                           l2_regularization=1.0, random_state=0)
 

@@ -23,3 +23,6 @@ none,gap,6,0.059,0.244,True
 neighbours,ar,1,0.529,0.633,True
 neighbours,ar,3,0.211,0.42,True
 neighbours,ar,6,0.049,0.277,True
+neighbours,wb,1,0.529,0.631,True
+neighbours,wb,3,0.208,0.428,True
+neighbours,wb,6,0.055,0.229,True
