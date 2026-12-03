@@ -1,177 +1,177 @@
 left_out,family,inputs,inner_auc,target,known_by_end_of
-2002,Support vector machine,full,0.792,production,Jan
-2003,Logistic regression,full,0.796,production,Jan
-2004,Support vector machine,full,0.801,production,Jan
-2005,Logistic regression,core,0.8,production,Jan
-2006,Support vector machine,core,0.802,production,Jan
-2007,"Gradient boosting, monotone",core,0.819,production,Jan
-2008,Gradient boosting,full,0.803,production,Jan
-2009,Logistic regression,core,0.802,production,Jan
-2010,Logistic regression,core,0.802,production,Jan
-2011,"Gradient boosting, monotone",core,0.808,production,Jan
-2012,Gradient boosting,full,0.818,production,Jan
-2013,Support vector machine,core,0.831,production,Jan
-2014,Partial least squares,core,0.804,production,Jan
-2015,"Gradient boosting, monotone",core,0.826,production,Jan
-2016,Support vector machine,full,0.812,production,Jan
-2017,Logistic regression,full,0.825,production,Jan
-2018,Support vector machine,core,0.83,production,Jan
-2019,Partial least squares,core,0.805,production,Jan
-2020,Partial least squares,full,0.835,production,Jan
-2021,Support vector machine,full,0.811,production,Jan
-2022,Support vector machine,full,0.834,production,Jan
-2023,Logistic regression,full,0.828,production,Jan
-2002,Logistic regression,core,0.714,yield,Jan
-2003,Partial least squares,core,0.741,yield,Jan
-2004,"Gradient boosting, monotone",core,0.714,yield,Jan
-2005,Logistic regression,core,0.716,yield,Jan
-2006,Logistic regression,core,0.733,yield,Jan
-2007,"Gradient boosting, monotone",core,0.74,yield,Jan
-2008,"Gradient boosting, monotone",core,0.681,yield,Jan
-2009,"Gradient boosting, monotone",core,0.756,yield,Jan
-2010,"Gradient boosting, monotone",core,0.743,yield,Jan
-2011,"Gradient boosting, monotone",core,0.749,yield,Jan
-2012,"Gradient boosting, monotone",core,0.77,yield,Jan
-2013,"Gradient boosting, monotone",core,0.739,yield,Jan
-2014,"Gradient boosting, monotone",core,0.708,yield,Jan
-2015,"Gradient boosting, monotone",core,0.7,yield,Jan
-2016,Support vector machine,full,0.714,yield,Jan
-2017,Partial least squares,core,0.744,yield,Jan
-2018,"Gradient boosting, monotone",core,0.711,yield,Jan
-2019,"Gradient boosting, monotone",core,0.702,yield,Jan
-2020,"Gradient boosting, monotone",core,0.703,yield,Jan
-2021,Logistic regression,core,0.702,yield,Jan
-2022,Partial least squares,core,0.686,yield,Jan
-2023,Logistic regression,core,0.717,yield,Jan
-2002,Elastic net,core,0.841,production,Feb
-2003,Gradient boosting,full,0.862,production,Feb
-2004,Support vector machine,full,0.853,production,Feb
-2005,Logistic regression,full,0.86,production,Feb
-2006,Elastic net,full,0.842,production,Feb
-2007,Ridge regression,full,0.852,production,Feb
-2008,Gradient boosting,full,0.841,production,Feb
-2009,Ridge regression,full,0.853,production,Feb
-2010,Gradient boosting,full,0.874,production,Feb
-2011,Gradient boosting,full,0.878,production,Feb
-2012,Ridge regression,full,0.889,production,Feb
-2013,Ridge regression,full,0.911,production,Feb
-2014,Ridge regression,full,0.898,production,Feb
-2015,Ridge regression,full,0.9,production,Feb
-2016,Ridge regression,full,0.879,production,Feb
-2017,Ridge regression,full,0.875,production,Feb
-2018,Extra trees,full,0.865,production,Feb
-2019,Ridge regression,full,0.868,production,Feb
-2020,Ridge regression,full,0.901,production,Feb
-2021,Gradient boosting,full,0.859,production,Feb
-2022,Random forest,full,0.864,production,Feb
-2023,Logistic regression,full,0.867,production,Feb
-2002,Elastic net,core,0.767,yield,Feb
-2003,Logistic regression,full,0.77,yield,Feb
-2004,Logistic regression,core,0.72,yield,Feb
-2005,Partial least squares,core,0.754,yield,Feb
-2006,Elastic net,core,0.758,yield,Feb
-2007,Elastic net,core,0.736,yield,Feb
-2008,Support vector machine,core,0.716,yield,Feb
-2009,Ridge regression,core,0.777,yield,Feb
-2010,Elastic net,core,0.755,yield,Feb
-2011,Gradient boosting,core,0.754,yield,Feb
-2012,Elastic net,core,0.751,yield,Feb
-2013,Elastic net,core,0.766,yield,Feb
-2014,Elastic net,core,0.72,yield,Feb
-2015,Ridge regression,core,0.753,yield,Feb
-2016,Logistic regression,core,0.747,yield,Feb
-2017,Gradient boosting,core,0.798,yield,Feb
-2018,Logistic regression,core,0.757,yield,Feb
-2019,Elastic net,core,0.742,yield,Feb
-2020,Partial least squares,core,0.734,yield,Feb
-2021,Elastic net,core,0.74,yield,Feb
-2022,Extra trees,full,0.721,yield,Feb
-2023,Support vector machine,core,0.745,yield,Feb
-2002,Extra trees,full,0.878,production,Mar
-2003,Ridge regression,full,0.871,production,Mar
-2004,Extra trees,full,0.88,production,Mar
-2005,Support vector machine,core,0.879,production,Mar
-2006,Elastic net,full,0.881,production,Mar
-2007,Gradient boosting,full,0.884,production,Mar
-2008,Ridge regression,full,0.855,production,Mar
-2009,Elastic net,full,0.87,production,Mar
-2010,Extra trees,full,0.884,production,Mar
-2011,k nearest neighbours,full,0.884,production,Mar
-2012,Partial least squares,full,0.884,production,Mar
-2013,Extra trees,full,0.916,production,Mar
-2014,Elastic net,full,0.901,production,Mar
-2015,Elastic net,full,0.894,production,Mar
-2016,Extra trees,full,0.896,production,Mar
-2017,Elastic net,full,0.883,production,Mar
-2018,Extra trees,full,0.875,production,Mar
-2019,Elastic net,full,0.883,production,Mar
-2020,Elastic net,full,0.924,production,Mar
-2021,Extra trees,full,0.868,production,Mar
-2022,Extra trees,full,0.91,production,Mar
-2023,Extra trees,full,0.892,production,Mar
-2002,Support vector machine,core,0.778,yield,Mar
-2003,Support vector machine,core,0.785,yield,Mar
-2004,"Gradient boosting, monotone",core,0.739,yield,Mar
-2005,Support vector machine,core,0.762,yield,Mar
-2006,Support vector machine,core,0.774,yield,Mar
-2007,Support vector machine,core,0.747,yield,Mar
-2008,Elastic net,full,0.725,yield,Mar
-2009,Support vector machine,full,0.76,yield,Mar
-2010,Support vector machine,core,0.754,yield,Mar
-2011,Support vector machine,core,0.75,yield,Mar
-2012,Elastic net,full,0.744,yield,Mar
-2013,"Gradient boosting, monotone",full,0.778,yield,Mar
-2014,Partial least squares,core,0.715,yield,Mar
-2015,Logistic regression,core,0.75,yield,Mar
-2016,Support vector machine,core,0.749,yield,Mar
-2017,Partial least squares,core,0.764,yield,Mar
-2018,"Gradient boosting, monotone",core,0.736,yield,Mar
-2019,Partial least squares,core,0.734,yield,Mar
-2020,Partial least squares,core,0.736,yield,Mar
-2021,Partial least squares,core,0.743,yield,Mar
-2022,Support vector machine,full,0.771,yield,Mar
-2023,Partial least squares,core,0.759,yield,Mar
-2002,Elastic net,core,0.932,production,Apr
-2003,Elastic net,core,0.924,production,Apr
-2004,Elastic net,core,0.927,production,Apr
-2005,Elastic net,core,0.925,production,Apr
-2006,Elastic net,core,0.928,production,Apr
-2007,Elastic net,core,0.924,production,Apr
-2008,Ridge regression,core,0.893,production,Apr
-2009,Ridge regression,core,0.927,production,Apr
-2010,Ridge regression,core,0.926,production,Apr
-2011,Ridge regression,core,0.926,production,Apr
-2012,Ridge regression,core,0.933,production,Apr
-2013,Elastic net,full,0.95,production,Apr
-2014,Partial least squares,core,0.947,production,Apr
-2015,Elastic net,full,0.941,production,Apr
-2016,Elastic net,core,0.938,production,Apr
-2017,Support vector machine,full,0.932,production,Apr
-2018,Support vector machine,core,0.921,production,Apr
-2019,Partial least squares,core,0.941,production,Apr
-2020,Partial least squares,core,0.96,production,Apr
-2021,Elastic net,core,0.904,production,Apr
-2022,Support vector machine,full,0.946,production,Apr
-2023,Support vector machine,core,0.935,production,Apr
-2002,Logistic regression,core,0.807,yield,Apr
-2003,Logistic regression,full,0.838,yield,Apr
-2004,Logistic regression,full,0.787,yield,Apr
-2005,Logistic regression,core,0.796,yield,Apr
-2006,Logistic regression,core,0.816,yield,Apr
-2007,Logistic regression,full,0.799,yield,Apr
-2008,Logistic regression,full,0.754,yield,Apr
-2009,Logistic regression,full,0.804,yield,Apr
-2010,Partial least squares,full,0.803,yield,Apr
-2011,Logistic regression,full,0.789,yield,Apr
-2012,Logistic regression,full,0.791,yield,Apr
-2013,Partial least squares,full,0.805,yield,Apr
-2014,Partial least squares,core,0.777,yield,Apr
-2015,Partial least squares,core,0.796,yield,Apr
-2016,Partial least squares,core,0.802,yield,Apr
-2017,Partial least squares,full,0.816,yield,Apr
-2018,Partial least squares,core,0.789,yield,Apr
-2019,Partial least squares,full,0.794,yield,Apr
-2020,Partial least squares,full,0.784,yield,Apr
-2021,Logistic regression,full,0.794,yield,Apr
-2022,k nearest neighbours,core,0.784,yield,Apr
-2023,Partial least squares,full,0.834,yield,Apr
+2002,Partial least squares,core,0.8,production,Jan
+2003,Random forest,full,0.818,production,Jan
+2004,Gradient boosting,full,0.825,production,Jan
+2005,Logistic regression,core,0.805,production,Jan
+2006,"Gradient boosting, monotone",core,0.813,production,Jan
+2007,Logistic regression,core,0.822,production,Jan
+2008,Ridge regression,core,0.822,production,Jan
+2009,Support vector machine,full,0.82,production,Jan
+2010,Partial least squares,core,0.811,production,Jan
+2011,Extra trees,core,0.822,production,Jan
+2012,Support vector machine,core,0.808,production,Jan
+2013,Gradient boosting,full,0.81,production,Jan
+2014,Partial least squares,full,0.805,production,Jan
+2015,Partial least squares,core,0.815,production,Jan
+2016,Partial least squares,full,0.811,production,Jan
+2017,Partial least squares,full,0.841,production,Jan
+2018,Random forest,full,0.846,production,Jan
+2019,Gradient boosting,core,0.818,production,Jan
+2020,Ridge regression,full,0.83,production,Jan
+2021,Partial least squares,core,0.834,production,Jan
+2022,Logistic regression,full,0.836,production,Jan
+2023,Elastic net,core,0.816,production,Jan
+2002,Random forest,core,0.708,yield,Jan
+2003,Random forest,full,0.714,yield,Jan
+2004,Partial least squares,core,0.747,yield,Jan
+2005,Random forest,core,0.734,yield,Jan
+2006,Ridge regression,core,0.728,yield,Jan
+2007,Random forest,core,0.703,yield,Jan
+2008,Elastic net,core,0.743,yield,Jan
+2009,Random forest,full,0.721,yield,Jan
+2010,Random forest,full,0.754,yield,Jan
+2011,Random forest,full,0.739,yield,Jan
+2012,Ridge regression,core,0.701,yield,Jan
+2013,Ridge regression,core,0.727,yield,Jan
+2014,Ridge regression,core,0.736,yield,Jan
+2015,Elastic net,core,0.716,yield,Jan
+2016,Logistic regression,full,0.72,yield,Jan
+2017,Logistic regression,full,0.742,yield,Jan
+2018,Ridge regression,core,0.746,yield,Jan
+2019,Elastic net,core,0.716,yield,Jan
+2020,Ridge regression,full,0.725,yield,Jan
+2021,Extra trees,core,0.723,yield,Jan
+2022,Gradient boosting,core,0.753,yield,Jan
+2023,Ridge regression,core,0.673,yield,Jan
+2002,Ridge regression,full,0.871,production,Feb
+2003,Support vector machine,full,0.908,production,Feb
+2004,Support vector machine,full,0.885,production,Feb
+2005,Support vector machine,full,0.886,production,Feb
+2006,Support vector machine,full,0.884,production,Feb
+2007,Support vector machine,full,0.879,production,Feb
+2008,Ridge regression,full,0.872,production,Feb
+2009,Support vector machine,full,0.903,production,Feb
+2010,Support vector machine,full,0.874,production,Feb
+2011,Support vector machine,full,0.895,production,Feb
+2012,Support vector machine,full,0.875,production,Feb
+2013,Ridge regression,full,0.88,production,Feb
+2014,Ridge regression,full,0.878,production,Feb
+2015,Ridge regression,full,0.885,production,Feb
+2016,Ridge regression,full,0.896,production,Feb
+2017,Ridge regression,full,0.889,production,Feb
+2018,Ridge regression,full,0.88,production,Feb
+2019,Ridge regression,full,0.879,production,Feb
+2020,Ridge regression,full,0.886,production,Feb
+2021,Ridge regression,full,0.875,production,Feb
+2022,Support vector machine,full,0.887,production,Feb
+2023,Ridge regression,full,0.863,production,Feb
+2002,"Gradient boosting, monotone",core,0.728,yield,Feb
+2003,"Gradient boosting, monotone",full,0.753,yield,Feb
+2004,Partial least squares,core,0.758,yield,Feb
+2005,"Gradient boosting, monotone",full,0.782,yield,Feb
+2006,"Gradient boosting, monotone",full,0.733,yield,Feb
+2007,"Gradient boosting, monotone",core,0.727,yield,Feb
+2008,"Gradient boosting, monotone",full,0.715,yield,Feb
+2009,Gradient boosting,core,0.72,yield,Feb
+2010,Gradient boosting,full,0.734,yield,Feb
+2011,Partial least squares,core,0.722,yield,Feb
+2012,Partial least squares,core,0.708,yield,Feb
+2013,"Gradient boosting, monotone",full,0.743,yield,Feb
+2014,Ridge regression,core,0.739,yield,Feb
+2015,Ridge regression,full,0.727,yield,Feb
+2016,Ridge regression,full,0.736,yield,Feb
+2017,Partial least squares,core,0.731,yield,Feb
+2018,Ridge regression,full,0.757,yield,Feb
+2019,"Gradient boosting, monotone",core,0.728,yield,Feb
+2020,"Gradient boosting, monotone",core,0.697,yield,Feb
+2021,Ridge regression,core,0.728,yield,Feb
+2022,Gradient boosting,full,0.766,yield,Feb
+2023,Ridge regression,core,0.668,yield,Feb
+2002,Ridge regression,full,0.886,production,Mar
+2003,Logistic regression,full,0.899,production,Mar
+2004,Partial least squares,full,0.88,production,Mar
+2005,Support vector machine,full,0.886,production,Mar
+2006,Partial least squares,full,0.886,production,Mar
+2007,Logistic regression,full,0.894,production,Mar
+2008,Partial least squares,full,0.88,production,Mar
+2009,Partial least squares,full,0.906,production,Mar
+2010,Ridge regression,full,0.884,production,Mar
+2011,Partial least squares,full,0.899,production,Mar
+2012,Partial least squares,full,0.9,production,Mar
+2013,Partial least squares,full,0.876,production,Mar
+2014,Partial least squares,full,0.887,production,Mar
+2015,Ridge regression,full,0.89,production,Mar
+2016,Ridge regression,full,0.903,production,Mar
+2017,Ridge regression,full,0.884,production,Mar
+2018,Partial least squares,full,0.886,production,Mar
+2019,Gradient boosting,core,0.897,production,Mar
+2020,Elastic net,full,0.89,production,Mar
+2021,Ridge regression,full,0.885,production,Mar
+2022,Partial least squares,full,0.917,production,Mar
+2023,Ridge regression,full,0.875,production,Mar
+2002,Gradient boosting,core,0.763,yield,Mar
+2003,Partial least squares,core,0.752,yield,Mar
+2004,Partial least squares,core,0.787,yield,Mar
+2005,Partial least squares,core,0.769,yield,Mar
+2006,"Gradient boosting, monotone",full,0.782,yield,Mar
+2007,Partial least squares,core,0.726,yield,Mar
+2008,Partial least squares,core,0.757,yield,Mar
+2009,Ridge regression,core,0.753,yield,Mar
+2010,Partial least squares,full,0.762,yield,Mar
+2011,Partial least squares,core,0.769,yield,Mar
+2012,Elastic net,core,0.74,yield,Mar
+2013,Partial least squares,core,0.77,yield,Mar
+2014,Ridge regression,core,0.789,yield,Mar
+2015,Ridge regression,core,0.768,yield,Mar
+2016,Elastic net,core,0.768,yield,Mar
+2017,Ridge regression,core,0.761,yield,Mar
+2018,Ridge regression,core,0.767,yield,Mar
+2019,Ridge regression,core,0.75,yield,Mar
+2020,Ridge regression,core,0.727,yield,Mar
+2021,Ridge regression,core,0.744,yield,Mar
+2022,Ridge regression,core,0.776,yield,Mar
+2023,Gradient boosting,core,0.718,yield,Mar
+2002,Support vector machine,full,0.934,production,Apr
+2003,Support vector machine,full,0.946,production,Apr
+2004,Support vector machine,full,0.929,production,Apr
+2005,Elastic net,core,0.928,production,Apr
+2006,Support vector machine,full,0.931,production,Apr
+2007,Elastic net,core,0.934,production,Apr
+2008,Ridge regression,full,0.903,production,Apr
+2009,Elastic net,core,0.946,production,Apr
+2010,Ridge regression,full,0.926,production,Apr
+2011,Partial least squares,core,0.939,production,Apr
+2012,Ridge regression,core,0.942,production,Apr
+2013,Ridge regression,core,0.927,production,Apr
+2014,Support vector machine,full,0.933,production,Apr
+2015,Elastic net,core,0.931,production,Apr
+2016,Elastic net,full,0.947,production,Apr
+2017,Elastic net,full,0.929,production,Apr
+2018,Ridge regression,full,0.932,production,Apr
+2019,Elastic net,full,0.938,production,Apr
+2020,Ridge regression,full,0.936,production,Apr
+2021,Ridge regression,full,0.927,production,Apr
+2022,Ridge regression,core,0.951,production,Apr
+2023,Ridge regression,full,0.926,production,Apr
+2002,Logistic regression,full,0.814,yield,Apr
+2003,Partial least squares,core,0.827,yield,Apr
+2004,Logistic regression,full,0.86,yield,Apr
+2005,Logistic regression,full,0.834,yield,Apr
+2006,Partial least squares,core,0.832,yield,Apr
+2007,Ridge regression,full,0.811,yield,Apr
+2008,Logistic regression,full,0.834,yield,Apr
+2009,Logistic regression,full,0.831,yield,Apr
+2010,"Gradient boosting, monotone",full,0.846,yield,Apr
+2011,Logistic regression,full,0.84,yield,Apr
+2012,Logistic regression,full,0.829,yield,Apr
+2013,Ridge regression,full,0.845,yield,Apr
+2014,Logistic regression,full,0.884,yield,Apr
+2015,Elastic net,full,0.85,yield,Apr
+2016,Logistic regression,full,0.848,yield,Apr
+2017,Logistic regression,full,0.85,yield,Apr
+2018,Logistic regression,full,0.85,yield,Apr
+2019,Support vector machine,full,0.842,yield,Apr
+2020,Logistic regression,full,0.826,yield,Apr
+2021,Elastic net,full,0.823,yield,Apr
+2022,Elastic net,core,0.846,yield,Apr
+2023,Logistic regression,full,0.818,yield,Apr

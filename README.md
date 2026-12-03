@@ -134,8 +134,9 @@ field instead. A yield statistic, counted on harvested land only, never sees tho
 The harvest model is a plain ridge regression on five inputs, and it holds its own. Ten model
 families, from linear models to support vector machines, random forests and gradient boosting,
 were tuned and compared in a nested test that never saw the year being predicted. All of them land
-between 0.87 and 0.93 by April. Letting the data pick the winner year by year does slightly worse
-(0.87), because with 126 country-years the winner keeps changing. The skill lies in the inputs and
+between 0.89 and 0.94 by April, with the ridge regression at the top. Letting the data pick the
+winner year by year does worse (0.91 in April, and only 0.67 in January), because with 154
+country-years the winner keeps changing. The skill lies in the inputs and
 in measuring the right thing, not in a more complex algorithm.
 
 ![Ten model families](outputs/figures/harvest_models.png)

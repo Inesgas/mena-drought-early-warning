@@ -155,13 +155,14 @@ country-years cannot settle this either way. Until a longer test says otherwise,
 best seen as early warning of vegetation stress, not yield forecasts
 (`scripts/validate_yields.py`).
 
-**A model built for harvests does much better.** Trained directly on harvests over 2001–2023, with
+**A model built for harvests does much better.** Trained directly on harvests over 2002–2023, with
 each year left out, the season-to-date model separates production losses from normal years with an
-AUC of 0.79 at the end of January and 0.93 at the end of April (126 country-years, 37 losses).
-Scored on yield the AUC is 0.69 and 0.80. The difference is harvested area: on average 43% of a
-production loss is area that was never harvested, and in Tunisia and Iraq yield barely registers
-the bad years (April AUC 0.63 and 0.35 for yield, 0.96 and 0.84 for production). Within-country
-standardisation matters because the same VCI means different things in Morocco and in Iran.
+AUC of 0.81 at the end of January and 0.94 at the end of April (154 USDA country-years, 37 losses;
+0.79 and 0.93 on the 126 official FAO country-years). Scored on yield the AUC is 0.71 and 0.83. The
+difference is harvested area: on average about half of a production loss is area that was never
+harvested, and in Tunisia and Iraq yield registers the bad years much less clearly (April AUC 0.79
+and 0.75 for yield, 0.96 and 0.99 for production). Within-country standardisation matters because
+the same VCI means different things in Morocco and in Iran.
 
 **Choosing the model.** Ten families were compared on the same country-years: ridge, elastic net,
 partial least squares and logistic regression, a support vector machine (RBF kernel), nearest
@@ -172,13 +173,15 @@ every left-out year, the hyperparameters of each family, the family and the inpu
 by five-fold cross-validation grouped by year on the remaining years, with labels, scaling and gap
 filling refitted in each outer fold (`scripts/harvest_models.py`, `harvest_models.csv`).
 
-By the end of April all twenty combinations score 0.87–0.93 on production losses, with 90%
-intervals of about ±0.04; in January 0.75–0.81. The linear models are at the top, and the boosted
-trees at the bottom, especially on yield (0.70–0.71 against 0.80 by April). The combination chosen
-on the inner folds scores lower than any fixed linear model (0.87 in April, 0.70 in January)
-because the choice is unstable: elastic net in ten of the 22 April folds, ridge in five, others in
-the rest. An equal-weight blend of ridge, support vector machine and random forest matches ridge alone.
-The ridge regression on the five core inputs, fixed before this comparison, is therefore kept.
+By the end of April all twenty combinations score 0.89–0.94 on production losses, with 90%
+intervals of about ±0.03; in January 0.79–0.83. The linear models are at the top in April, ridge
+first (0.94, interval 0.90–0.96). Tree ensembles edge ahead in January by about 0.02, well within
+the intervals, and fall behind by April, most of all on yield (boosted trees 0.75–0.82 against
+0.83–0.84 for the best linear models). The combination chosen on the inner folds scores lower than
+the fixed ridge model (0.91 in April, 0.67 in January) because the choice is unstable: six families
+and input sets share the 22 April folds. An equal-weight blend of ridge, support vector machine and
+random forest comes close to ridge alone (0.93 and 0.81). The ridge regression on the five core
+inputs, fixed before this comparison, is therefore kept.
 
 **Inputs are screened.** NDVI is masked with the MODIS quality band and single-month spikes are
 removed (`src/mena_ew/quality.py`; details in the companion repository).
