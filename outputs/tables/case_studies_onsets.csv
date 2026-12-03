@@ -12,7 +12,7 @@ Iran,2023-09,0
 Iran,2024-11,0
 Iraq,2020-11,0
 Iraq,2021-11,0
-Iraq,2023-11,0
+Iraq,2023-11,3
 Iraq,2024-11,0
 Jordan,2019-12,0
 Jordan,2021-11,0
@@ -21,7 +21,7 @@ Jordan,2023-10,0
 Jordan,2024-11,0
 Lebanon,2019-10,0
 Lebanon,2020-10,0
-Lebanon,2021-06,0
+Lebanon,2021-06,1
 Lebanon,2022-04,0
 Lebanon,2023-10,0
 Lebanon,2024-10,0
@@ -50,4 +50,4 @@ Syria,2022-10,6
 Syria,2024-11,0
 Tunisia,2020-02,0
 Tunisia,2020-08,6
-Yemen,2022-06,0
+Yemen,2022-06,1

@@ -11,8 +11,10 @@ GRACE: a missing month is missing in every cell, so methods that borrow from oth
 same month have nothing to borrow. The field is reduced to its leading EOFs, and the principal
 components are filled through the gaps with iterative singular spectrum analysis (Kondrashov and
 Ghil, 2006), with a regression on climate drivers, or with both: regression first, SSA on what
-the regression leaves. MICE on a cell-month table with lagged storage and climate drivers is the
-last option.
+the regression leaves. Autoregressive prediction, forward from before a gap and backward from
+after it (the best-scoring technique for the GRACE mission gap in Lecomte et al., 2024), works on
+the same components after the seasonal cycle is removed. MICE on a cell-month table with lagged
+storage and climate drivers is the last option.
 """
 from __future__ import annotations
 
@@ -164,6 +166,71 @@ def ssa_fill(x: np.ndarray, L: int = 36, max_k: int = 12, seed: int = 0) -> np.n
     k = int(np.argmin(errs)) + 1
     filled, _ = run(miss, k)
     return filled
+
+
+def _ar_fit(x: np.ndarray, max_p: int = 12):
+    """Least-squares AR(p) fit with the order chosen by AIC. Returns (mean, coefficients)."""
+    mu = x.mean()
+    z = x - mu
+    best = (np.inf, mu, np.zeros(0))
+    for p in range(1, min(max_p, len(z) // 4) + 1):
+        X = np.column_stack([z[p - k - 1:len(z) - k - 1] for k in range(p)])
+        y = z[p:]
+        b, *_ = np.linalg.lstsq(X, y, rcond=None)
+        sig2 = np.mean((y - X @ b) ** 2)
+        aic = len(y) * np.log(sig2) + 2 * p
+        if aic < best[0]:
+            best = (aic, mu, b)
+    return best[1], best[2]
+
+
+def _ar_predict(hist: np.ndarray, n: int, max_p: int = 12) -> np.ndarray:
+    hist = hist[np.isfinite(hist)]
+    mu, b = _ar_fit(hist, max_p)
+    # keep the model stationary: drop the highest lags until every root of the AR polynomial lies
+    # outside the unit circle, so that predictions decay to the mean instead of growing
+    while len(b) and np.abs(np.roots(np.r_[1, -b])).max() >= 0.999:
+        b = b[:-1]
+    z = list(hist - mu)
+    for _ in range(n):
+        z.append(sum(b[k] * z[-k - 1] for k in range(len(b))))
+    return np.asarray(z[-n:]) + mu
+
+
+def ar_fill(x: np.ndarray, max_p: int = 12, causal: bool = False) -> np.ndarray:
+    """Fill gaps in a series by autoregressive prediction.
+
+    Each gap is predicted forward from everything before it (earlier gaps already filled) and, when
+    the stretch after it is long enough, backward from that stretch; the two are blended with
+    weights that fall linearly with distance from each side. With causal=True only the forward
+    prediction is used, as a forecaster would have to."""
+    out = x.astype(float).copy()
+    miss = np.isnan(out)
+    i = 0
+    while i < len(out):
+        if not miss[i]:
+            i += 1
+            continue
+        j = i
+        while j + 1 < len(out) and miss[j + 1]:
+            j += 1
+        n = j - i + 1
+        before = out[:i]
+        after_end = j + 1
+        while after_end < len(out) and not miss[after_end]:
+            after_end += 1
+        after = out[j + 1:after_end]
+        fwd = _ar_predict(before, n, max_p) if len(before) >= 24 else None
+        bwd = _ar_predict(after[::-1], n, max_p)[::-1] if (len(after) >= 24 and not causal) else None
+        if fwd is not None and bwd is not None:
+            wf = (n - np.arange(n)) / (n + 1)
+            out[i:j + 1] = wf * fwd + (1 - wf) * bwd
+        elif fwd is not None:
+            out[i:j + 1] = fwd
+        elif bwd is not None:
+            out[i:j + 1] = bwd
+        i = j + 1
+    return out
 
 
 def _driver_matrix(drivers: dict, rows_fit: np.ndarray, n_pc: int = 6) -> np.ndarray:

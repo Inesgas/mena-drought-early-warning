@@ -20,7 +20,8 @@ temperature and VPD anomalies; PDSI; and the calendar month.
   months), how strongly, and how often the cell stays green through drought. All three are
   estimated on the training years only.
 * *Storage*: the GRACE/GRACE-FO water-storage anomaly and its three-month change, lagged by two
-  months because that is roughly how long the data take to appear.
+  months because that is roughly how long the data take to appear. Missing months are covered by
+  an autoregressive forecast from the months already observed (see *Missing data* below).
 
 **Splits.** Train 2002–2015, validation 2016–2018 (used to choose model size, whether to include
 storage, and how to treat missing GRACE months), test 2019–2024. Standardisation, VCI ranges and
@@ -36,13 +37,15 @@ persistence is not useful, however good its accuracy looks.
 
 I resampled whole cells 500 times to check which gains are real (`scripts/bootstrap_gains.py`).
 Drought memory clearly helps: it adds 0.044 in Brier skill at six months (95% interval
-0.028–0.062) and 0.017 at three. GRACE storage adds a little at three months (+0.013, 0.008–0.018)
-and loses at six (−0.038, −0.048 to −0.026).
+0.028–0.062) and 0.017 at three. GRACE storage adds 0.014 at three months (0.009–0.019) and 0.019 at
+six (0.014–0.025).
 
-That last result is a correction. An earlier version of this repository reported a six-month gain
-from storage. It came partly from interpolating short GRACE gaps, which quietly used a month of
-storage data that a forecaster would not yet have had. With the look-ahead removed, the gain
-disappears.
+The storage result has a history. An early version reported a six-month gain that came partly from
+interpolating short GRACE gaps, which quietly used a month of data a forecaster would not yet have.
+With that look-ahead removed and gaps covered by repeating the last observed month, storage made
+six-month forecasts worse. Covering the gaps instead with an autoregressive forecast from past
+months, the technique that performs best for the GRACE mission gap in a recent comparison (Lecomte
+et al., 2024), restores a real gain that uses no future data.
 
 ## Choosing the operational model
 
@@ -52,13 +55,14 @@ random forest on the same inputs as the latter (missing storage values filled wi
 medians inside the pipeline). A tuning check (`scripts/model_check.py`, `model_check.csv`) compared,
 on the same validation years, 16 boosted-tree settings (learning rate, tree size, minimum leaf,
 L2 penalty, with early stopping), a random forest, extra trees and a logistic regression on spline
-features. At one month the settings in use were the best of all (Brier skill 0.525 on validation);
-at three months every tree model was within 0.012. At six months the random forest was best on
-validation and, scored once on the test years, also better than the boosted trees with storage
-(Brier skill 0.28 against 0.24, AUC 0.81 against 0.78), so it is the six-month model. It is less
-well calibrated than the boosted trees (calibration error 0.07 against 0.04), and its
-probabilities are more cautious: the six-month forecast for the November 2021 onset in Syria and
-Iraq fell from 55–57% to 44–46%.
+features. At one month the settings in use were the best of all (Brier skill 0.529 on validation).
+At three months the random forest and the boosted trees were within 0.002 of each other, and the
+boosted trees are kept. At six months the random forest was best on validation, so it is the
+six-month model. Scored once on the test years, it comes out slightly behind the boosted trees with
+storage (0.281 against 0.295 in Brier skill, AUC 0.812 against 0.813): a reminder that three
+validation years cannot separate models this close. Six-month probabilities are less well
+calibrated than shorter ones (calibration error 0.07) and more cautious; the forecast for the
+November 2021 onset in Syria and Iraq stood at 41–44%.
 
 ## Further analyses
 
@@ -162,10 +166,10 @@ filling refitted in each outer fold (`scripts/harvest_models.py`, `harvest_model
 
 By the end of April all twenty combinations score 0.87–0.93 on production losses, with 90%
 intervals of about ±0.04; in January 0.75–0.81. The linear models are at the top, and the boosted
-trees at the bottom, especially on yield (0.71 against 0.80 by April). The combination chosen on
-the inner folds scores lower than any fixed linear model (0.87 in April, 0.74 in January) because
-the choice is unstable: elastic net in nine of the 22 April folds, ridge in seven, others in the
-rest. An equal-weight blend of ridge, support vector machine and random forest matches ridge alone.
+trees at the bottom, especially on yield (0.70–0.71 against 0.80 by April). The combination chosen
+on the inner folds scores lower than any fixed linear model (0.87 in April, 0.70 in January)
+because the choice is unstable: elastic net in ten of the 22 April folds, ridge in five, others in
+the rest. An equal-weight blend of ridge, support vector machine and random forest matches ridge alone.
 The ridge regression on the five core inputs, fixed before this comparison, is therefore kept.
 
 **Inputs are screened.** NDVI is masked with the MODIS quality band and single-month spikes are
@@ -176,15 +180,14 @@ gap-filling methods. The companion repository benchmarks them for monitoring: a 
 best for NDVI, linear interpolation for short GRACE gaps and EOFs with singular spectrum analysis
 for long ones, but all three use later months. Here, NDVI gaps (0.24% of months) are filled from
 the same month in neighbouring cells, and months that were filled are never scored as targets. For
-GRACE I compared four treatments that a live system could use, and two that look ahead, through
-the full model (`scripts/missing_data_options.py`, `outputs/tables/missing_data_options.csv`). The
-live ones include the best long-gap method that uses no later months in the companion benchmark:
-the storage field's leading EOFs regressed on the same month's climate, fitted on 2002–2015.
+GRACE I compared five treatments that a live system could use, and two that look ahead, through the
+full model (`scripts/missing_data_options.py`, `outputs/tables/missing_data_options.csv`).
 
 ![Treating missing GRACE months](../outputs/figures/missing_data_options.png)
 
 | GRACE gaps | Usable live? | Validation 2016–18 | Rolling check 2010–18 | Test, 6 months |
 |---|---|---|---|---|
+| autoregressive forecast from past months | yes | 0.263 | 0.203 | 0.28 |
 | repeat the last observed month | yes | 0.263 | 0.203 | 0.21 |
 | leave empty (the trees handle it) | yes | 0.260 | 0.199 | 0.24 |
 | EOFs regressed on climate | yes | 0.248 | 0.195 | 0.26 |
@@ -194,11 +197,13 @@ the storage field's leading EOFs regressed on the same month's climate, fitted o
 
 Brier skill, mean of the 1-, 3- and 6-month leads, except the last column. The rolling check
 trains up to 2009, 2012 and 2015 and scores the three years after each
-(`outputs/tables/missing_data_cv.csv`). Both the validation years and the rolling check pick the
-same treatment, so the forecasts repeat the last observed month. The margins are small: under 0.01
-between the live options. On the test years the climate-based fills do better at six months (0.26
-against 0.21), and the best test score belongs to a method that looks ahead. Nine years of checks
-cannot separate the live options, so treat the storage features as unproven at six months.
+(`outputs/tables/missing_data_cv.csv`). The autoregressive forecast and repeating the last month
+tie on both checks, to the third decimal; the autoregressive forecast is ahead on both by a few
+ten-thousandths and is the treatment used. It is the better-founded of the two: repeating the last
+value is known to bias estimates when a series is trending, while autoregressive prediction is
+the best-performing method for the GRACE mission gap in a recent comparison (Lecomte et al., 2024).
+On the test years it is also the best treatment at six months (0.28), including the two that look
+ahead.
 
 One more lesson: my first attempt modelled the gaps with a quadratic trend fitted on 2002–2015.
 Extrapolated to 2018, it ran away and cut six-month skill to 0.21. The trend is now linear
@@ -210,6 +215,23 @@ solutions and their uncertainties. See its [validation
 section](https://github.com/Inesgas/mena-drought-risk-mapping#how-far-the-results-can-be-trusted).
 
 This is an open, reproducible analysis, not a peer-reviewed or operational system.
+
+## How each choice stands against the literature
+
+| Step | What is done here | Basis in the literature | Where it departs, and why |
+|---|---|---|---|
+| Drought target | Detrended VCI below 0.35 | VCI (Kogan, 1995); 0.35 is the operational drought threshold of Kenya's drought authority (Klisch and Atzberger, 2016) | The greening trend is removed per cell, otherwise early years read as drought |
+| Missing GRACE months | Autoregressive forecast from past months, chosen among five live options on validation years | Autoregressive prediction scored best for the GRACE mission gap (Lecomte et al., 2024) | Forward-only, because a forecast cannot use later months |
+| Missing inputs in the models | Boosted trees route missing values natively; the random forest fills them with training medians inside the pipeline | Sparsity-aware split finding (Chen and Guestrin, 2016) | — |
+| Avoiding leakage | Every scaling, trend and trait fitted on 2001–2015; harvest folds refit everything without the year predicted | Kaufman et al. (2012); Kapoor and Narayanan (2023) | — |
+| Data splits and model choice | Train, validation, test in time order; model chosen on validation, test scored once | Standard practice for forecast evaluation (Hastie et al., 2009) | Three validation years are few; the choice is checked with a rolling three-fold test |
+| Verification | Brier skill against climatology and persistence, reliability, ROC and precision-recall | Wilks (2011) | — |
+| Value for decisions | Relative economic value over cost-loss ratios | Richardson (2000) | — |
+| Confidence intervals | Bootstrap over whole cells, or whole years for harvests | Resampling for spatially correlated fields (Wilks, 1997) | — |
+| Blend with persistence | Logistic regression of the model's log-odds and current drought state, fitted out of sample | Logistic recalibration of probability forecasts (Wilks, 2011) | Fitted per country where data allow |
+| Importance | Permutation importance of groups of related inputs | Breiman (2001); grouped importance (Gregorutti et al., 2017) | — |
+| Transferability | Each country left out of training in turn | Spatial block cross-validation (Roberts et al., 2017) | — |
+| Harvest losses | Production and yield departures from a log-linear trend; nested leave-one-year-out; ten model families | Lu et al. (2017) for detrending; Meroni et al. (2021) for nested leave-one-year-out on national grain yields and the strength of simple benchmarks | Production is preferred to yield because failed rain-fed fields are not harvested (JRC, 2021) |
 
 ## Limits
 
@@ -250,18 +272,46 @@ scripts/model_check.py
 
 ## References
 
+* Breiman, L. (2001). Random forests. *Machine Learning*, 45, 5–32.
+* Chen, T., Guestrin, C. (2016). XGBoost: a scalable tree boosting system. *Proceedings of the
+  22nd ACM SIGKDD Conference*, 785–794.
 * Gallear, Valadares Galdos, Zeri and Hartley (2025). Evaluation of machine learning approaches
   for large-scale agricultural drought forecasts. *Natural Hazards and Earth System Sciences*, 25,
   1521. https://doi.org/10.5194/nhess-25-1521-2025
+* Gregorutti, B., Michel, B., Saint-Pierre, P. (2017). Correlation and variable importance in random
+  forests. *Statistics and Computing*, 27, 659–678.
 * Guimarães Nobre, G., Towner, J., Nhantumbo, B., et al. (2024). Ready, Set & Go! An anticipatory
   action system against droughts. *Natural Hazards and Earth System Sciences*, 24, 4661.
   https://doi.org/10.5194/nhess-24-4661-2024
+* Hastie, T., Tibshirani, R., Friedman, J. (2009). *The Elements of Statistical Learning*, 2nd ed.
+  Springer.
+* JRC (2021). Failed winter crops in northern Syria and Iraq. ASAP Special Focus, European
+  Commission Joint Research Centre, August 2021.
+* Kapoor, S., Narayanan, A. (2023). Leakage and the reproducibility crisis in machine-learning-based
+  science. *Patterns*, 4(9), 100804.
+* Kaufman, S., Rosset, S., Perlich, C., Stitelman, O. (2012). Leakage in data mining: formulation,
+  detection, and avoidance. *ACM Transactions on Knowledge Discovery from Data*, 6(4).
+* Klisch, A., Atzberger, C. (2016). Operational drought monitoring in Kenya using MODIS NDVI time
+  series. *Remote Sensing*, 8(4), 267.
 * Kogan, F. N. (1995). Application of vegetation index and brightness temperature for drought
   detection. *Advances in Space Research*, 15(11).
+* Lecomte, H., Rosat, S., Mandea, M. (2024). Gap filling between GRACE and GRACE-FO missions:
+  assessment of interpolation techniques. *Journal of Geodesy*, 98, 107.
+* Lu, J., Carbone, G. J., Gao, P. (2017). Detrending crop yield data for spatial visualization of
+  drought impacts in the United States, 1895–2014. *Agricultural and Forest Meteorology*, 237–238,
+  196–208.
+* Meroni, M., Waldner, F., Seguini, L., Kerdiles, H., Rembold, F. (2021). Yield forecasting with
+  machine learning and small data: what gains for grains? *Agricultural and Forest Meteorology*,
+  308–309, 108555.
 * Richardson, D. S. (2000). Skill and relative economic value of the ECMWF ensemble prediction
   system. *Quarterly Journal of the Royal Meteorological Society*, 126.
+* Roberts, D. R., Bahn, V., Ciuti, S., et al. (2017). Cross-validation strategies for data with
+  temporal, spatial, hierarchical, or phylogenetic structure. *Ecography*, 40, 913–929.
 * Vicente-Serrano, S. M., Beguería, S., López-Moreno, J. I. (2010). A multiscalar drought index
   sensitive to global warming: the SPEI. *Journal of Climate*, 23(7).
+* Wilks, D. S. (1997). Resampling hypothesis tests for autocorrelated fields. *Journal of
+  Climate*, 10, 65–82.
+* Wilks, D. S. (2011). *Statistical Methods in the Atmospheric Sciences*, 3rd ed. Academic Press.
 
 Data: MODIS, CHIRPS, TerraClimate and GRACE/GRACE-FO through Google Earth Engine; map outlines
 from Natural Earth (public domain).

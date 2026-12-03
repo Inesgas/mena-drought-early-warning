@@ -24,7 +24,7 @@ from mena_ew import features as F  # noqa: E402
 from mena_ew import indices, quality  # noqa: E402
 
 OPTIONS = [("neighbours", "gap"), ("neighbours", "carry"), ("neighbours", "climate"), ("neighbours", "eof"),
-           ("neighbours", "linear"), ("neighbours", "interp2"), ("none", "gap")]
+           ("neighbours", "linear"), ("neighbours", "interp2"), ("none", "gap"), ("neighbours", "ar")]
 
 
 def frame(ndvi_option: str):
@@ -50,7 +50,7 @@ def bss(y, p, c):
 
 def main():
     rows, cache = [], {}
-    only = sys.argv[1:]  # optionally run a subset, e.g. "interp2"
+    only = [a for a in sys.argv[1:] if not a.startswith("--")]  # optionally a subset, e.g. "interp2"
     cols = F.BASE + F.MEMORY + F.STORAGE
     for ndvi_opt, grace_opt in OPTIONS:
         if only and grace_opt not in only:
@@ -78,12 +78,16 @@ def main():
             print(rows[-1], flush=True)
     out = pd.DataFrame(rows)
     out["usable_live"] = ~out.grace.isin(["linear", "interp2"])
-    out.to_csv(R.TAB / "missing_data_options.csv", index=False)
+    f = R.TAB / "missing_data_options.csv"
+    if only and f.exists():  # a subset was rerun: keep the other options' rows
+        prev = pd.read_csv(f)
+        out = pd.concat([prev[~prev.grace.isin(out.grace.unique())], out], ignore_index=True)
+    out.to_csv(f, index=False)
     print(out.pivot_table(index=["ndvi", "grace"], columns="lead_months", values=["bss_validation", "bss_test"]))
 
 
 FOLDS = [(2009, (2010, 2012)), (2012, (2013, 2015)), (2015, (2016, 2018))]
-LIVE = ["carry", "gap", "climate", "eof"]
+LIVE = ["carry", "gap", "climate", "eof", "ar"]
 
 
 def cv():
@@ -95,7 +99,8 @@ def cv():
     df = frame("neighbours")
     cols = F.BASE + F.MEMORY + F.STORAGE
     rows = []
-    for opt in LIVE:
+    only = [a for a in sys.argv[1:] if not a.startswith("--")]
+    for opt in [o for o in LIVE if not only or o in only]:
         d = F.build(df, F.cell_traits(df, R.TRAIN_END), F.storage_features(R.grace_input(opt), R.TRAIN_END))
         g = d.groupby("cell_id", sort=False)
         for h in R.LEADS:
@@ -113,13 +118,18 @@ def cv():
                                  bss=round(bss(y[te & m], mod.predict_proba(d.loc[te & m, cols])[:, 1], c[te & m]), 3)))
                 print(rows[-1], flush=True)
     out = pd.DataFrame(rows)
-    out.to_csv(R.TAB / "missing_data_cv.csv", index=False)
+    f = R.TAB / "missing_data_cv.csv"
+    if only and f.exists():
+        prev = pd.read_csv(f)
+        out = pd.concat([prev[~prev.grace.isin(out.grace.unique())], out], ignore_index=True)
+    out.to_csv(f, index=False)
     print(out.groupby("grace").bss.mean().sort_values())
 
 
 LABELS = {"carry": "Repeat last observed month", "gap": "Leave empty (trees handle it)",
           "climate": "Boosted trees on climate", "eof": "EOFs regressed on climate",
-          "interp2": "Interpolate gaps ≤ 2 months", "linear": "Interpolate all gaps"}
+          "interp2": "Interpolate gaps ≤ 2 months", "linear": "Interpolate all gaps",
+          "ar": "Autoregressive forecast"}
 
 
 def plot():
@@ -162,6 +172,6 @@ if __name__ == "__main__":
     if "--plot" in sys.argv:
         plot()
     elif "--cv" in sys.argv:
-        cv()
+        cv(); plot()
     else:
         main(); plot()

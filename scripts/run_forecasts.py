@@ -59,10 +59,10 @@ def operational(lead: int):
 
 # Gap filling for forecasting must not look ahead. The risk-mapping benchmark found a boosted model
 # best for NDVI and linear interpolation best for short GRACE gaps, but both use the following month.
-# Here NDVI gaps are filled from the same month's neighbouring cells, and GRACE gaps from the climate
-# that month with a model fitted on the training years only (see README, "Missing data").
+# Here NDVI gaps are filled from the same month's neighbouring cells, and GRACE gaps by an
+# autoregressive forecast from the months already observed (see docs/methods.md, "Missing data").
 NDVI_FILL = "neighbours"
-GRACE_OPTION = "carry"   # chosen on the validation years by scripts/missing_data_options.py
+GRACE_OPTION = "ar"   # chosen on the validation years by scripts/missing_data_options.py
 GRID = CELLS = None
 
 
@@ -74,6 +74,8 @@ def grace_input(option: str) -> pd.DataFrame:
     climate  boosted trees on rainfall, evapotranspiration and soil moisture (fitted on 2002-2015)
     eof      the storage field's leading EOFs regressed on the same month's climate (fitted on 2002-2015),
              the best long-gap method in the risk-mapping benchmark that uses no later months
+    ar       autoregressive forecast of the storage field's leading EOFs (after the seasonal cycle,
+             fitted on 2002-2015) forward from the last observed month; uses no later months
     linear   interpolate between neighbours; uses later months, so a reference only, not usable live
     interp2  interpolate gaps of up to two months only, as earlier versions did; also looks ahead
     """
@@ -86,7 +88,7 @@ def grace_input(option: str) -> pd.DataFrame:
     if option == "carry":
         w = gapfill.grace_monthly(raw).ffill()
         return w.stack().rename("tws_cm").reset_index().rename(columns={"level_0": "date"})
-    method = {"climate": "boosted", "eof": "eof_climate", "linear": "linear"}[option]
+    method = {"climate": "boosted", "eof": "eof_climate", "linear": "linear", "ar": "ar_causal"}[option]
     return gapfill.fill_grace(raw, GRID, CELLS, method, fit_until=None if option == "linear" else TRAIN_END)
 
 

@@ -204,7 +204,7 @@ def fill_ndvi(grid: pd.DataFrame, cells: pd.DataFrame, veg_ids, method: str, cli
 
 # ----------------------------------------------------------------------------- GRACE
 
-GRACE_METHODS = ["linear", "harmonic", "harmonic_climate", "boosted", "mice", "ssa", "eof_climate", "ssa_climate"]
+GRACE_METHODS = ["linear", "harmonic", "harmonic_climate", "boosted", "mice", "ssa", "eof_climate", "ssa_climate", "ar"]
 N_EOF = 30  # leading EOFs of the storage field; they hold over 99% of its variance in MENA
 SHORT_GAP = 2  # months; the hybrid interpolates gaps up to this length and models longer ones
 MISSION_GAP = (pd.Timestamp("2017-07-01"), pd.Timestamp("2018-05-01"))
@@ -285,6 +285,19 @@ def fill_grace_wide(w: pd.DataFrame, method: str, drivers: dict | None, fit_rows
         how = {"ssa": "ssa", "eof_climate": "climate", "ssa_climate": "ssa_climate"}[method]
         pcs = imputers.pcs_fill(pcs, how, drivers, fit_rows)
         f = pd.DataFrame(mu + pcs @ P, index=w.index, columns=w.columns)
+    elif method in ("ar", "ar_causal"):
+        # autoregressive prediction of the leading EOF components of what the seasonal fit leaves;
+        # "ar_causal" predicts forward only, from months already observed, as a forecaster must
+        from . import imputers
+        h = _harmonic(w, fit_rows)
+        R = (w - h).to_numpy()
+        full_rows = ~np.isnan(R).any(axis=1)
+        mu, P, _, _ = imputers.eof(R, full_rows & fit_rows, N_EOF)
+        pcs = np.full((len(w), P.shape[0]), np.nan)
+        pcs[full_rows] = (R[full_rows] - mu) @ P.T
+        for k in range(pcs.shape[1]):
+            pcs[:, k] = imputers.ar_fill(pcs[:, k], causal=method == "ar_causal")
+        f = h + pd.DataFrame(mu + pcs @ P, index=w.index, columns=w.columns)
     elif method == "mice":
         from . import imputers
         f = pd.DataFrame(imputers.mice_grace(np.where(fit_rows[:, None], w.to_numpy(), np.nan), drivers),
@@ -389,7 +402,7 @@ def fill_grace(grace: pd.DataFrame, grid: pd.DataFrame, cells: pd.DataFrame, met
     """
     w = grace_monthly(grace)
     w = w[[c for c in w.columns if c in set(cells.cell_id)]]
-    drivers = _climate_drivers(grid, w) if method not in ("linear", "harmonic", "ssa") else None
+    drivers = _climate_drivers(grid, w) if method not in ("linear", "harmonic", "ssa", "ar", "ar_causal") else None
     fit_rows = np.ones(len(w), bool) if fit_until is None else (w.index.year <= fit_until)
     f = fill_grace_wide(w, method, drivers, fit_rows=fit_rows, cells=cells)
     out = f.stack().rename("tws_cm").reset_index().rename(columns={"level_0": "date"})

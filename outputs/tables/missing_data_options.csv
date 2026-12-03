@@ -20,3 +20,6 @@ neighbours,interp2,6,0.058,0.268,False
 none,gap,1,0.525,0.627,True
 none,gap,3,0.202,0.419,True
 none,gap,6,0.059,0.244,True
+neighbours,ar,1,0.529,0.633,True
+neighbours,ar,3,0.211,0.42,True
+neighbours,ar,6,0.049,0.277,True
