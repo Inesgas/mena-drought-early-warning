@@ -24,12 +24,13 @@ from sklearn.ensemble import HistGradientBoostingRegressor
 
 
 def _neighbours(cells: pd.DataFrame) -> dict[int, list[int]]:
-    """The up-to-eight 1-degree cells around each cell."""
-    key = {(round(r.lon, 2), round(r.lat, 2)): r.cell_id for r in cells.itertuples()}
+    """The up-to-eight cells around each cell (grid spacing taken from the cell table)."""
+    step = float(np.median(np.diff(np.unique(np.round(cells.lon.to_numpy(), 3))))) if len(cells) > 1 else 1.0
+    key = {(round(r.lon, 3), round(r.lat, 3)): r.cell_id for r in cells.itertuples()}
     out = {}
     for r in cells.itertuples():
         out[r.cell_id] = [key[k] for dx in (-1, 0, 1) for dy in (-1, 0, 1)
-                          if (dx or dy) and (k := (round(r.lon + dx, 2), round(r.lat + dy, 2))) in key]
+                          if (dx or dy) and (k := (round(r.lon + dx * step, 3), round(r.lat + dy * step, 3))) in key]
     return out
 
 

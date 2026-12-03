@@ -116,10 +116,15 @@ separate models this close. Six-month probabilities are less well calibrated tha
   (`data/crop_ndvi_16day_2001_2024.csv`, with the share of good-quality cropland pixels). It is
   converted to a VCI per cell and 16-day period on 2001–2015, and to a departure from the
   2001–2015 mean for the same period.
-* **Harvest model.** Targets are official FAOSTAT wheat and barley figures for the rain-fed
-  producers, 2001–2023: yield per crop, and production as the sum of both crops when both are
-  official. Estimates, imputations and figures from other organisations are dropped; a series needs
-  15 official years; there are no duplicates or zero values. A loss year is at least 15% below the
+* **Harvest model.** Targets are USDA Production, Supply and Distribution estimates of wheat and
+  barley for the rain-fed producers (Morocco, Algeria, Tunisia, Libya, Syria, Iraq, Iran),
+  2001–2023, by marketing year: production as the sum of both crops, and yield as production over
+  harvested area (`data/validation/usda_psd_wheat_barley.csv`). Jordan and Lebanon are left out
+  because each has a single cropland cell. The USDA series has no gaps, which the official FAOSTAT
+  series lacks in Libya, Iran and Iraq. As a check, the same model is rerun on FAOSTAT figures marked
+  official (estimates and imputations dropped, at least 15 official years per series): the two
+  sources agree on production (r = 0.90, same loss call in 91% of years) and give the same skill
+  (`harvest_sources.csv`, `harvest_model_fao_check.csv`). A loss year is at least 15% below the
   country's log-linear trend. Inputs are what is known by the end of January, February, March or
   April, averaged over cropland cells weighted by cropland share: rain since September, SPEI-6, soil
   moisture, mean 250 m cropland VCI since January and the latest 250 m departure. A 16-day
@@ -217,7 +222,7 @@ Extrapolated to 2018, it ran away and cut six-month skill to 0.21. The trend is 
 whenever a fit has to reach past its own data.
 
 **Inputs were checked independently** in the companion repository. Drought indices were compared
-with ERA5-Land, with an irrigation map, with FAOSTAT yields over 2001–2023, and across GRACE
+with ERA5-Land, with an irrigation map, with USDA and FAOSTAT harvests over 2001–2023, and across GRACE
 solutions and their uncertainties. See its [validation
 section](https://github.com/Inesgas/mena-drought-risk-mapping#how-far-the-results-can-be-trusted).
 

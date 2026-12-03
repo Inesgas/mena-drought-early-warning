@@ -6,6 +6,7 @@ test years leaks into the inputs.
 """
 from __future__ import annotations
 
+import os
 import sys
 from pathlib import Path
 
@@ -25,7 +26,11 @@ from mena_ew import features as F  # noqa: E402
 from mena_ew import gapfill, indices, quality  # noqa: E402
 from mena_ew.grid_maps import INK, MUTED, cell_map, style  # noqa: E402
 
-DATA, FIG, TAB = ROOT / "data", ROOT / "outputs" / "figures", ROOT / "outputs" / "tables"
+# MENA_DATA and MENA_OUT point the whole pipeline at another grid (the 0.25-degree run) without
+# touching the 1-degree inputs and outputs
+DATA = Path(os.environ.get("MENA_DATA", ROOT / "data"))
+_OUT = Path(os.environ.get("MENA_OUT", ROOT / "outputs"))
+FIG, TAB = _OUT / "figures", _OUT / "tables"
 TRAIN_END, VALID_END, THR, LEADS = 2015, 2018, 0.35, (1, 3, 6)
 
 

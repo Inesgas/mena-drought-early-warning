@@ -29,8 +29,8 @@ the forecast caught 75% of Morocco's drought seasons since 2003 with one false a
 
 **They flag harvest losses before the harvest.** By the end of April, a month or two before the
 grain is in, the model picks out years of 15% or greater wheat and barley losses with a ROC AUC of
-0.93 (0.79 already in January). The key was to measure losses as production, not yield: in a
-drought, about 43% of the shortfall is fields that were sown but never harvested.
+0.94 (0.81 already in January). The key was to measure losses as production, not yield: in a
+drought, about half of the shortfall is fields that were sown but never harvested.
 
 **They transfer to countries they have never seen.** A model trained without Morocco still scores 0.72 there, slightly more than one trained with it (0.71). That matters for countries with little ground data.
 
@@ -114,12 +114,18 @@ over the same period.
 Vegetation stress is not the same as a lost harvest, so I built a second model aimed squarely at
 harvests. It follows the season month by month: rain since September, the water balance, soil
 moisture and greenness measured on cropland alone at 250 m, each compared with that country's own
-history. On 126 official country-years (2002–2023), it separates years when wheat and barley
-production fell 15% or more below trend from normal years with a ROC AUC of 0.79 at the end of
-January, 0.85 in February, 0.86 in March and 0.93 at the end of April. By April it scores 0.95 or
-more in Morocco, Algeria, Tunisia and Syria, 0.84 in Iraq and 0.81 in Iran.
+history. The harvests come from the USDA's country estimates, which cover seven rain-fed
+producers from Morocco to Iran without gaps. On 154 country-years (2002–2023), the model separates
+years when wheat and barley production fell 15% or more below trend from normal years with a ROC
+AUC of 0.81 at the end of January, 0.85 in February, 0.88 in March and 0.94 at the end of April
+(90% interval 0.91–0.97). By April it scores 0.94 or more in every country but Iran (0.93).
 
-The measure matters as much as the model. Scored against yield, the same model reaches only 0.80.
+Is this an artefact of one data source? The official FAO figures, available for six of the
+countries, tell the same story: they agree with the USDA on production (correlation 0.90, the same
+loss call in nine years out of ten), and the model scored against them reaches 0.79, 0.85, 0.86 and
+0.93 over the same four months.
+
+The measure matters as much as the model. Scored against yield, the same model reaches only 0.83.
 When rain fails, farmers in the region often do not harvest at all, grazing or abandoning the
 field instead. A yield statistic, counted on harvested land only, never sees those fields.
 
@@ -206,8 +212,9 @@ known about the coming season, not by the choice of algorithm.
   for rare events. Confidence intervals and the 22-season crop-window test are reported alongside.
 * **Holds across definitions of drought.** The gain over persistence holds for drought thresholds
   from mild to severe.
-* **Harvest losses rest on 37 loss years in six countries.** The April AUC has a 90% interval of
-  0.88–0.97; January skill rests mostly on the rain already fallen.
+* **Harvest losses rest on 37 loss years in seven countries.** The April AUC has a 90% interval of
+  0.91–0.97; January skill rests mostly on the rain already fallen. Libya has a single loss year,
+  so its own score means little.
 
 ## Recommendations
 

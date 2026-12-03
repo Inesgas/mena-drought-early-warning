@@ -1,6 +1,6 @@
 """Which model predicts harvest losses best? A nested, leave-one-year-out comparison.
 
-Targets: official FAOSTAT wheat and barley production and yield in the rain-fed producers,
+Targets: USDA wheat and barley production and yield estimates for the rain-fed producers,
 2001-2023, at least 15% below trend (improvements.harvest_series). Trends are refitted in every
 fold without the year being predicted.
 Inputs: what is known about the season by the end of January, February, March or April
@@ -240,7 +240,7 @@ def plot():
             t.set_fontweight("semibold")
     fig.suptitle("Ten model families for harvest losses, tuned without the year being predicted",
                  x=0.01, ha="left", y=1.02, fontsize=14, fontweight="semibold", color=INK)
-    fig.text(0.01, -0.06, "Wheat and barley, official FAOSTAT figures for six rain-fed countries, harvests 2002–2023. Core inputs: rain "
+    fig.text(0.01, -0.06, "Wheat and barley, USDA estimates for seven rain-fed countries, harvests 2002–2023. Core inputs: rain "
              "so far, SPEI-6, soil moisture, cropland greenness. Full: plus heat, humidity deficit, storage and more.\n"
              "\"Selected on inner folds\" chooses the family, its settings and the input set on the training years only.",
              fontsize=8.5, color=MUTED)

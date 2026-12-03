@@ -1,0 +1,17 @@
+target,country,years,r,same_loss_flag
+production,All,154,0.902,0.909
+yield,All,153,0.808,0.856
+production,Algeria,21,0.987,1.0
+production,Iran,22,0.821,0.864
+production,Iraq,21,0.636,0.81
+production,Jordan,23,0.823,0.87
+production,Morocco,23,1.0,1.0
+production,Syria,23,0.951,0.913
+production,Tunisia,21,0.955,0.905
+yield,Algeria,21,0.71,0.81
+yield,Iran,20,0.672,0.85
+yield,Iraq,22,0.341,0.773
+yield,Jordan,23,0.834,0.913
+yield,Morocco,23,1.0,1.0
+yield,Syria,23,0.76,0.826
+yield,Tunisia,21,0.562,0.81

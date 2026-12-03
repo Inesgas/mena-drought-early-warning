@@ -1,0 +1,9 @@
+source,target,known_by_end_of,country_years,loss_years,auc
+FAOSTAT official,production,Jan,126,37,0.794
+FAOSTAT official,yield,Jan,125,30,0.686
+FAOSTAT official,production,Feb,126,37,0.848
+FAOSTAT official,yield,Feb,125,30,0.74
+FAOSTAT official,production,Mar,126,37,0.858
+FAOSTAT official,yield,Mar,125,30,0.746
+FAOSTAT official,production,Apr,126,37,0.927
+FAOSTAT official,yield,Apr,125,30,0.798

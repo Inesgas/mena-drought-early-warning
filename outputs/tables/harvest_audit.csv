@@ -1,9 +1,9 @@
 country,records,official,duplicates,years_used_production,years_used_yield,max_missing_input_share_april
-Algeria,92,84,0,21.0,21.0,0.045
-Iran,92,85,0,22.0,20.0,0.045
-Iraq,92,86,0,21.0,22.0,0.045
-Jordan,92,92,0,23.0,23.0,
-Libya,92,29,0,,,0.045
-Morocco,92,92,0,23.0,23.0,0.045
-Syria,92,92,0,23.0,23.0,0.045
-Tunisia,92,85,0,21.0,21.0,0.045
+Algeria,92,84,0,23,23,0.045
+Iran,92,85,0,23,23,0.045
+Iraq,92,86,0,23,23,0.045
+Jordan,92,92,0,23,23,
+Libya,92,29,0,23,23,0.045
+Morocco,92,92,0,23,23,0.045
+Syria,92,92,0,23,23,0.045
+Tunisia,92,85,0,23,23,0.045
