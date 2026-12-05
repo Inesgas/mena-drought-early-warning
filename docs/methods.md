@@ -288,7 +288,7 @@ whenever a fit has to reach past its own data.
 **Inputs were checked independently** in the companion repository. Drought indices were compared
 with ERA5-Land, with an irrigation map, with USDA and FAOSTAT harvests over 2001–2023, and across GRACE
 solutions and their uncertainties. See its [validation
-section](https://github.com/Inesgas/mena-drought-risk-mapping#how-far-the-results-can-be-trusted).
+section](https://github.com/Inesgas/mena-drought-risk-mapping#can-the-results-be-trusted).
 
 This is an open, reproducible analysis, not a peer-reviewed or operational system.
 
@@ -365,7 +365,11 @@ forecast or the onset model) are set on 2016–2018 by maximising the Peirce ski
 minus the false-alarm rate (Peirce, 1884; Hanssen and Kuipers, 1965); the validation years chose
 the onset model at one and six months and the general forecast at three (`onset_alerts.csv`). The
 validation sample is small (87 calm country-months, with 21 onsets in the next month), so the alert
-levels are uncertain, and only validation months whose window ends by December 2018 are used. For
+levels are uncertain, and only validation months whose window ends by December 2018 are used.
+Maximising the Peirce score has a known side effect for rare events: it rewards hits and false alarms
+symmetrically in rates, so for an event as uncommon as a national onset it settles on a low level and
+accepts many false alarms (Ferro and Stephenson, 2011). That is the right trade for a first alert
+that costs little, and the reason the confirmed warning below exists. For
 each of the 34 onsets of 2019–2024, the warning time is the number of consecutive months before it
 in which an alert covering it was on, using the shortest window that reaches it; the same count
 before calm months that stayed calm for six more months measures how often the alert runs that long
@@ -404,7 +408,7 @@ false-alarm ratio from 6% to 2% but leaves Syria's near 50% (`country_triggers.c
 
 TerraClimate, the source of reference evapotranspiration, soil moisture, maximum temperature, VPD
 and PDSI in the main run, is published once a year. `scripts/live_inputs.py` rebuilds those inputs
-from ERA5-Land, available about five days after each month: Hargreaves reference evapotranspiration
+from ERA5-Land (Muñoz-Sabater et al., 2021), available about five days after each month: Hargreaves reference evapotranspiration
 from its temperatures (Hargreaves and Samani, 1985), soil moisture from its top two layers (0–28
 cm, weighted by depth), its monthly maximum temperature; VPD and PDSI are dropped. Everything else,
 including the splits and the purge, is unchanged, and both versions are fitted the same way
@@ -466,12 +470,15 @@ rolling three-fold check; none is used in the monthly forecast.
 | Grid and GRACE scale | 0.25° cells; GRACE kept at its native scale and given to each cell from its 1° cell | GRACE mascons resolve about 3° (Save et al., 2016) | Finer storage would be invented, not measured |
 | Onset alerts | Model trained only on cells out of drought; alert level and model set on validation by the Peirce skill score | Hit rate minus false-alarm rate (Peirce, 1884; Hanssen and Kuipers, 1965) | Alerts are judged against calm months, not only against hits |
 | Missing inputs in the models | Boosted trees route missing values natively; the random forest fills them with training medians inside the pipeline | Sparsity-aware split finding (Chen and Guestrin, 2016) | — |
-| Avoiding leakage | Every scaling, trend and trait fitted on 2001–2015; harvest folds refit everything without the year predicted | Kaufman et al. (2012); Kapoor and Narayanan (2023) | — |
-| Data splits and model choice | Train, validation, test in time order; model chosen on validation, test scored once | Standard practice for forecast evaluation (Hastie et al., 2009) | Three validation years are few; the choice is checked with a rolling three-fold test |
+| Avoiding leakage | Every scaling, trend and trait fitted on 2001–2015; training rows whose outcome falls in a later period dropped; harvest folds refit everything without the year predicted | Kaufman et al. (2012); Kapoor and Narayanan (2023) | — |
+| Data splits and model choice | Train, validation, test in time order; model chosen on validation, test scored once | Standard practice for forecast evaluation (Hastie et al., 2009), and for machine-learning forecasts of agricultural drought (Gallear et al., 2025) | Three validation years are few; secondary choices are checked with a rolling three-fold test |
 | Combining models | Weighted average of boosted trees and random forest, weight set on validation years | Forecast combination (Bates and Granger, 1969; Clemen, 1989) | — |
 | Verification | Brier skill against climatology and persistence, reliability, ROC and precision-recall | Wilks (2011) | — |
 | Value for decisions | Relative economic value over cost-loss ratios | Richardson (2000) | — |
-| Confidence intervals | Bootstrap over whole cells, or whole years for harvests | Resampling for spatially correlated fields (Wilks, 1997) | — |
+| Confidence intervals | Two-way bootstrap over 2° tiles and test years; whole years for harvests | Resampling for spatially correlated fields (Wilks, 1997) | Resampling single cells, as in an earlier version, gave intervals five to ten times too narrow |
+| Recalibration | Platt scaling refitted each year on the deployed model's last three years | Sliding-window post-processing (Gneiting et al., 2005); forests need recalibration (Niculescu-Mizil and Caruana, 2005) | Corrections fitted once on the validation years failed on the drier test years |
+| Alert levels and tiers | Peirce-optimal level for the first alert; two months running for a confirmed warning | Peirce (1884); behaviour of verification scores for rare events (Ferro and Stephenson, 2011); staged anticipatory triggers (Guimarães Nobre et al., 2024) | — |
+| Live inputs | ERA5-Land in place of TerraClimate, Hargreaves reference evapotranspiration | Muñoz-Sabater et al. (2021); Hargreaves and Samani (1985) | VPD and PDSI dropped |
 | Blend with persistence | Logistic regression of the model's log-odds and current drought state, fitted out of sample | Logistic recalibration of probability forecasts (Wilks, 2011) | Fitted per country where data allow |
 | Importance | Permutation importance of groups of related inputs | Breiman (2001); grouped importance (Gregorutti et al., 2017) | — |
 | Transferability | Each country left out of training in turn | Spatial block cross-validation (Roberts et al., 2017) | — |
@@ -484,8 +491,8 @@ rolling three-fold check; none is used in the monthly forecast.
 * The monthly drought target is a vegetation index, not crop yields. The harvest model is tested on
   eight countries and 43 loss years; triggers tied to money would need a longer record and
   sub-national production data.
-* The onset alert rests on 34 national onsets in six test years, and it raises alerts in about one
-  calm month in five at the one-month level.
+* The onset alert rests on 34 national onsets in six test years. It raises alerts in about one
+  calm month in five at the one-month level; the confirmed warning in about one in twelve.
 * The models use observed conditions only. Seasonal climate forecasts were tested and did not
   help (see *Seasonal climate forecasts* above).
 * The main run uses TerraClimate, which is published yearly; the near-real-time version with
@@ -541,6 +548,9 @@ scripts/alert_tiers.py
 * Gallear, Valadares Galdos, Zeri and Hartley (2025). Evaluation of machine learning approaches
   for large-scale agricultural drought forecasts. *Natural Hazards and Earth System Sciences*, 25,
   1521. https://doi.org/10.5194/nhess-25-1521-2025
+* Ferro, C. A. T., Stephenson, D. B. (2011). Extremal dependence indices: improved verification
+  measures for deterministic forecasts of rare binary events. *Weather and Forecasting*, 26,
+  699–713.
 * Gneiting, T., Raftery, A. E., Westveld, A. H., Goldman, T. (2005). Calibrated probabilistic
   forecasting using ensemble model output statistics and minimum CRPS estimation. *Monthly Weather
   Review*, 133, 1098–1118.
@@ -574,6 +584,8 @@ scripts/alert_tiers.py
 * Meroni, M., Waldner, F., Seguini, L., Kerdiles, H., Rembold, F. (2021). Yield forecasting with
   machine learning and small data: what gains for grains? *Agricultural and Forest Meteorology*,
   308–309, 108555.
+* Muñoz-Sabater, J., Dutra, E., Agustí-Panareda, A., et al. (2021). ERA5-Land: a state-of-the-art
+  global reanalysis dataset for land applications. *Earth System Science Data*, 13, 4349–4383.
 * Niculescu-Mizil, A., Caruana, R. (2005). Predicting good probabilities with supervised learning.
   *Proceedings of the 22nd International Conference on Machine Learning*, 625–632.
 * Peirce, C. S. (1884). The numerical measure of the success of predictions. *Science*, 4(93),
