@@ -48,7 +48,7 @@ def model(lead=None, n=300):
     run_forecasts.py (boosted trees or a random forest)."""
     if lead is not None and R.operational(lead).startswith("rf"):
         return R.forest()
-    if lead is not None and R.operational(lead) == "blend":
+    if lead is not None and R.operational(lead).startswith("blend"):
         return R.Blend(R.blend_weight(lead))
     return HistGradientBoostingClassifier(max_iter=n, learning_rate=0.05, max_leaf_nodes=31,
                                           l2_regularization=1.0, random_state=0)
@@ -90,7 +90,7 @@ def outlook(d, cells, backdrop):
         now = d[d.date == last]
         rows.append(pd.DataFrame({"cell_id": now.cell_id.values, "lead_months": h,
                                   "target_month": (last + pd.DateOffset(months=h)).strftime("%Y-%m"),
-                                  "p_drought": mod.predict_proba(now[COLS])[:, 1]}))
+                                  "p_drought": R.calibrate(h, mod.predict_proba(now[COLS])[:, 1])}))
     o = pd.concat(rows).merge(cells[["cell_id", "lon", "lat", "country"]], on="cell_id")
     o.round(3).to_csv(TAB / "outlook_cells.csv", index=False)
     by = (o.groupby(["country", "lead_months"]).agg(cells=("p_drought", "size"), mean_p=("p_drought", "mean"),
@@ -196,7 +196,7 @@ def calibration():
     bins = np.linspace(0, 1, 11)
     rows = []
     for h, q in P.groupby("lead"):
-        for name in ("best", "persist"):
+        for name in [n for n in ("best", "blend", "persist") if n in q]:
             b = np.clip(np.digitize(q[name], bins) - 1, 0, 9)
             for k in range(10):
                 s = q[b == k]
@@ -214,21 +214,28 @@ def calibration():
     fig, axes = plt.subplots(1, 3, figsize=(13.5, 4.8), sharey=True, gridspec_kw={"wspace": 0.08})
     for ax, h in zip(axes, (1, 3, 6)):
         ax.plot([0, 1], [0, 1], color="#c9c3b8", lw=1, ls=(0, (3, 3)))
+        raw = r[(r.lead_months == h) & (r.model == "blend")]
+        if len(raw):
+            ax.plot(raw.forecast, raw.observed, "-o", color="#b8ad9e", lw=1.4, ms=3.5, label="before recalibration")
         q = r[(r.lead_months == h) & (r.model == "best")]
-        ax.plot(q.forecast, q.observed, "-o", color="#1f6f8b", lw=2.2, ms=5, label="forecast")
+        ax.plot(q.forecast, q.observed, "-o", color="#1f6f8b", lw=2.2, ms=5, label="recalibrated")
         ax.scatter(q.forecast, q.observed, s=q.n / q.n.max() * 220, color="#1f6f8b", alpha=0.18, lw=0)
         ax.set_title(f"{h} month{'s' if h > 1 else ''} ahead", loc="left", fontsize=12)
-        ax.text(0.98, 0.04, f"calibration error {ece.loc[(h, 'best')]:.3f}", transform=ax.transAxes, ha="right",
-                fontsize=8.5, color=MUTED)
+        txt = f"calibration error {ece.loc[(h, 'best')]:.3f}"
+        if (h, "blend") in ece.index:
+            txt += f" (before: {ece.loc[(h, 'blend')]:.3f})"
+        ax.text(0.98, 0.04, txt, transform=ax.transAxes, ha="right", fontsize=8.5, color=MUTED)
         ax.set_xlim(0, 1); ax.set_ylim(0, 1)
         ax.set_xlabel("forecast probability", color=INK)
         ax.spines[["top", "right"]].set_visible(False)
         ax.grid(color="#eeeae3", lw=0.6)
     axes[0].set_ylabel("observed frequency of drought", color=INK)
+    axes[0].legend(frameon=False, fontsize=8.5, loc="upper left")
     fig.suptitle("When the forecast says 70%, drought follows about 70% of the time", x=0.06, ha="left", y=1.03,
                  fontsize=14, fontweight="semibold", color=INK)
     fig.text(0.06, -0.06, "Reliability on the test years 2019–2024. Points on the dashed line are perfectly calibrated; "
-             "bubble size shows how many forecasts fall in each band.", fontsize=8.5, color=MUTED)
+             "bubble size shows how many forecasts fall in each band. Recalibrated on the model's own forecasts of the "
+             "previous three years, from 2020 on.", fontsize=8.5, color=MUTED)
     fig.savefig(FIG / "calibration.png", dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print(ece.round(3))

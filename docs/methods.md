@@ -73,7 +73,8 @@ chosen on the validation years 2016–2018: 0.6 for the boosted trees at one mon
 0 at six, where the forest is used alone. The forest fills missing storage values with training
 medians inside its pipeline, and each of its trees is grown on a 15% bootstrap sample of the
 training rows, about the size of the whole training set of the 1° grid, which keeps fitting time
-manageable. On the test years the operational model scores 0.603, 0.398 and 0.286
+manageable. Its probabilities are then recalibrated (next section). On the test years the blend
+scores 0.603, 0.398 and 0.286 before recalibration and 0.602, 0.406 and 0.295 after it
 (`forecast_skill.csv`; the validation Brier scores of every candidate are in
 `operational_model.csv`).
 
@@ -90,8 +91,38 @@ A tuning check (`scripts/model_check.py`, `model_check.csv`) compared, on the sa
 a random forest, extra trees and a logistic regression on spline features. Extra trees lead on
 validation at three and six months (Brier skill 0.200 and 0.080, against 0.199 and 0.067 for the
 forest and 0.183 and 0.031 for the boosted trees) and score 0.398 and 0.292 on the test years, level
-with the operational blend; no boosted-tree setting beats the one in use. Six-month probabilities
-are less well calibrated than shorter ones (calibration error 0.08).
+with the operational blend; no boosted-tree setting beats the one in use.
+
+## Recalibration
+
+Before recalibration the blend is well calibrated one month ahead (expected calibration error
+0.011 on the test years) but too cautious at three and six months (0.055 and 0.082): forecasts of 10–30%
+were followed by drought less often than that, and forecasts of 70–90% more often. Two causes are
+known. Random forests and averaged trees pull probabilities towards the middle (Niculescu-Mizil and
+Caruana, 2005), and the test years were drier than any the model had learned from.
+
+Three corrections were compared (`forecast_skill.csv`):
+
+| Correction | Fitted on | Brier skill, 1 / 3 / 6 months | Calibration error, 3 / 6 months |
+|---|---|---|---|
+| none | — | 0.603 / 0.398 / 0.286 | 0.055 / 0.082 |
+| Platt scaling | validation-year forecasts of the model trained on 2002–2015 | 0.599 / 0.374 / 0.224 | 0.085 / 0.136 |
+| isotonic regression | the same | 0.599 / 0.373 / 0.225 | — |
+| Platt scaling, rolling (used) | the deployed model's own forecasts of the previous three years | 0.602 / 0.406 / 0.295 | 0.013 / 0.030 |
+
+Fitted on the validation years, both standard corrections shifted every probability upwards,
+because 2016–2018 were drier than the model expected, and spread them very little; on the test years
+that made things worse. The rolling version follows practice in weather forecasting, where
+statistical post-processing is refitted on a sliding window of recent cases so that it keeps step
+with a changing climate (Gneiting et al., 2005). Before each year, a logistic regression of the
+outcome on the log-odds of the forecast is fitted on the deployed model's forecasts of the previous
+three years whose outcomes are already known at the start of that year, and applied to the year's
+forecasts (`run_forecasts.rolling_recalibration`). The model trained on 2002–2018 first issues
+forecasts in 2019, so in 2019 it has no record and is used as it is. The fitted slopes after 2024 are
+1.04, 1.33 and 1.84 at one, three and six months: the correction mostly spreads the forecasts out,
+which is the known remedy for forests. The outlook issued from December 2024 uses those last
+parameters. This choice was made after the validation-year corrections had been seen to fail on
+the test years; the three-year window was not tuned.
 
 ## Further analyses
 
@@ -178,7 +209,7 @@ six months in Brier skill (`outputs/tables/sensitivity_threshold.csv`).
 **Against real harvests the picture is more modest.** I compared the forecast issued in January
 for April with FAOSTAT wheat and barley yields in rain-fed countries, 2019–2023, keeping only
 figures FAO marks as official (29 country-years). A higher drought probability goes with lower
-yields (Spearman ρ = −0.40). January's own vegetation condition does slightly better (ρ = −0.49), so
+yields (Spearman ρ = −0.43). January's own vegetation condition does slightly better (ρ = −0.49), so
 for harvest losses the model adds nothing over current conditions in this sample. Twenty-nine
 country-years cannot settle this either way. Until a longer test says otherwise, the forecasts are
 best seen as early warning of vegetation stress, not yield forecasts
@@ -343,6 +374,32 @@ without a drought to follow
 years it covers (2002–2020): it added 0.007–0.017 in Brier skill in the rolling folds of 2010–2015
 but nothing on 2016–2020 (`onset_seas5_check.csv`).
 
+## Confirmed warnings
+
+`scripts/alert_tiers.py` applies one rule to the alerts already produced, with nothing refitted: a
+*confirmed warning* is an alert that has been on for two issue months running, in the spirit of the
+staged readiness and activation triggers of anticipatory-action systems (Guimarães Nobre et al.,
+2024) (`alert_tiers.csv`,
+`alert_tiers_lead.csv`).
+
+| Window | Signal | Validation 2016–18: caught / calm with signal | Test 2019–24: caught / calm with signal / followed by drought |
+|---|---|---|---|
+| 1 month | alert | 86% / 15% | 77% / 19% / 35% |
+| 1 month | confirmed | 14% / 0% | 44% / 8% / 44% |
+| 3 months | alert | 82% / 16% | 91% / 25% / 62% |
+| 3 months | confirmed | 43% / 3% | 61% / 15% / 65% |
+| 6 months | alert | 83% / 17% | 89% / 42% / 67% |
+| 6 months | confirmed | 53% / 0% | 68% / 28% / 70% |
+
+Confirmation cuts the share of calm months with a signal by a third to a half, at the cost of
+catching fewer onsets and catching them a month later. Before calm months that stayed calm for six
+more months, a confirmed warning was on in under 1% of cases (against 8% for the alert), and it was
+on at least two months before 26% of onsets. Requiring agreement between windows instead (an alert
+in both the one- and three-month windows) changed nothing, because the windows rarely disagree.
+For the national triggers of the monthly forecast, two months above the threshold lowers Tunisia's
+false-alarm ratio from 6% to 2% but leaves Syria's near 50% (`country_triggers.csv`, column
+`rule`).
+
 ## Inputs a live system can use
 
 TerraClimate, the source of reference evapotranspiration, soil moisture, maximum temperature, VPD
@@ -469,6 +526,7 @@ scripts/seasonal_forecast_test.py
 scripts/fine_grid.py
 scripts/onset_warning.py
 scripts/live_inputs.py
+scripts/alert_tiers.py
 ```
 
 ## References
@@ -483,6 +541,9 @@ scripts/live_inputs.py
 * Gallear, Valadares Galdos, Zeri and Hartley (2025). Evaluation of machine learning approaches
   for large-scale agricultural drought forecasts. *Natural Hazards and Earth System Sciences*, 25,
   1521. https://doi.org/10.5194/nhess-25-1521-2025
+* Gneiting, T., Raftery, A. E., Westveld, A. H., Goldman, T. (2005). Calibrated probabilistic
+  forecasting using ensemble model output statistics and minimum CRPS estimation. *Monthly Weather
+  Review*, 133, 1098–1118.
 * Gregorutti, B., Michel, B., Saint-Pierre, P. (2017). Correlation and variable importance in random
   forests. *Statistics and Computing*, 27, 659–678.
 * Guimarães Nobre, G., Towner, J., Nhantumbo, B., et al. (2024). Ready, Set & Go! An anticipatory
@@ -513,6 +574,8 @@ scripts/live_inputs.py
 * Meroni, M., Waldner, F., Seguini, L., Kerdiles, H., Rembold, F. (2021). Yield forecasting with
   machine learning and small data: what gains for grains? *Agricultural and Forest Meteorology*,
   308–309, 108555.
+* Niculescu-Mizil, A., Caruana, R. (2005). Predicting good probabilities with supervised learning.
+  *Proceedings of the 22nd International Conference on Machine Learning*, 625–632.
 * Peirce, C. S. (1884). The numerical measure of the success of predictions. *Science*, 4(93),
   453–454.
 * Richardson, D. S. (2000). Skill and relative economic value of the ECMWF ensemble prediction

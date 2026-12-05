@@ -7,6 +7,9 @@ lead_months,model,drought_base_rate,auc,pr_auc,brier,bss_vs_clim
 1,gbm_memory_storage,0.456,0.934,0.927,0.101,0.603
 1,rf_memory_storage,0.456,0.933,0.927,0.102,0.6
 1,blend,0.456,0.934,0.927,0.101,0.603
+1,blend_platt_validation,0.456,0.934,0.927,0.102,0.599
+1,blend_isotonic_validation,0.456,0.934,0.925,0.102,0.599
+1,blend_calibrated,0.456,0.934,0.927,0.101,0.602
 3,clim,0.459,0.607,0.549,0.257,0.0
 3,persist,0.459,0.755,0.666,0.242,0.061
 3,logistic,0.459,0.822,0.788,0.174,0.324
@@ -15,6 +18,9 @@ lead_months,model,drought_base_rate,auc,pr_auc,brier,bss_vs_clim
 3,gbm_memory_storage,0.459,0.857,0.842,0.154,0.399
 3,rf_memory_storage,0.459,0.858,0.847,0.155,0.397
 3,blend,0.459,0.859,0.848,0.155,0.398
+3,blend_platt_validation,0.459,0.859,0.848,0.161,0.374
+3,blend_isotonic_validation,0.459,0.859,0.843,0.161,0.373
+3,blend_calibrated,0.459,0.856,0.844,0.153,0.406
 6,clim,0.466,0.6,0.552,0.261,0.0
 6,persist,0.466,0.711,0.624,0.286,-0.099
 6,logistic,0.466,0.743,0.691,0.215,0.176
@@ -23,3 +29,6 @@ lead_months,model,drought_base_rate,auc,pr_auc,brier,bss_vs_clim
 6,gbm_memory_storage,0.466,0.796,0.791,0.186,0.286
 6,rf_memory_storage,0.466,0.803,0.801,0.186,0.286
 6,blend,0.466,0.803,0.801,0.186,0.286
+6,blend_platt_validation,0.466,0.803,0.801,0.202,0.224
+6,blend_isotonic_validation,0.466,0.803,0.791,0.202,0.225
+6,blend_calibrated,0.466,0.791,0.789,0.184,0.295

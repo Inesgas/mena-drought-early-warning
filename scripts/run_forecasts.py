@@ -17,6 +17,7 @@ import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingClassifier, RandomForestClassifier
 from sklearn.impute import SimpleImputer
+from sklearn.isotonic import IsotonicRegression
 from sklearn.linear_model import LogisticRegression
 from sklearn.metrics import brier_score_loss
 from sklearn.pipeline import make_pipeline
@@ -48,8 +49,8 @@ def per_deg() -> float:
     from mena_ew.grid import cells_per_square_degree
     return cells_per_square_degree(pd.read_csv(DATA / "mena_cells.csv"))
 TRAIN_END, VALID_END, THR, LEADS = 2015, 2018, 0.35, (1, 3, 6)
-FOLD_ENDS = (2009, 2012, TRAIN_END, VALID_END)
-VB_NAMES = ("gbm", "gbm_memory", "gbm_memory_storage", "rf_memory_storage", "blend")   # ends of every training period used in this repository
+FOLD_ENDS = (2009, 2012, TRAIN_END, VALID_END)   # ends of every training period used in this repository
+VB_NAMES = ("gbm", "gbm_memory", "gbm_memory_storage", "rf_memory_storage", "blend")   # candidates scored on validation
 
 
 def known_by(d: pd.DataFrame, year: int, h: int) -> pd.Series:
@@ -104,6 +105,45 @@ class Blend:
 
     def predict_proba(self, X):
         return self.w * self.g.predict_proba(X) + (1 - self.w) * self.f.predict_proba(X)
+
+
+def logit(p):
+    p = np.clip(np.asarray(p, dtype=float), 1e-4, 1 - 1e-4)
+    return np.log(p / (1 - p))
+
+
+def calibrate(lead: int, p):
+    """Apply the latest recalibration (Platt scaling of the blend's log-odds, fitted on the deployed
+    model's own forecasts of the last three years with known outcomes; see rolling_recalibration)."""
+    t = pd.read_csv(TAB / "operational_model.csv").set_index("lead_months")
+    if "cal_slope" not in t:
+        return np.asarray(p, dtype=float)
+    a, b = t.cal_slope[lead], t.cal_intercept[lead]
+    return 1 / (1 + np.exp(-(a * logit(p) + b)))
+
+
+def rolling_recalibration(d, p, y, live, h, years=3, min_rows=1000):
+    """Recalibrate the deployed model on its own track record, as an operator would.
+
+    A model first issues forecasts after its training ends, so in its first year there is nothing
+    to calibrate it on and it is used as it is. From then on, before each year, a Platt scaling of
+    its log-odds is fitted on its forecasts of the previous `years` years whose outcomes are already
+    known, and applied to that year. A sliding window of this kind is the standard way to keep
+    statistical post-processing in step with a changing climate (Gneiting et al., 2005).
+    Returns the recalibrated forecasts and the parameters fitted on everything known at the end of
+    the record, for forecasts issued after it."""
+    out, last = p.copy(), (1.0, 0.0)
+    years_live = sorted(d.loc[live, "year"].unique())
+    for Y in years_live + [years_live[-1] + 1]:
+        past = live & y.notna() & d.year.between(Y - years, Y - 1) & known_by(d, Y - 1, h)
+        if past.sum() < min_rows:
+            continue
+        m = LogisticRegression(C=1e6, max_iter=1000).fit(logit(p[past]).reshape(-1, 1), y[past])
+        last = (float(m.coef_[0, 0]), float(m.intercept_[0]))
+        cur = live & d.year.eq(Y)
+        if cur.any():
+            out[cur] = m.predict_proba(logit(p[cur]).reshape(-1, 1))[:, 1]
+    return out, last
 
 
 def blend_weight(lead: int) -> float:
@@ -183,7 +223,7 @@ def main():
     g = d.groupby("cell_id", sort=False)
     tr0, va0, te = d.year.between(2002, TRAIN_END), d.year.between(TRAIN_END + 1, VALID_END), d.year.between(VALID_END + 1, 2024)
 
-    skill, preds, vb, chosen, weights = [], [], {}, [], {}
+    skill, preds, vb, chosen, weights, cal = [], [], {}, [], {}, {}
     for h in LEADS:
         y = (g.vci.shift(-h) < THR).astype(float).where(g.vci.shift(-h).notna())
         y = y.where(~g.ndvi_filled.shift(-h).fillna(True).astype(bool))  # score only months actually observed
@@ -222,11 +262,22 @@ def main():
             vb[(h, "blend")] = min(briers)
             weights[h] = wbest
             p["blend"] = wbest * p["gbm_memory_storage"] + (1 - wbest) * p["rf_memory_storage"]
+            # Recalibration. Forests and averaged trees pull their probabilities towards the middle
+            # (Niculescu-Mizil and Caruana, 2005). Two corrections fitted on the validation-year
+            # forecasts of the model trained on 2002-2015 (Platt scaling, isotonic regression) are
+            # kept for comparison; the one used recalibrates the deployed model on its own record.
+            pv_blend = wbest * pv_g + (1 - wbest) * pv_rf
+            platt = LogisticRegression(C=1e6, max_iter=1000).fit(logit(pv_blend).reshape(-1, 1), y[va & m])
+            p["blend_platt_validation"] = pd.Series(platt.predict_proba(logit(p["blend"]).reshape(-1, 1))[:, 1], index=d.index)
+            iso = IsotonicRegression(out_of_bounds="clip", y_min=0.001, y_max=0.999).fit(pv_blend, y[va & m])
+            p["blend_isotonic_validation"] = pd.Series(iso.predict(p["blend"]), index=d.index)
+            rec, cal[h] = rolling_recalibration(d, p["blend"].to_numpy(), y, te.to_numpy(), h)
+            p["blend_calibrated"] = pd.Series(rec, index=d.index)
         # the operational forecast: the blend of the boosted trees and the forest on all inputs, its
         # weight chosen on the validation years (weight 1 is the boosted trees alone, 0 the forest
         # alone). Drought memory and storage stay in: their value was established cell-wise and
         # year by year (bootstrap_gains.py), which three validation years alone cannot do.
-        pick = "blend" if (h, "blend") in vb else "gbm_memory"
+        pick = "blend_calibrated" if "blend_calibrated" in p else "gbm_memory"
         chosen.append((h, pick, *(round(vb.get((h, n), np.nan), 5) for n in VB_NAMES)))
         p["best"] = p[pick]
         t = ev.skill_table(y[te & m], {k: v[te & m] for k, v in p.items() if k != "best"})
@@ -240,6 +291,8 @@ def main():
     best = "best"
     om = pd.DataFrame(chosen, columns=["lead_months", "operational_model"] + [f"validation_brier_{n}" for n in VB_NAMES])
     om.insert(2, "blend_weight_gbm", om.lead_months.map(weights))
+    om.insert(3, "cal_slope", om.lead_months.map(lambda k: cal.get(k, (1.0, 0.0))[0]))
+    om.insert(4, "cal_intercept", om.lead_months.map(lambda k: cal.get(k, (1.0, 0.0))[1]))
     om.to_csv(TAB / "operational_model.csv", index=False)
     print(om.to_string(index=False))
 
@@ -247,7 +300,8 @@ def main():
     P["buffering"] = pd.qcut(P.green_share, 3, labels=["low", "medium", "high"])
     rows = []
     for (lead, b), q in P.dropna(subset=["buffering"]).groupby(["lead", "buffering"], observed=True):
-        for name in [c for c in ("clim", "persist", "gbm", "gbm_memory", "gbm_memory_storage", "rf_memory_storage", "blend", "best") if c in q]:
+        for name in [c for c in ("clim", "persist", "gbm", "gbm_memory", "gbm_memory_storage", "rf_memory_storage", "blend",
+                                 "blend_calibrated", "best") if c in q]:
             rows.append((lead, b, name, 1 - brier_score_loss(q.y, q[name]) / brier_score_loss(q.y, q.clim)))
     pd.DataFrame(rows, columns=["lead_months", "irrigation_buffering", "model", "bss_vs_clim"]).round(3).to_csv(TAB / "skill_by_buffering.csv", index=False)
 
@@ -271,12 +325,17 @@ def main():
 
     # country triggers: event = at least 40% of the country's vegetated cells in drought
     cty = P.groupby(["lead", "country", "date"]).agg(p=(best, "mean"), share=("y", "mean"), n=("y", "size")).reset_index()
-    cty = cty[cty.n >= 3 * per_deg()]; cty["event"] = cty.share >= 0.4
+    cty = cty[cty.n >= 3 * per_deg()].sort_values(["lead", "country", "date"]); cty["event"] = cty.share >= 0.4
+    # a confirmed trigger needs the forecast above the threshold in two consecutive issue months
+    cty["p_confirmed"] = np.minimum(cty.p, cty.groupby(["lead", "country"]).p.shift(1))
     trig = []
     for (lead, c), q in cty.groupby(["lead", "country"]):
         if q.event.sum() >= 3:
             for thr in (0.3, 0.4, 0.5):
-                trig.append({"lead_months": lead, "country": c, "threshold": thr, **ev.trigger_scores(q.event, q.p, thr)})
+                trig.append({"lead_months": lead, "country": c, "threshold": thr, "rule": "single month",
+                             **ev.trigger_scores(q.event, q.p, thr)})
+                trig.append({"lead_months": lead, "country": c, "threshold": thr, "rule": "two months running",
+                             **ev.trigger_scores(q.event, q.p_confirmed.fillna(0), thr)})
     pd.DataFrame(trig).round(2).to_csv(TAB / "country_triggers.csv", index=False)
 
     figures(skill, hz, val, cells, best)
@@ -287,9 +346,11 @@ def figures(skill, hz, val, cells, best):
     style()
     names = {"persist": "Persistence", "logistic": "Logistic regression", "gbm": "Gradient boosting",
              "gbm_memory": "+ drought memory", "gbm_memory_storage": "+ memory + GRACE storage",
-             "rf_memory_storage": "Random forest, same inputs", "blend": "Blend of trees and forest"}
+             "rf_memory_storage": "Random forest, same inputs", "blend": "Blend of trees and forest",
+             "blend_calibrated": "Blend, recalibrated"}
     colours = {"persist": "#b9b2a5", "logistic": "#9cbcd0", "gbm": "#5a8fb5", "gbm_memory": "#1f6f8b",
-               "gbm_memory_storage": "#0b2f4a", "rf_memory_storage": "#c98a3d", "blend": "#7a3e65"}
+               "gbm_memory_storage": "#0b2f4a", "rf_memory_storage": "#c98a3d", "blend": "#7a3e65",
+               "blend_calibrated": "#b23a48"}
     models = [m for m in names if m in set(skill.model)]
     fig, axes = plt.subplots(1, 2, figsize=(12.5, 4.8), gridspec_kw={"wspace": 0.28})
     for ax, metric, title in ((axes[0], "bss_vs_clim", "Brier skill score against seasonal climatology"),

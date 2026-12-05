@@ -1,4 +1,4 @@
-lead_months,operational_model,blend_weight_gbm,validation_brier_gbm,validation_brier_gbm_memory,validation_brier_gbm_memory_storage,validation_brier_rf_memory_storage,validation_brier_blend
-1,blend,0.6,0.13351,0.13217,0.13173,0.13207,0.13152
-3,blend,0.1,0.21384,0.20975,0.21035,0.20834,0.20831
-6,blend,0.0,0.25024,0.24577,0.249,0.24641,0.24641
+lead_months,operational_model,blend_weight_gbm,cal_slope,cal_intercept,validation_brier_gbm,validation_brier_gbm_memory,validation_brier_gbm_memory_storage,validation_brier_rf_memory_storage,validation_brier_blend
+1,blend_calibrated,0.6,1.0439071038293473,-0.035459029983069795,0.13351,0.13217,0.13173,0.13207,0.13152
+3,blend_calibrated,0.1,1.3312285543232654,-0.07861844778355447,0.21384,0.20975,0.21035,0.20834,0.20831
+6,blend_calibrated,0.0,1.8358989823575214,-0.08259243081738356,0.25024,0.24577,0.249,0.24641,0.24641

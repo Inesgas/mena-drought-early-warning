@@ -1,0 +1,13 @@
+window_months,period,signal,hit_rate,false_alarm_rate,share_of_signals_followed_by_drought,signals,calm_months,months_with_onset_ahead
+1,test 2019-24,alert (one month),0.765,0.191,0.351,74,285,34
+1,test 2019-24,warning (two months running),0.441,0.076,0.441,34,285,34
+1,validation 2016-18,alert (one month),0.857,0.152,0.643,28,87,21
+1,validation 2016-18,warning (two months running),0.143,0.0,1.0,3,87,21
+3,test 2019-24,alert (one month),0.909,0.254,0.615,130,285,88
+3,test 2019-24,warning (two months running),0.614,0.147,0.651,83,285,88
+3,validation 2016-18,alert (one month),0.816,0.158,0.87,46,87,49
+3,validation 2016-18,warning (two months running),0.429,0.026,0.955,22,87,49
+6,test 2019-24,alert (one month),0.886,0.421,0.67,185,285,140
+6,test 2019-24,warning (two months running),0.679,0.283,0.699,136,285,140
+6,validation 2016-18,alert (one month),0.827,0.167,0.969,64,87,75
+6,validation 2016-18,warning (two months running),0.533,0.0,1.0,40,87,75

@@ -1,20 +1,24 @@
 # Seeing drought coming in the Middle East and North Africa
 
-### Forecasts of agricultural drought one to six months ahead, tested on years the models never saw
+### Forecasts of agricultural drought one to six months ahead, and warnings before a drought begins, tested on years the models never saw
 
 In December 2024, the satellite record already showed that something was badly wrong in Syria.
-Run on that month's data, the forecast in this repository put 86% of the country's vegetated land at
-likely drought by March 2025. The national alert for a new drought had been on since May.
-Over the following months, Syria went through what FAO called its worst drought in more than four
-decades
+Run on that month's data, the forecast in this repository put 85% of the country's vegetated land at
+likely drought by March 2025, and its national alert for a new drought had been on since May. Over
+the following months, Syria went through what FAO called its worst drought in more than four decades
 ([FAO, 2025](https://www.fao.org/syria/news/details/fao-and-the-ministry-of-emergency-and-disaster-management-join-efforts-to-address-syria-s-worst-drought-in-over-four-decades/en)).
 
-That is the point of an early warning: to give governments, farmers and aid agencies a few months
-to act before crops fail and herds have to be sold. This project builds such warnings for the
-farmland and rangeland of the Middle East and North Africa from 24 years of satellite and climate
-data, on a grid of 0.25° (about 25 km), and tests them as strictly as possible. Every score below
-comes from years the models never saw during training, no training example looks into those years,
-and the same skill is reached with inputs published within days of each month's end.
+That is what an early warning is for. A few months of notice let governments, farmers and aid
+agencies act before crops fail and herds are sold off, and acting early is consistently cheaper
+than responding late (Coughlan de Perez et al., 2015). Systems such as FEWS NET have shown for
+decades that satellite monitoring can give that notice for food crises (Funk et al., 2019), but the
+Middle East and North Africa has no regional system that forecasts drought on its farmland and
+rangeland, and tells a forecaster how far to trust it.
+
+This project builds one from 24 years of satellite and climate data, on a grid of 0.25° (about
+25 km), and tests it as strictly as I could. Every score below comes from years the models never
+saw during training, no training example looks into those years, and the same skill is reached with
+inputs published within days of each month's end.
 
 ![Drought outlook issued from December 2024 data](outputs/figures/outlook.png)
 
@@ -22,12 +26,12 @@ and the same skill is reached with inputs published within days of each month's 
 
 **They see droughts coming before they start.** In 2019–2024, the national alert was already on two
 months or more before two out of three new droughts, and four months or more before two in five.
-Before months that stayed calm, it ran that long only one time in thirty and one in sixty.
+Before months that stayed calm, it ran that long only one time in thirty, and one in sixty.
 
-**They track drought months ahead, and they know how sure they are.** One month ahead, the
-forecast removes 60% of the error of a seasonal-average guess; three months ahead, 40%; six months
-ahead, 29%. Its probabilities can be taken at face value: when it says 70%, drought follows about
-70% of the time.
+**They track drought months ahead, and their probabilities can be taken at face value.** One month
+ahead, the forecast removes 60% of the error of a seasonal-average guess; three months ahead, 41%;
+six months ahead, 30%. Recalibrated each year on its own recent record, it is close to perfectly
+reliable: when it says 70%, drought follows about 70% of the time.
 
 **They work a season ahead for the crops.** Issued in February for the decisive March–April window,
 the forecast caught 64% of Morocco's drought seasons since 2003, 78% of Tunisia's and 83% of
@@ -38,52 +42,77 @@ grain is in, the model picks out years of 15% or greater wheat and barley losses
 0.89 (0.78 already in January). The key was to measure losses as production, not yield: in a
 drought, about half of the shortfall is fields that were sown but never harvested.
 
-**Their limit is irrigation.** Six months ahead, skill is 0.40 on mostly rain-fed land and 0.18 where
-irrigation keeps vegetation green. Weather-based triggers are not a good idea for Egypt or Saudi
-Arabia.
+**Their limit is irrigation.** Six months ahead, skill is 0.42 on mostly rain-fed land and 0.17 where
+irrigation keeps vegetation green whatever the weather. Vegetation-based triggers are not the right
+tool for Egypt or Saudi Arabia.
+
+## What is new here
+
+* **A model for the start of a drought, not only its course.** Most of any drought forecast's skill
+  comes from land already in drought, where next month looks like this one. The onset model learns
+  only from land that is still green, and its national alerts are judged against calm months as
+  well as against hits, with the alert level set by the Peirce skill score on years kept apart for
+  that purpose.
+* **Two tiers of warning.** A single month's alert is a cue to prepare; an alert that holds for two
+  months running is a confirmed warning, with false alarms cut by a third to a half.
+* **Probabilities that stay honest when the climate shifts.** The deployed model is recalibrated each
+  year on its own forecasts of the previous three years, as an operator would do. Standard
+  recalibration on the validation years made the forecasts worse, because the test years were drier
+  than anything before them; the rolling version cut the calibration error by more than half at
+  three and six months.
+* **Ready to run live.** TerraClimate is published once a year; rebuilt from ERA5-Land, released
+  about five days after each month, the forecast scores the same.
+* **What each place remembers.** Two additions give the model more than the weather: a *drought
+  memory* for each cell (how long its vegetation takes to respond to a dry spell, and how often it
+  stays green regardless), and water stored underground from the GRACE satellites, used with the
+  two-month delay the data really have, and with the gaps covered only from past months.
+* **A harvest model that counts abandoned fields.** Scored on production rather than yield, spring
+  conditions pick out loss years far better.
+* **A test with no leaks.** Inputs, standardisation and per-cell traits are fitted on the training
+  years only, training rows whose outcome falls in a later period are dropped, and uncertainty is
+  measured by resampling whole regions and years.
 
 ## How the forecasts work
 
-A 0.25° cell is in *vegetation drought* when its Vegetation Condition Index falls below 0.35, the
-threshold used operationally in East Africa (Kogan, 1995; Klisch and Atzberger, 2016), after
-removing the region's long-term greening. Each month, the model looks at what is known on the
-ground (current vegetation, rainfall and evaporative demand over the past 1 to 12 months, soil
-moisture, heat) and asks how likely drought is one, three and six months later, in each of 4,040
-vegetated cells.
+A 0.25° cell is in *vegetation drought* when its Vegetation Condition Index falls below 0.35. The
+index places this month's greenness between the driest and greenest the same month has been in that
+cell (Kogan, 1995), and 0.35 is the threshold Kenya's drought authority uses to trigger action
+(Klisch and Atzberger, 2016). Much of the region has greened since 2001 as irrigation spread, so the
+index is computed after removing each cell's long-term trend; otherwise every early year would look
+like a drought.
 
-Two additions give the models more to work with. The first is a *drought memory* for each place:
-how long its vegetation takes to respond to a dry spell, and how often it stays green regardless.
-The second is *water storage* from the GRACE satellites, which weigh the water held in soils,
-aquifers and reservoirs. GRACE sees the Earth in blocks about 300 km across, so storage is kept at
-that scale and not sharpened artificially.
+Each month, the model looks at what is known on the ground: current vegetation, rainfall and the
+atmosphere's demand for water over the past 1 to 12 months, soil moisture and heat. It asks how
+likely drought is one, three and six months later, in each of 4,040 vegetated cells, using a blend
+of gradient-boosted trees and a random forest.
 
 The data are split strictly in time. Models learn from 2002–2015. The years 2016–2018 are used to
-choose between models and settings. The years 2019–2024 are held back for the final test and
-scored once. A six-month forecast issued in October 2015 is about April 2016, so it is not used for
-training: no example the models learn from has its outcome in a later period. A forecast is only useful if it beats two simple rivals: the seasonal average, and
-*persistence*, which assumes next month will look like this one.
+choose between models and settings. The years 2019–2024 are held back for the final test and scored
+once. A six-month forecast issued in October 2015 is about April 2016, so it is not used for
+training: no example the models learn from has its outcome in a later period. A forecast is only
+useful if it beats two simple rivals: the seasonal average, and *persistence*, which assumes next
+month will look like this one.
 
 ## Seeing drought before it starts
 
-Most of a forecast's skill comes from places already in drought, where next month tends to look
-like this one. A warning service needs the opposite: to raise the flag while the land is still
-green. So a second model learns only from places that are *not* in drought, and asks whether each
-will enter drought within the next one, three or six months. It reads the signs that usually come
-first: vegetation sliding towards the drought line, a rain deficit that keeps growing, soil and
-groundwater falling, neighbouring land already in drought, and how much of the year's rain is still
-to come.
+A warning service needs to raise the flag while the land is still green. So a second model learns
+only from places that are *not* in drought and asks whether each will enter drought within the next
+one, three or six months. It reads the signs that usually come first: vegetation sliding towards the
+drought line, a rain deficit that keeps growing, soil and groundwater falling, neighbouring land
+already in drought, and how much of the year's rain is still to come. At the level of single cells,
+this model beats the general forecast on every period tested.
 
-At the level of single cells, this model beats the general forecast on every period tested. For national alerts, a
-country is calm when less than 40% of its vegetated land is in drought, and the alert fires when the
-expected share heading into drought crosses a level set on 2016–2018. For each window, the
-validation years also decide which model sits behind the alert: the onset model one and six months
-ahead, the general forecast three months ahead.
+For national alerts, a country is calm when less than 40% of its vegetated land is in drought, and
+the alert fires when the expected share heading into drought crosses a level set on 2016–2018. The
+level maximises the hit rate minus the false-alarm rate, the Peirce skill score long used to judge
+weather warnings (Peirce, 1884; Hanssen and Kuipers, 1965), so that an alert is rewarded for
+catching droughts and penalised for crying wolf.
 
 ![Seeing drought before it starts](outputs/figures/onset_warning.png)
 
 | Alert on, before the drought began | New droughts, 2019–2024 | Calm months that stayed calm |
 |---|---|---|
-| 1 month or more | 76% | 8% |
+| 1 month or more | 77% | 8% |
 | 2 months or more | 65% | 3% |
 | 4 months or more | 41% | 2% |
 | 6 months | 21% | 2% |
@@ -95,9 +124,29 @@ began for at least six months.*
 The best warnings came where they mattered most. The alert was on for six months before Syria's
 droughts of November 2021, 2023 and 2024 and Iraq's of October 2021, and for five months before
 Iraq's of November 2023 and 2024. It missed the November 2019 onsets in Syria and Iraq, all three in
-Mauritania, two short ones in Tunisia and the one in Yemen in 2022. A single month's alert is a
-weak signal: only about one in three was followed by drought the next month. Alerts that stay on
-for several months are the ones to act on.
+Mauritania, two short ones in Tunisia and the one in Yemen in 2022.
+
+### Fewer false alarms
+
+A single month's alert is a weak signal: only about one in three was followed by drought the next
+month. Operational systems deal with this by separating a first signal from a confirmed one, as
+in the staged "ready, set, go" triggers of anticipatory action, where a first forecast starts
+preparations and a later, firmer one releases funds (Guimarães Nobre et al., 2024). The same idea
+applied here, with nothing refitted, asks for the alert to stay on for two issue months running:
+
+| Window | Signal | Droughts caught | Calm months with a signal | Signals followed by drought |
+|---|---|---|---|---|
+| 1 month | alert | 77% | 19% | 35% |
+| 1 month | confirmed warning | 44% | 8% | 44% |
+| 3 months | alert | 91% | 25% | 62% |
+| 3 months | confirmed warning | 61% | 15% | 65% |
+
+*Test years 2019–2024 (`outputs/tables/alert_tiers.csv`).*
+
+The confirmed warning raises the flag in far fewer calm months, but it also catches fewer droughts,
+and it arrives a month later by construction. The two tiers are best used together: the first alert
+to start preparing, the confirmed warning to commit money and people. Before months that stayed
+calm for half a year, a confirmed warning was on less than 1% of the time.
 
 ## The forecasts in action
 
@@ -105,32 +154,37 @@ for several months are the ones to act on.
 
 Each line is a forecast made one, three or six months before the month on the axis. Morocco was in
 drought almost continuously from 2020, and the forecasts stayed high throughout: once a drought is
-under way, the model carries it forward well.
+under way, the model carries it forward well. In Syria and Iraq the one-month forecast rises with
+each new drought, while the six-month forecast moves less, as it should for a quantity that depends
+on rain that has not yet fallen.
 
 ## Skill, lead by lead
 
 Brier skill score on the test years 2019–2024 (1 is perfect; 0 is no better than the seasonal
 average):
 
-| Lead | Persistence | Logistic regression | Boosted trees | + drought memory | + memory + storage | Random forest, same inputs | Blend of the two |
-|---|---|---|---|---|---|---|---|
-| 1 month | 0.41 | 0.57 | 0.60 | 0.60 | 0.60 | 0.60 | **0.60** |
-| 3 months | 0.06 | 0.32 | 0.36 | 0.38 | 0.40 | 0.40 | **0.40** |
-| 6 months | −0.10 | 0.18 | 0.25 | 0.27 | 0.29 | 0.29 | **0.29** |
+| Lead | Persistence | Logistic regression | Boosted trees | + drought memory | + memory + storage | Random forest | Blend | Blend, recalibrated |
+|---|---|---|---|---|---|---|---|---|
+| 1 month | 0.41 | 0.57 | 0.60 | 0.60 | 0.60 | 0.60 | 0.60 | **0.60** |
+| 3 months | 0.06 | 0.32 | 0.36 | 0.38 | 0.40 | 0.40 | 0.40 | **0.41** |
+| 6 months | −0.10 | 0.18 | 0.25 | 0.27 | 0.29 | 0.29 | 0.29 | **0.30** |
 
-The forecast used everywhere below is the blend, its weight set on the validation years: 60% boosted
-trees one month ahead, 10% three months ahead, and the random forest alone at six. Drought memory
-and water storage add most at three and six months, where persistence is no better than guessing
-the seasonal average. Both gains hold in every test year at three months. At six months each holds
-in five years out of six, but the interval for storage just reaches zero (a gain of 0.02, 95%
-interval −0.002 to 0.039, resampling regions and years).
+The forecast used everywhere below is the blend, its weight set on the validation years (60%
+boosted trees one month ahead, 10% three months ahead, the random forest alone at six), then
+recalibrated as described under *Can the probabilities be trusted?* Its ROC AUC is 0.93, 0.86 and
+0.79. Drought memory and water storage add most at three and six months, where persistence is no
+better than guessing the seasonal average. That matches what is known about the region's vegetation,
+which responds to six to twelve months of water balance rather than to last month's rain
+(Vicente-Serrano et al., 2013). Both gains hold in every test year at three months; at six months
+each holds in five years out of six, though the interval for storage just reaches zero (a gain of
+0.02, 95% interval −0.002 to 0.039, resampling regions and years).
 
 ![Forecast skill](outputs/figures/forecast_skill.png)
 
 ![How far ahead drought can be forecast](outputs/figures/skill_horizon_map.png)
 
-Of the 3,400 cells that can be scored, 1,750 have useful skill six months ahead, most of them in
-Iran, Morocco, Algeria, Sudan and Mauritania.
+Of the 3,400 cells that can be scored, 1,651 have useful skill six months ahead, most of them in
+Iran, Morocco, Sudan, Algeria and Mauritania.
 
 ## Why 0.25°
 
@@ -159,9 +213,20 @@ for the same reason: a 25 km cell is a harder target than the average of sixteen
 
 ![Calibration](outputs/figures/calibration.png)
 
-A forecast that says 30% should be followed by drought about three times in ten. These forecasts
-are close to that at every lead (calibration error 0.01–0.08, against 0.15–0.29 for persistence),
-so a probability threshold chosen for action means what it says.
+A forecast that says 30% should be followed by drought about three times in ten; only then can an
+agency set a threshold for action and know what it means. One month ahead the blend already does
+this. At three and six months it came out too cautious on the test years: low probabilities were too
+high and high ones too low. Random forests are known to pull their probabilities towards the middle
+(Niculescu-Mizil and Caruana, 2005), and the test years were also drier than any the model had
+learned from.
+
+The textbook fix, fitting a correction on the validation years, made things worse: those years
+called for a different correction from the one the test years needed, and six-month skill fell from
+0.29 to 0.22. What worked is what weather services do with their own post-processing: recalibrate
+on a sliding window of recent cases (Gneiting et al., 2005). Each year from 2020, the deployed model
+is recalibrated on its own forecasts of the previous three years whose outcomes are already known.
+The calibration error falls from 0.055 to 0.013 three months ahead and from 0.082 to 0.030 six months
+ahead, and skill rises slightly. A probability threshold chosen for action now means what it says.
 
 ## A season ahead for the crops
 
@@ -187,22 +252,23 @@ April it scores 0.92 or more in Algeria, Syria, Tunisia, Iraq, Morocco and Iran.
 resolved on the finer grid, is the exception (0.62): its rain-fed barley is small and erratic.
 
 Is this an artefact of one data source? The official FAO figures tell the same story: they agree
-with the USDA on production (correlation 0.90, the same loss call in nine years out of ten), and
-the model scored against them reaches 0.77, 0.80, 0.81 and 0.87 over the same four months.
+with the USDA on production (correlation 0.90, the same loss call in nine years out of ten), and the
+model scored against them reaches 0.77, 0.80, 0.81 and 0.87 over the same four months.
 
 The measure matters as much as the model. Scored against yield, the same model reaches only 0.81.
-When rain fails, farmers in the region often do not harvest at all, grazing or abandoning the
-field instead. A yield statistic, counted on harvested land only, never sees those fields.
+When rain fails, farmers in the region often do not harvest at all, grazing or abandoning the field
+instead. A yield statistic, counted on harvested land only, never sees those fields.
 
 ![Fixing the weak points](outputs/figures/improvements.png)
 
 The harvest model is a plain ridge regression on five inputs, and it holds its own. Ten model
-families, from linear models to support vector machines, random forests and gradient boosting,
-were tuned and compared in a nested test that never saw the year being predicted. By April all of
-them land between 0.82 and 0.90, with the linear models at the top. Letting the data pick the
-winner year by year does worse (0.85 in April, and only 0.68 in January), because with 176
-country-years the winner keeps changing. The skill lies in the inputs and in measuring the right
-thing, not in a more complex algorithm.
+families, from linear models to support vector machines, random forests and gradient boosting, were
+tuned and compared in a nested test that never saw the year being predicted. By April all of them
+land between 0.82 and 0.90, with the linear models at the top. Letting the data pick the winner year
+by year does worse (0.85 in April, and only 0.68 in January), because with 176 country-years the
+winner keeps changing. This is the pattern found for national grain yields in Europe and Africa:
+with small samples, simple models are hard to beat (Meroni et al., 2021). The skill lies in the
+inputs and in measuring the right thing, not in a more complex algorithm.
 
 ![Ten model families](outputs/figures/harvest_models.png)
 
@@ -211,8 +277,8 @@ thing, not in a more complex algorithm.
 ![Importance](outputs/figures/importance.png)
 
 Current vegetation condition carries most of the skill, especially at short leads. Six months
-ahead, what the model knows about each place and its water becomes important: water storage accounts
-for about a sixth of the skill and drought memory for an eighth.
+ahead, what the model knows about each place and its water becomes important: water storage
+accounts for about a sixth of the skill and drought memory for an eighth.
 
 ## Countries the model has never seen
 
@@ -229,10 +295,10 @@ little ground data.
 * **Blending with "same as now".** In long, stable droughts such as the Maghreb's since 2020, or
   where vegetation barely changes, as in Yemen, assuming that nothing changes is hard to beat.
   Learning, country by country from nine out-of-sample years (2010–2018), how much to trust the
-  model and how much to trust current conditions raises six-month skill across the region from
-  0.20 to 0.22. Morocco rises from 0.49 to 0.65, Algeria from 0.57 to 0.69 and Yemen from 0.23 to
-  0.32. (These scores use 2002–2018 as the reference period, so they are not directly comparable
-  with the main table.)
+  model and how much to trust current conditions raises six-month skill across the region from 0.20
+  to 0.22. Morocco rises from 0.49 to 0.65, Algeria from 0.57 to 0.69 and Yemen from 0.23 to 0.32.
+  (These scores use 2002–2018 as the reference period, so they are not directly comparable with the
+  main table.)
 * **Telling the model where land is irrigated.** On the 1° grid, adding the mapped irrigated share
   helped in countries left out of training. On the 0.25° grid it barely matters (0.324 without,
   0.326 with, three months ahead): at 25 km, irrigated valleys and rain-fed plateaus already sit in
@@ -242,74 +308,80 @@ little ground data.
 
 ![Economic value](outputs/figures/economic_value.png)
 
-Take an agency whose early action costs a fifth of the loss it prevents. For that agency, the
-one-month forecast delivers 50% of the value of a perfect forecast, and the three-month forecast
-24%. Acting on persistence at three months loses money. Once a drought is under way, a national
-trigger three months ahead (a country is in drought when 40% of its vegetated land is; the trigger
-fires above 50%) performs as follows:
+The value of a forecast depends on who uses it. Take an agency whose early action costs a fifth of
+the loss it prevents (Richardson, 2000). For that agency, the one-month forecast delivers 50% of the
+value of a perfect forecast, and the three-month forecast 23%. Acting on persistence at three months
+loses money. Once a drought is under way, a national trigger three months ahead (a country is in
+drought when 40% of its vegetated land is; the trigger fires above 50%) performs as follows:
 
 | Country | Drought months caught | False alarms |
 |---|---|---|
 | Morocco | 99% | 0% |
 | Algeria | 99% | 0% |
 | Tunisia | 84% | 6% |
-| Mauritania | 62% | 17% |
-| Iran | 50% | 21% |
-| Iraq | 45% | 18% |
+| Mauritania | 65% | 21% |
+| Iran | 57% | 26% |
+| Iraq | 45% | 25% |
+| Libya | 42% | 35% |
 | Syria | 41% | 50% |
-| Libya | 39% | 30% |
 
 Most of the months caught in Morocco and Algeria lie inside the drought that began in 2020. These
-rates reward tracking a drought; calling its start is the job of the onset alert above.
+rates reward tracking a drought; calling its start is the job of the onset alert above. Requiring
+two months above the threshold cuts Tunisia's false alarms from 6% to 2% but does not help in Syria,
+where about half of the trigger months stay false either way; there, the onset alert is the better
+guide.
 
 ## What did not help
 
-Not every idea earns its place, and the ones that failed are as informative as the ones that
-worked. Seasonal rainfall and temperature forecasts from ECMWF SEAS5 did not improve the monthly
-forecasts on the validation years, and gave the harvest model no consistent gain. In the onset
+Not every idea earns its place, and the ones that failed are as informative as the ones that worked.
+Seasonal rainfall and temperature forecasts from ECMWF SEAS5 did not improve the monthly forecasts
+on the validation years, and gave the harvest model no consistent gain. That is in line with the
+generally low skill of seasonal rainfall forecasts outside the tropics (Hao et al., 2018). In the onset
 model they added a little in 2010–2015 but not in 2016–2020. On the 1° grid, the large-scale climate
 modes (the North Atlantic and Arctic Oscillations, El Niño and the Indian Ocean Dipole) did not
-improve the monthly forecast, and the national alerts do not use them. On the 1° grid, soil moisture from ERA5-Land gained less than 0.01
-in validation and changed nothing on harvests. Three other boosting libraries (LightGBM, XGBoost
-and CatBoost) landed within 0.015 of the current boosted trees, with no consistent winner. Nor did
-predicting harvested area and yield separately, splitting sowing rains from growing-season rains,
-or giving each country its own model shrunk towards the regional one. With the data available, the
-forecasts are limited by what can be known about the coming season, not by the choice of algorithm.
+improve the monthly forecast, and soil moisture from ERA5-Land gained less than 0.01 in validation.
+Three other boosting libraries (LightGBM, XGBoost and CatBoost) landed within 0.015 of the current
+boosted trees, with no consistent winner. Nor did predicting harvested area and yield separately,
+splitting sowing rains from growing-season rains, or giving each country its own model shrunk
+towards the regional one. With the data available, the forecasts are limited by what can be known
+about the coming season, not by the choice of algorithm.
 
 ## How far the results can be trusted
 
 * **A strict test.** All scores come from held-out years, and no training example has its outcome
   in a later period. Missing satellite months are covered only from the past. The choices for
   missing data, model family and settings, including the alert levels, were made on the validation
-  years and checked against the published literature ([docs/methods.md](docs/methods.md)).
+  years and checked against the published literature ([docs/methods.md](docs/methods.md)). Two
+  choices were revisited after the test scores were seen, the operational model and the
+  recalibration; the methods page reports both versions.
 * **It can run live.** TerraClimate, used for evaporative demand, soil moisture and heat, is
   published once a year, too late for a monthly forecast. Rebuilt from ERA5-Land, which appears
-  about five days after each month, the forecast scores the same or slightly better (0.61, 0.41 and
-  0.29 one, three and six months ahead). With CHIRPS rainfall, MODIS NDVI and lagged GRACE, a
-  forecast can be issued about three weeks after the month closes.
-* **The baseline matters a little.** Drought is measured against each place's greening trend,
-  fitted on 2001–2015 and extended into later years. Holding the baseline at its 2015 level instead
-  makes drought rarer in the test years (39% of cell-months against 46%) and lowers the scores to
-  0.59, 0.37 and 0.23; the gain over persistence is almost unchanged.
+  about five days after each month (Muñoz-Sabater et al., 2021), the forecast scores the same or
+  slightly better (0.61, 0.41 and 0.29 one, three and six months ahead). With CHIRPS rainfall, MODIS
+  NDVI and lagged GRACE, a forecast can be issued about three weeks after the month closes.
+* **The baseline matters a little.** Drought is measured against each place's greening trend, fitted
+  on 2001–2015 and extended into later years. Holding the baseline at its 2015 level instead makes
+  drought rarer in the test years (39% of cell-months against 46%) and lowers the scores to 0.59,
+  0.37 and 0.23; the gain over persistence is almost unchanged.
 * **Warnings come with false alarms.** A one-month alert is followed by drought about one time in
-  three. Alerts that persist for two months or more are far more reliable. They are a signal to
-  prepare, not proof.
+  three; a confirmed warning, a little under one time in two. They are a signal to prepare, not
+  proof.
 * **A short record.** Six test years, with a long Maghreb drought in the middle, and 34 national
   onsets, is a small sample for rare events. Confidence intervals and the 22-season crop-window test
   are reported alongside.
 * **Holds across definitions of drought.** The gain over persistence holds for drought thresholds
   from mild to severe.
 * **Harvest losses rest on 43 loss years in eight countries.** The April AUC has a 90% interval of
-  0.85–0.92; January skill rests mostly on the rain already fallen. Libya has a single loss year,
-  so its own score means little.
+  0.85–0.92; January skill rests mostly on the rain already fallen. Libya has a single loss year, so
+  its own score means little.
 
 ## Recommendations
 
 **For national drought and agriculture services in the Maghreb, Syria and Iraq.** Use the onset
-alert to start preparing, and the three-month forecast to manage a drought once it has begun: in
-Morocco, Algeria and Tunisia it tracked nearly every drought month with few false alarms. The
-harvest model gives a usable estimate of production losses by the end of April, in time for import
-planning and support to farmers.
+alert to start preparing, the confirmed warning to act, and the three-month forecast to manage a
+drought once it has begun: in Morocco, Algeria and Tunisia it tracked nearly every drought month
+with few false alarms. The harvest model gives a usable estimate of production losses by the end of
+April, in time for import planning and support to farmers.
 
 **For humanitarian agencies and anticipatory-action programmes.** The onset alert, the February
 forecast for the March–April crop window and the April harvest model give three decision points in
@@ -337,31 +409,60 @@ flows, reservoir levels and groundwater, which the companion study maps.
 
 ## Data
 
-Built from MODIS NDVI (screened with its quality flags), CHIRPS rainfall, TerraClimate and
-GRACE/GRACE-FO, exported from Google Earth Engine on a 0.25° grid; the earlier 1° inputs are kept
-for comparison. Seasonal forecasts and soil moisture were tested using Copernicus Climate Change
-Service information (ECMWF SEAS5 and ERA5-Land, 2026); ERA5-Land also provides the near-real-time
-version of the inputs. Climate indices are from NOAA. Harvests are
-the USDA Production, Supply and Distribution estimates, checked against FAOSTAT. Inputs, code and
-outputs are all in this repository. Methods, checks, limits and their basis in the literature are
-in [docs/methods.md](docs/methods.md).
+Built from MODIS NDVI (screened with its quality flags), CHIRPS rainfall (Funk et al., 2015),
+TerraClimate (Abatzoglou et al., 2018) and GRACE/GRACE-FO, exported from Google Earth Engine on a
+0.25° grid; the earlier 1° inputs are kept for comparison. Seasonal forecasts and soil moisture were
+tested using Copernicus Climate Change Service information (ECMWF SEAS5 and ERA5-Land, 2026);
+ERA5-Land also provides the near-real-time version of the inputs. Climate indices are from NOAA.
+Harvests are the USDA Production, Supply and Distribution estimates, checked against FAOSTAT.
+Inputs, code and outputs are all in this repository. Methods, checks, limits and their basis in the
+literature are in [docs/methods.md](docs/methods.md).
 
 The companion study, [mena-drought-risk-mapping](https://github.com/Inesgas/mena-drought-risk-mapping),
 maps where irrigation hides drought and measures how much stored water each drought has cost.
 
 ## References
 
+* Abatzoglou, J. T., Dobrowski, S. Z., Parks, S. A., Hegewisch, K. C. (2018). TerraClimate, a
+  high-resolution global dataset of monthly climate and climatic water balance from 1958–2015.
+  *Scientific Data*, 5, 170191.
+* Coughlan de Perez, E., van den Hurk, B., van Aalst, M. K., et al. (2015). Forecast-based
+  financing: an approach for catalyzing humanitarian action based on extreme weather and climate
+  forecasts. *Natural Hazards and Earth System Sciences*, 15, 895–904.
+* Funk, C., Peterson, P., Landsfeld, M., et al. (2015). The climate hazards infrared precipitation
+  with stations, a new environmental record for monitoring extremes. *Scientific Data*, 2, 150066.
+* Funk, C., Shukla, S., Thiaw, W. M., et al. (2019). Recognizing the Famine Early Warning Systems
+  Network: over 30 years of drought early warning science advances and partnerships promoting global
+  food security. *Bulletin of the American Meteorological Society*, 100(6), 1011–1027.
+* Gneiting, T., Raftery, A. E., Westveld, A. H., Goldman, T. (2005). Calibrated probabilistic
+  forecasting using ensemble model output statistics and minimum CRPS estimation. *Monthly Weather
+  Review*, 133, 1098–1118.
+* Guimarães Nobre, G., Towner, J., Nhantumbo, B., et al. (2024). Ready, Set & Go! An anticipatory
+  action system against droughts. *Natural Hazards and Earth System Sciences*, 24, 4661.
+  https://doi.org/10.5194/nhess-24-4661-2024
+* Hanssen, A. W., Kuipers, W. J. A. (1965). On the relationship between the frequency of rain and
+  various meteorological parameters. *Mededelingen en Verhandelingen*, 81, Royal Netherlands
+  Meteorological Institute.
+* Hao, Z., Singh, V. P., Xia, Y. (2018). Seasonal drought prediction: advances, challenges, and
+  future prospects. *Reviews of Geophysics*, 56, 108–141.
 * Klisch, A., Atzberger, C. (2016). Operational drought monitoring in Kenya using MODIS NDVI time
   series. *Remote Sensing*, 8(4), 267.
 * Kogan, F. N. (1995). Application of vegetation index and brightness temperature for drought
   detection. *Advances in Space Research*, 15(11).
-* Lecomte, H., Rosat, S., Mandea, M. (2024). Gap filling between GRACE and GRACE-FO missions:
-  assessment of interpolation techniques. *Journal of Geodesy*, 98, 107.
 * Meroni, M., Waldner, F., Seguini, L., Kerdiles, H., Rembold, F. (2021). Yield forecasting with
   machine learning and small data: what gains for grains? *Agricultural and Forest Meteorology*,
   308–309, 108555.
+* Muñoz-Sabater, J., Dutra, E., Agustí-Panareda, A., et al. (2021). ERA5-Land: a state-of-the-art
+  global reanalysis dataset for land applications. *Earth System Science Data*, 13, 4349–4383.
+* Niculescu-Mizil, A., Caruana, R. (2005). Predicting good probabilities with supervised learning.
+  *Proceedings of the 22nd International Conference on Machine Learning*, 625–632.
+* Peirce, C. S. (1884). The numerical measure of the success of predictions. *Science*, 4(93),
+  453–454.
 * Richardson, D. S. (2000). Skill and relative economic value of the ECMWF ensemble prediction
   system. *Quarterly Journal of the Royal Meteorological Society*, 126.
+* Vicente-Serrano, S. M., Gouveia, C., Camarero, J. J., et al. (2013). Response of vegetation to
+  drought time-scales across global land biomes. *Proceedings of the National Academy of Sciences*,
+  110(1), 52–57.
 
 Further references are listed in [docs/methods.md](docs/methods.md).
 

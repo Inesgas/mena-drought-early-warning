@@ -1,103 +1,205 @@
-lead_months,country,threshold,events,triggers,hit_rate,false_alarm_ratio
-1,Algeria,0.3,71,71,1.0,0.0
-1,Algeria,0.4,71,71,1.0,0.0
-1,Algeria,0.5,71,70,0.99,0.0
-1,Egypt,0.3,41,64,0.98,0.38
-1,Egypt,0.4,41,41,0.63,0.37
-1,Egypt,0.5,41,17,0.29,0.29
-1,Iran,0.3,30,46,1.0,0.35
-1,Iran,0.4,30,31,0.83,0.19
-1,Iran,0.5,30,19,0.57,0.11
-1,Iraq,0.3,20,28,0.95,0.32
-1,Iraq,0.4,20,20,0.75,0.25
-1,Iraq,0.5,20,11,0.5,0.09
-1,Libya,0.3,36,51,1.0,0.29
-1,Libya,0.4,36,37,0.83,0.19
-1,Libya,0.5,36,27,0.72,0.04
-1,Mauritania,0.3,42,53,0.93,0.26
-1,Mauritania,0.4,42,41,0.86,0.12
-1,Mauritania,0.5,42,35,0.76,0.09
-1,Morocco,0.3,71,71,1.0,0.0
-1,Morocco,0.4,71,71,1.0,0.0
-1,Morocco,0.5,71,70,0.99,0.0
-1,Saudi Arabia,0.3,43,55,0.98,0.24
-1,Saudi Arabia,0.4,43,35,0.7,0.14
-1,Saudi Arabia,0.5,43,6,0.12,0.17
-1,Sudan,0.3,8,25,1.0,0.68
-1,Sudan,0.4,8,11,0.5,0.64
-1,Sudan,0.5,8,1,0.0,1.0
-1,Syria,0.3,17,30,0.94,0.47
-1,Syria,0.4,17,20,0.82,0.3
-1,Syria,0.5,17,13,0.65,0.15
-1,Tunisia,0.3,57,62,0.95,0.13
-1,Tunisia,0.4,57,57,0.89,0.11
-1,Tunisia,0.5,57,49,0.82,0.04
-1,Yemen,0.3,4,7,0.75,0.57
-1,Yemen,0.4,4,2,0.25,0.5
-1,Yemen,0.5,4,0,0.0,
-3,Algeria,0.3,69,69,1.0,0.0
-3,Algeria,0.4,69,69,1.0,0.0
-3,Algeria,0.5,69,68,0.99,0.0
-3,Egypt,0.3,41,69,1.0,0.41
-3,Egypt,0.4,41,51,0.83,0.33
-3,Egypt,0.5,41,9,0.07,0.67
-3,Iran,0.3,30,53,1.0,0.43
-3,Iran,0.4,30,36,0.87,0.28
-3,Iran,0.5,30,19,0.5,0.21
-3,Iraq,0.3,20,45,1.0,0.56
-3,Iraq,0.4,20,28,0.85,0.39
-3,Iraq,0.5,20,11,0.45,0.18
-3,Libya,0.3,36,52,0.89,0.38
-3,Libya,0.4,36,43,0.78,0.35
-3,Libya,0.5,36,20,0.39,0.3
-3,Mauritania,0.3,40,56,0.95,0.32
-3,Mauritania,0.4,40,45,0.82,0.27
-3,Mauritania,0.5,40,30,0.62,0.17
-3,Morocco,0.3,69,69,1.0,0.0
-3,Morocco,0.4,69,69,1.0,0.0
-3,Morocco,0.5,69,68,0.99,0.0
-3,Saudi Arabia,0.3,43,64,0.93,0.38
-3,Saudi Arabia,0.4,43,43,0.67,0.33
-3,Saudi Arabia,0.5,43,14,0.21,0.36
-3,Sudan,0.3,8,40,0.88,0.82
-3,Sudan,0.4,8,18,0.5,0.78
-3,Sudan,0.5,8,3,0.12,0.67
-3,Syria,0.3,17,49,1.0,0.65
-3,Syria,0.4,17,31,0.71,0.61
-3,Syria,0.5,17,14,0.41,0.5
-3,Tunisia,0.3,56,68,1.0,0.18
-3,Tunisia,0.4,56,59,0.91,0.14
-3,Tunisia,0.5,56,50,0.84,0.06
-6,Algeria,0.3,66,66,1.0,0.0
-6,Algeria,0.4,66,66,1.0,0.0
-6,Algeria,0.5,66,65,0.98,0.0
-6,Egypt,0.3,40,66,1.0,0.39
-6,Egypt,0.4,40,55,0.8,0.42
-6,Egypt,0.5,40,2,0.05,0.0
-6,Iran,0.3,30,61,1.0,0.51
-6,Iran,0.4,30,43,0.87,0.4
-6,Iran,0.5,30,13,0.37,0.15
-6,Iraq,0.3,20,50,1.0,0.6
-6,Iraq,0.4,20,26,0.65,0.5
-6,Iraq,0.5,20,9,0.35,0.22
-6,Libya,0.3,36,58,0.92,0.43
-6,Libya,0.4,36,43,0.75,0.37
-6,Libya,0.5,36,17,0.31,0.35
-6,Mauritania,0.3,37,60,0.97,0.4
-6,Mauritania,0.4,37,50,0.89,0.34
-6,Mauritania,0.5,37,19,0.41,0.21
-6,Morocco,0.3,66,66,1.0,0.0
-6,Morocco,0.4,66,66,1.0,0.0
-6,Morocco,0.5,66,65,0.98,0.0
-6,Saudi Arabia,0.3,43,65,0.98,0.35
-6,Saudi Arabia,0.4,43,54,0.77,0.39
-6,Saudi Arabia,0.5,43,13,0.26,0.15
-6,Sudan,0.3,7,56,1.0,0.88
-6,Sudan,0.4,7,32,0.57,0.88
-6,Sudan,0.5,7,7,0.14,0.86
-6,Syria,0.3,17,61,1.0,0.72
-6,Syria,0.4,17,42,0.76,0.69
-6,Syria,0.5,17,12,0.35,0.5
-6,Tunisia,0.3,56,66,1.0,0.15
-6,Tunisia,0.4,56,61,0.95,0.13
-6,Tunisia,0.5,56,48,0.79,0.08
+lead_months,country,threshold,rule,events,triggers,hit_rate,false_alarm_ratio
+1,Algeria,0.3,single month,71,71,1.0,0.0
+1,Algeria,0.3,two months running,71,70,0.99,0.0
+1,Algeria,0.4,single month,71,71,1.0,0.0
+1,Algeria,0.4,two months running,71,70,0.99,0.0
+1,Algeria,0.5,single month,71,70,0.99,0.0
+1,Algeria,0.5,two months running,71,69,0.97,0.0
+1,Egypt,0.3,single month,41,64,0.98,0.38
+1,Egypt,0.3,two months running,41,56,0.83,0.39
+1,Egypt,0.4,single month,41,41,0.63,0.37
+1,Egypt,0.4,two months running,41,25,0.41,0.32
+1,Egypt,0.5,single month,41,17,0.29,0.29
+1,Egypt,0.5,two months running,41,8,0.15,0.25
+1,Iran,0.3,single month,30,46,1.0,0.35
+1,Iran,0.3,two months running,30,42,0.93,0.33
+1,Iran,0.4,single month,30,32,0.83,0.22
+1,Iran,0.4,two months running,30,26,0.67,0.23
+1,Iran,0.5,single month,30,19,0.57,0.11
+1,Iran,0.5,two months running,30,12,0.37,0.08
+1,Iraq,0.3,single month,20,28,0.95,0.32
+1,Iraq,0.3,two months running,20,23,0.75,0.35
+1,Iraq,0.4,single month,20,20,0.75,0.25
+1,Iraq,0.4,two months running,20,15,0.65,0.13
+1,Iraq,0.5,single month,20,11,0.5,0.09
+1,Iraq,0.5,two months running,20,8,0.4,0.0
+1,Libya,0.3,single month,36,51,1.0,0.29
+1,Libya,0.3,two months running,36,48,0.94,0.29
+1,Libya,0.4,single month,36,37,0.83,0.19
+1,Libya,0.4,two months running,36,28,0.67,0.14
+1,Libya,0.5,single month,36,27,0.72,0.04
+1,Libya,0.5,two months running,36,22,0.58,0.05
+1,Mauritania,0.3,single month,42,52,0.93,0.25
+1,Mauritania,0.3,two months running,42,45,0.86,0.2
+1,Mauritania,0.4,single month,42,41,0.86,0.12
+1,Mauritania,0.4,two months running,42,37,0.79,0.11
+1,Mauritania,0.5,single month,42,35,0.76,0.09
+1,Mauritania,0.5,two months running,42,30,0.67,0.07
+1,Morocco,0.3,single month,71,71,1.0,0.0
+1,Morocco,0.3,two months running,71,70,0.99,0.0
+1,Morocco,0.4,single month,71,71,1.0,0.0
+1,Morocco,0.4,two months running,71,70,0.99,0.0
+1,Morocco,0.5,single month,71,70,0.99,0.0
+1,Morocco,0.5,two months running,71,69,0.97,0.0
+1,Saudi Arabia,0.3,single month,43,55,0.98,0.24
+1,Saudi Arabia,0.3,two months running,43,49,0.88,0.22
+1,Saudi Arabia,0.4,single month,43,36,0.72,0.14
+1,Saudi Arabia,0.4,two months running,43,29,0.58,0.14
+1,Saudi Arabia,0.5,single month,43,6,0.12,0.17
+1,Saudi Arabia,0.5,two months running,43,4,0.07,0.25
+1,Sudan,0.3,single month,8,25,1.0,0.68
+1,Sudan,0.3,two months running,8,19,0.75,0.68
+1,Sudan,0.4,single month,8,11,0.5,0.64
+1,Sudan,0.4,two months running,8,6,0.38,0.5
+1,Sudan,0.5,single month,8,1,0.0,1.0
+1,Sudan,0.5,two months running,8,0,0.0,
+1,Syria,0.3,single month,17,30,0.94,0.47
+1,Syria,0.3,two months running,17,24,0.76,0.46
+1,Syria,0.4,single month,17,20,0.82,0.3
+1,Syria,0.4,two months running,17,13,0.53,0.31
+1,Syria,0.5,single month,17,13,0.65,0.15
+1,Syria,0.5,two months running,17,9,0.41,0.22
+1,Tunisia,0.3,single month,57,62,0.95,0.13
+1,Tunisia,0.3,two months running,57,57,0.89,0.11
+1,Tunisia,0.4,single month,57,57,0.89,0.11
+1,Tunisia,0.4,two months running,57,50,0.79,0.1
+1,Tunisia,0.5,single month,57,49,0.82,0.04
+1,Tunisia,0.5,two months running,57,44,0.75,0.02
+1,Yemen,0.3,single month,4,7,0.75,0.57
+1,Yemen,0.3,two months running,4,3,0.25,0.67
+1,Yemen,0.4,single month,4,2,0.25,0.5
+1,Yemen,0.4,two months running,4,1,0.0,1.0
+1,Yemen,0.5,single month,4,1,0.25,0.0
+1,Yemen,0.5,two months running,4,0,0.0,
+3,Algeria,0.3,single month,69,69,1.0,0.0
+3,Algeria,0.3,two months running,69,68,0.99,0.0
+3,Algeria,0.4,single month,69,69,1.0,0.0
+3,Algeria,0.4,two months running,69,68,0.99,0.0
+3,Algeria,0.5,single month,69,68,0.99,0.0
+3,Algeria,0.5,two months running,69,67,0.97,0.0
+3,Egypt,0.3,single month,41,65,0.98,0.38
+3,Egypt,0.3,two months running,41,61,0.93,0.38
+3,Egypt,0.4,single month,41,43,0.73,0.3
+3,Egypt,0.4,two months running,41,32,0.49,0.38
+3,Egypt,0.5,single month,41,10,0.12,0.5
+3,Egypt,0.5,two months running,41,3,0.0,1.0
+3,Iran,0.3,single month,30,50,1.0,0.4
+3,Iran,0.3,two months running,30,46,0.97,0.37
+3,Iran,0.4,single month,30,33,0.77,0.3
+3,Iran,0.4,two months running,30,29,0.7,0.28
+3,Iran,0.5,single month,30,23,0.57,0.26
+3,Iran,0.5,two months running,30,18,0.47,0.22
+3,Iraq,0.3,single month,20,41,1.0,0.51
+3,Iraq,0.3,two months running,20,35,0.85,0.51
+3,Iraq,0.4,single month,20,23,0.7,0.39
+3,Iraq,0.4,two months running,20,18,0.6,0.33
+3,Iraq,0.5,single month,20,12,0.45,0.25
+3,Iraq,0.5,two months running,20,9,0.3,0.33
+3,Libya,0.3,single month,36,48,0.86,0.35
+3,Libya,0.3,two months running,36,44,0.83,0.32
+3,Libya,0.4,single month,36,42,0.78,0.33
+3,Libya,0.4,two months running,36,36,0.69,0.31
+3,Libya,0.5,single month,36,23,0.42,0.35
+3,Libya,0.5,two months running,36,18,0.33,0.33
+3,Mauritania,0.3,single month,40,51,0.88,0.31
+3,Mauritania,0.3,two months running,40,46,0.8,0.3
+3,Mauritania,0.4,single month,40,44,0.82,0.25
+3,Mauritania,0.4,two months running,40,40,0.72,0.28
+3,Mauritania,0.5,single month,40,33,0.65,0.21
+3,Mauritania,0.5,two months running,40,25,0.5,0.2
+3,Morocco,0.3,single month,69,69,1.0,0.0
+3,Morocco,0.3,two months running,69,68,0.99,0.0
+3,Morocco,0.4,single month,69,69,1.0,0.0
+3,Morocco,0.4,two months running,69,68,0.99,0.0
+3,Morocco,0.5,single month,69,68,0.99,0.0
+3,Morocco,0.5,two months running,69,67,0.97,0.0
+3,Saudi Arabia,0.3,single month,43,61,0.88,0.38
+3,Saudi Arabia,0.3,two months running,43,57,0.81,0.39
+3,Saudi Arabia,0.4,single month,43,42,0.65,0.33
+3,Saudi Arabia,0.4,two months running,43,36,0.51,0.39
+3,Saudi Arabia,0.5,single month,43,12,0.16,0.42
+3,Saudi Arabia,0.5,two months running,43,8,0.09,0.5
+3,Sudan,0.3,single month,8,32,0.88,0.78
+3,Sudan,0.3,two months running,8,25,0.62,0.8
+3,Sudan,0.4,single month,8,14,0.5,0.71
+3,Sudan,0.4,two months running,8,8,0.38,0.62
+3,Sudan,0.5,single month,8,3,0.12,0.67
+3,Sudan,0.5,two months running,8,2,0.12,0.5
+3,Syria,0.3,single month,17,45,1.0,0.62
+3,Syria,0.3,two months running,17,41,0.88,0.63
+3,Syria,0.4,single month,17,28,0.65,0.61
+3,Syria,0.4,two months running,17,20,0.47,0.6
+3,Syria,0.5,single month,17,14,0.41,0.5
+3,Syria,0.5,two months running,17,9,0.24,0.56
+3,Tunisia,0.3,single month,56,67,1.0,0.16
+3,Tunisia,0.3,two months running,56,64,0.98,0.14
+3,Tunisia,0.4,single month,56,59,0.91,0.14
+3,Tunisia,0.4,two months running,56,54,0.88,0.09
+3,Tunisia,0.5,single month,56,50,0.84,0.06
+3,Tunisia,0.5,two months running,56,43,0.75,0.02
+6,Algeria,0.3,single month,66,66,1.0,0.0
+6,Algeria,0.3,two months running,66,65,0.98,0.0
+6,Algeria,0.4,single month,66,66,1.0,0.0
+6,Algeria,0.4,two months running,66,65,0.98,0.0
+6,Algeria,0.5,single month,66,65,0.98,0.0
+6,Algeria,0.5,two months running,66,64,0.97,0.0
+6,Egypt,0.3,single month,40,65,0.98,0.4
+6,Egypt,0.3,two months running,40,63,0.92,0.41
+6,Egypt,0.4,single month,40,36,0.48,0.47
+6,Egypt,0.4,two months running,40,27,0.3,0.56
+6,Egypt,0.5,single month,40,7,0.15,0.14
+6,Egypt,0.5,two months running,40,3,0.08,0.0
+6,Iran,0.3,single month,30,51,0.87,0.49
+6,Iran,0.3,two months running,30,46,0.87,0.43
+6,Iran,0.4,single month,30,32,0.67,0.38
+6,Iran,0.4,two months running,30,25,0.6,0.28
+6,Iran,0.5,single month,30,17,0.43,0.24
+6,Iran,0.5,two months running,30,10,0.27,0.2
+6,Iraq,0.3,single month,20,35,0.75,0.57
+6,Iraq,0.3,two months running,20,24,0.45,0.62
+6,Iraq,0.4,single month,20,22,0.5,0.55
+6,Iraq,0.4,two months running,20,14,0.3,0.57
+6,Iraq,0.5,single month,20,9,0.3,0.33
+6,Iraq,0.5,two months running,20,4,0.15,0.25
+6,Libya,0.3,single month,36,53,0.86,0.42
+6,Libya,0.3,two months running,36,46,0.75,0.41
+6,Libya,0.4,single month,36,37,0.64,0.38
+6,Libya,0.4,two months running,36,26,0.5,0.31
+6,Libya,0.5,single month,36,17,0.36,0.24
+6,Libya,0.5,two months running,36,6,0.17,0.0
+6,Mauritania,0.3,single month,37,53,0.89,0.38
+6,Mauritania,0.3,two months running,37,50,0.84,0.38
+6,Mauritania,0.4,single month,37,42,0.81,0.29
+6,Mauritania,0.4,two months running,37,32,0.68,0.22
+6,Mauritania,0.5,single month,37,21,0.46,0.19
+6,Mauritania,0.5,two months running,37,15,0.32,0.2
+6,Morocco,0.3,single month,66,66,1.0,0.0
+6,Morocco,0.3,two months running,66,65,0.98,0.0
+6,Morocco,0.4,single month,66,66,1.0,0.0
+6,Morocco,0.4,two months running,66,65,0.98,0.0
+6,Morocco,0.5,single month,66,64,0.97,0.0
+6,Morocco,0.5,two months running,66,62,0.94,0.0
+6,Saudi Arabia,0.3,single month,43,64,0.95,0.36
+6,Saudi Arabia,0.3,two months running,43,61,0.88,0.38
+6,Saudi Arabia,0.4,single month,43,44,0.67,0.34
+6,Saudi Arabia,0.4,two months running,43,36,0.51,0.39
+6,Saudi Arabia,0.5,single month,43,13,0.23,0.23
+6,Saudi Arabia,0.5,two months running,43,6,0.09,0.33
+6,Sudan,0.3,single month,7,41,0.71,0.88
+6,Sudan,0.3,two months running,7,34,0.57,0.88
+6,Sudan,0.4,single month,7,23,0.43,0.87
+6,Sudan,0.4,two months running,7,15,0.14,0.93
+6,Sudan,0.5,single month,7,7,0.14,0.86
+6,Sudan,0.5,two months running,7,2,0.0,1.0
+6,Syria,0.3,single month,17,48,0.82,0.71
+6,Syria,0.3,two months running,17,41,0.65,0.73
+6,Syria,0.4,single month,17,32,0.65,0.66
+6,Syria,0.4,two months running,17,22,0.53,0.59
+6,Syria,0.5,single month,17,15,0.35,0.6
+6,Syria,0.5,two months running,17,7,0.24,0.43
+6,Tunisia,0.3,single month,56,65,0.98,0.15
+6,Tunisia,0.3,two months running,56,63,0.95,0.16
+6,Tunisia,0.4,single month,56,57,0.89,0.12
+6,Tunisia,0.4,two months running,56,50,0.8,0.1
+6,Tunisia,0.5,single month,56,47,0.79,0.06
+6,Tunisia,0.5,two months running,56,41,0.7,0.05

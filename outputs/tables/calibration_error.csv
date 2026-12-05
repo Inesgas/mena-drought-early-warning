@@ -1,7 +1,10 @@
 lead_months,model,calibration_error
 1,best,0.011
+1,blend,0.011
 1,persist,0.151
-3,best,0.055
+3,best,0.013
+3,blend,0.055
 3,persist,0.242
-6,best,0.082
+6,best,0.03
+6,blend,0.082
 6,persist,0.286
