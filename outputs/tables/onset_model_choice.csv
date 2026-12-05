@@ -1,13 +1,13 @@
 window_months,model,mean_bss_selection_folds,chosen
-1,"onset model, + warning signs",0.3192,False
-1,"onset model, + warning signs + climate modes",0.3181,False
-1,"onset model, + warning signs, small trees",0.3205,True
-1,"onset model, current inputs",0.3047,False
-3,"onset model, + warning signs",0.1674,False
-3,"onset model, + warning signs + climate modes",0.1746,True
-3,"onset model, + warning signs, small trees",0.1708,False
-3,"onset model, current inputs",0.1368,False
-6,"onset model, + warning signs",0.1012,False
-6,"onset model, + warning signs + climate modes",0.0984,False
-6,"onset model, + warning signs, small trees",0.106,True
-6,"onset model, current inputs",0.0819,False
+1,"onset model, + warning signs",0.3124,False
+1,"onset model, + warning signs + climate modes",0.3105,False
+1,"onset model, + warning signs, small trees",0.3127,True
+1,"onset model, current inputs",0.2951,False
+3,"onset model, + warning signs",0.1445,False
+3,"onset model, + warning signs + climate modes",0.1495,True
+3,"onset model, + warning signs, small trees",0.1475,False
+3,"onset model, current inputs",0.1079,False
+6,"onset model, + warning signs",0.0816,False
+6,"onset model, + warning signs + climate modes",0.0646,False
+6,"onset model, + warning signs, small trees",0.086,True
+6,"onset model, current inputs",0.0536,False

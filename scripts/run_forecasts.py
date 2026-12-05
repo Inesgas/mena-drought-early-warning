@@ -2,7 +2,9 @@
 
 Train 2002-2015, validation 2016-2018 (model size and choice of model), test 2019-2024. All standardisation,
 VCI ranges and per-cell traits are fitted on 2001-2015, so nothing from the validation or
-test years leaks into the inputs.
+test years leaks into the inputs. Training rows whose target month falls after the end of the
+training period are dropped too (the last h issue months before each split), so no outcome from
+the validation or test years is learnt from.
 """
 from __future__ import annotations
 
@@ -46,6 +48,19 @@ def per_deg() -> float:
     from mena_ew.grid import cells_per_square_degree
     return cells_per_square_degree(pd.read_csv(DATA / "mena_cells.csv"))
 TRAIN_END, VALID_END, THR, LEADS = 2015, 2018, 0.35, (1, 3, 6)
+FOLD_ENDS = (2009, 2012, TRAIN_END, VALID_END)
+VB_NAMES = ("gbm", "gbm_memory", "gbm_memory_storage", "rf_memory_storage", "blend")   # ends of every training period used in this repository
+
+
+def known_by(d: pd.DataFrame, year: int, h: int) -> pd.Series:
+    """Issue months whose h-month-ahead target is observed by the end of `year`."""
+    return d.date <= pd.Timestamp(year, 12, 1) - pd.DateOffset(months=h)
+
+
+def crosses(d: pd.DataFrame, h: int, ends=FOLD_ENDS) -> pd.Series:
+    """Issue months in the last h months of a period whose target falls in the next period. Dropping
+    them keeps every training row's outcome inside its own period (and every validation row's)."""
+    return pd.concat([d.year.eq(e) & ~known_by(d, e, h) for e in ends], axis=1).any(axis=1)
 
 
 def gbm(X_tr, y_tr, X_va, y_va, X_fit, y_fit):
@@ -166,13 +181,17 @@ def main():
         storage = F.storage_features(grace_input(GRACE_OPTION), TRAIN_END)
     d = F.build(df, traits, storage)
     g = d.groupby("cell_id", sort=False)
-    tr, va, te = d.year.between(2002, TRAIN_END), d.year.between(TRAIN_END + 1, VALID_END), d.year.between(VALID_END + 1, 2024)
+    tr0, va0, te = d.year.between(2002, TRAIN_END), d.year.between(TRAIN_END + 1, VALID_END), d.year.between(VALID_END + 1, 2024)
 
     skill, preds, vb, chosen, weights = [], [], {}, [], {}
     for h in LEADS:
         y = (g.vci.shift(-h) < THR).astype(float).where(g.vci.shift(-h).notna())
         y = y.where(~g.ndvi_filled.shift(-h).fillna(True).astype(bool))  # score only months actually observed
+        y = y.where(~crosses(d, h))   # no row whose outcome lies in the next period
         m = y.notna()
+        # purge: a training row is usable only if its target month lies inside the training period
+        tr, fit = tr0 & known_by(d, TRAIN_END, h), (tr0 | va0) & known_by(d, VALID_END, h)
+        va = va0 & known_by(d, VALID_END, h)   # validation targets stay inside 2016-2018 as well
         tmonth = ((d.month - 1 + h) % 12) + 1
         clim = pd.DataFrame({"cell_id": d.cell_id, "tm": tmonth, "y": y})[tr & m].groupby(["cell_id", "tm"]).y.mean()
         p = {"clim": pd.Series(pd.MultiIndex.from_arrays([d.cell_id, tmonth]).map(clim), index=d.index).fillna(y[tr & m].mean()),
@@ -184,8 +203,7 @@ def main():
             sets["gbm_memory_storage"] = F.BASE + F.MEMORY + F.STORAGE
         fitted = {}
         for name, cols in sets.items():
-            fit = (tr | va) & m
-            model = gbm(d.loc[tr & m, cols], y[tr & m], d.loc[va & m, cols], y[va & m], d.loc[fit, cols], y[fit])
+            model = gbm(d.loc[tr & m, cols], y[tr & m], d.loc[va & m, cols], y[va & m], d.loc[fit & m, cols], y[fit & m])
             p[name] = pd.Series(model.predict_proba(d[cols])[:, 1], index=d.index)
             vb[(h, name)] = model.validation_brier_
             fitted[name] = model
@@ -194,7 +212,7 @@ def main():
             rf = forest().fit(d.loc[tr & m, cols], y[tr & m])
             pv_rf = rf.predict_proba(d.loc[va & m, cols])[:, 1]
             vb[(h, "rf_memory_storage")] = brier_score_loss(y[va & m], pv_rf)
-            rf = forest().fit(d.loc[(tr | va) & m, cols], y[(tr | va) & m])
+            rf = forest().fit(d.loc[fit & m, cols], y[fit & m])
             p["rf_memory_storage"] = pd.Series(rf.predict_proba(d[cols])[:, 1], index=d.index)
             # blend of the two, the weight chosen on the validation years
             pv_g = fitted["gbm_memory_storage"].validation_pred_
@@ -204,10 +222,12 @@ def main():
             vb[(h, "blend")] = min(briers)
             weights[h] = wbest
             p["blend"] = wbest * p["gbm_memory_storage"] + (1 - wbest) * p["rf_memory_storage"]
-        # the operational forecast: whichever model did best on the validation years
-        cands = [n for n in ("gbm_memory", "gbm_memory_storage", "rf_memory_storage", "blend") if (h, n) in vb]
-        pick = min(cands, key=lambda n: vb[(h, n)])
-        chosen.append((h, pick))
+        # the operational forecast: the blend of the boosted trees and the forest on all inputs, its
+        # weight chosen on the validation years (weight 1 is the boosted trees alone, 0 the forest
+        # alone). Drought memory and storage stay in: their value was established cell-wise and
+        # year by year (bootstrap_gains.py), which three validation years alone cannot do.
+        pick = "blend" if (h, "blend") in vb else "gbm_memory"
+        chosen.append((h, pick, *(round(vb.get((h, n), np.nan), 5) for n in VB_NAMES)))
         p["best"] = p[pick]
         t = ev.skill_table(y[te & m], {k: v[te & m] for k, v in p.items() if k != "best"})
         t.insert(0, "lead_months", h); t.insert(2, "drought_base_rate", y[te & m].mean())
@@ -218,10 +238,10 @@ def main():
     P = pd.concat(preds, ignore_index=True)
     P.to_parquet(TAB / "test_predictions.parquet")
     best = "best"
-    om = pd.DataFrame(chosen, columns=["lead_months", "operational_model"])
-    om["blend_weight_gbm"] = om.lead_months.map(weights)
+    om = pd.DataFrame(chosen, columns=["lead_months", "operational_model"] + [f"validation_brier_{n}" for n in VB_NAMES])
+    om.insert(2, "blend_weight_gbm", om.lead_months.map(weights))
     om.to_csv(TAB / "operational_model.csv", index=False)
-    print(pd.DataFrame(chosen, columns=["lead_months", "operational_model"]))
+    print(om.to_string(index=False))
 
     # skill by how strongly a cell is buffered by irrigation (green_share terciles, training years)
     P["buffering"] = pd.qcut(P.green_share, 3, labels=["low", "medium", "high"])

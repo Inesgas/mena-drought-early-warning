@@ -240,7 +240,7 @@ def plot():
             t.set_fontweight("semibold")
     fig.suptitle("Ten model families for harvest losses, tuned without the year being predicted",
                  x=0.01, ha="left", y=1.02, fontsize=14, fontweight="semibold", color=INK)
-    fig.text(0.01, -0.06, "Wheat and barley, USDA estimates for seven rain-fed countries, harvests 2002–2023. Core inputs: rain "
+    fig.text(0.01, -0.06, "Wheat and barley, USDA estimates for eight rain-fed countries, harvests 2002–2023. Core inputs: rain "
              "so far, SPEI-6, soil moisture, cropland greenness. Full: plus heat, humidity deficit, storage and more.\n"
              "\"Selected on inner folds\" chooses the family, its settings and the input set on the training years only.",
              fontsize=8.5, color=MUTED)

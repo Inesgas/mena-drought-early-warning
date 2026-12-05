@@ -1,61 +1,61 @@
 window_months,fold,model,cases,onsets,auc,bss
-1,"rolling, scored 2010-12",general forecast model,85860,14160,0.7666,0.2921
-1,"rolling, scored 2010-12","onset model, current inputs",85860,14160,0.7678,0.2913
-1,"rolling, scored 2010-12","onset model, + warning signs",85860,14160,0.7909,0.3077
-1,"rolling, scored 2010-12","onset model, + warning signs, small trees",85860,14160,0.7892,0.3082
-1,"rolling, scored 2010-12","onset model, + warning signs + climate modes",85860,14160,0.7974,0.3197
-1,"rolling, scored 2013-15",general forecast model,88328,13763,0.7548,0.3497
-1,"rolling, scored 2013-15","onset model, current inputs",88328,13763,0.7527,0.3467
-1,"rolling, scored 2013-15","onset model, + warning signs",88328,13763,0.7819,0.3666
-1,"rolling, scored 2013-15","onset model, + warning signs, small trees",88328,13763,0.7803,0.3657
-1,"rolling, scored 2013-15","onset model, + warning signs + climate modes",88328,13763,0.7688,0.352
-1,validation 2016-18,general forecast model,68929,12505,0.7716,0.2747
-1,validation 2016-18,"onset model, current inputs",68929,12505,0.7735,0.276
-1,validation 2016-18,"onset model, + warning signs",68929,12505,0.783,0.2834
-1,validation 2016-18,"onset model, + warning signs, small trees",68929,12505,0.7839,0.2875
-1,validation 2016-18,"onset model, + warning signs + climate modes",68929,12505,0.782,0.2826
-1,test 2019-24,general forecast model,148772,20472,0.8257,0.4179
-1,test 2019-24,"onset model, current inputs",148772,20472,0.8241,0.4101
-1,test 2019-24,"onset model, + warning signs",148772,20472,0.8409,0.429
-1,test 2019-24,"onset model, + warning signs, small trees",148772,20472,0.8386,0.4282
-1,test 2019-24,"onset model, + warning signs + climate modes",148772,20472,0.83,0.4171
-3,"rolling, scored 2010-12",general forecast model,86423,33348,0.7078,0.1165
-3,"rolling, scored 2010-12","onset model, current inputs",86423,33348,0.7066,0.1146
-3,"rolling, scored 2010-12","onset model, + warning signs",86423,33348,0.7306,0.1461
-3,"rolling, scored 2010-12","onset model, + warning signs, small trees",86423,33348,0.7339,0.152
-3,"rolling, scored 2010-12","onset model, + warning signs + climate modes",86423,33348,0.7495,0.1745
-3,"rolling, scored 2013-15",general forecast model,88989,33102,0.6961,0.1815
-3,"rolling, scored 2013-15","onset model, current inputs",88989,33102,0.6934,0.1772
-3,"rolling, scored 2013-15","onset model, + warning signs",88989,33102,0.7267,0.2163
-3,"rolling, scored 2013-15","onset model, + warning signs, small trees",88989,33102,0.7266,0.2179
-3,"rolling, scored 2013-15","onset model, + warning signs + climate modes",88989,33102,0.7276,0.22
-3,validation 2016-18,general forecast model,69362,29547,0.7013,0.1159
-3,validation 2016-18,"onset model, current inputs",69362,29547,0.7022,0.1185
-3,validation 2016-18,"onset model, + warning signs",69362,29547,0.7201,0.1398
-3,validation 2016-18,"onset model, + warning signs, small trees",69362,29547,0.7219,0.1425
-3,validation 2016-18,"onset model, + warning signs + climate modes",69362,29547,0.7179,0.1292
-3,test 2019-24,general forecast model,148362,47684,0.7668,0.272
-3,test 2019-24,"onset model, current inputs",148362,47684,0.7692,0.2763
-3,test 2019-24,"onset model, + warning signs",148362,47684,0.796,0.3176
-3,test 2019-24,"onset model, + warning signs, small trees",148362,47684,0.793,0.3137
-3,test 2019-24,"onset model, + warning signs + climate modes",148362,47684,0.7806,0.3004
-6,"rolling, scored 2010-12",general forecast model,83278,49963,0.696,0.0825
-6,"rolling, scored 2010-12","onset model, current inputs",83278,49963,0.6901,0.0745
-6,"rolling, scored 2010-12","onset model, + warning signs",83278,49963,0.7024,0.0928
-6,"rolling, scored 2010-12","onset model, + warning signs, small trees",83278,49963,0.7047,0.0984
-6,"rolling, scored 2010-12","onset model, + warning signs + climate modes",83278,49963,0.7359,0.1373
-6,"rolling, scored 2013-15",general forecast model,85903,50009,0.6663,0.1046
-6,"rolling, scored 2013-15","onset model, current inputs",85903,50009,0.6675,0.1064
-6,"rolling, scored 2013-15","onset model, + warning signs",85903,50009,0.6898,0.1313
-6,"rolling, scored 2013-15","onset model, + warning signs, small trees",85903,50009,0.6869,0.1301
-6,"rolling, scored 2013-15","onset model, + warning signs + climate modes",85903,50009,0.6879,0.129
-6,validation 2016-18,general forecast model,67038,44115,0.6696,0.0656
-6,validation 2016-18,"onset model, current inputs",67038,44115,0.6646,0.0648
-6,validation 2016-18,"onset model, + warning signs",67038,44115,0.6841,0.0794
-6,validation 2016-18,"onset model, + warning signs, small trees",67038,44115,0.6919,0.0894
-6,validation 2016-18,"onset model, + warning signs + climate modes",67038,44115,0.6588,0.0287
-6,test 2019-24,general forecast model,136344,68682,0.7241,0.1712
-6,test 2019-24,"onset model, current inputs",136344,68682,0.7221,0.1654
-6,test 2019-24,"onset model, + warning signs",136344,68682,0.7467,0.2109
-6,test 2019-24,"onset model, + warning signs, small trees",136344,68682,0.7491,0.2219
-6,test 2019-24,"onset model, + warning signs + climate modes",136344,68682,0.7541,0.2355
+1,"rolling, scored 2010-12",general forecast model,82729,13803,0.7635,0.2821
+1,"rolling, scored 2010-12","onset model, current inputs",82729,13803,0.7642,0.2796
+1,"rolling, scored 2010-12","onset model, + warning signs",82729,13803,0.788,0.2973
+1,"rolling, scored 2010-12","onset model, + warning signs, small trees",82729,13803,0.7883,0.2993
+1,"rolling, scored 2010-12","onset model, + warning signs + climate modes",82729,13803,0.7952,0.3099
+1,"rolling, scored 2013-15",general forecast model,86036,13385,0.7516,0.3459
+1,"rolling, scored 2013-15","onset model, current inputs",86036,13385,0.7487,0.3427
+1,"rolling, scored 2013-15","onset model, + warning signs",86036,13385,0.7798,0.3632
+1,"rolling, scored 2013-15","onset model, + warning signs, small trees",86036,13385,0.7785,0.3633
+1,"rolling, scored 2013-15","onset model, + warning signs + climate modes",86036,13385,0.7697,0.3521
+1,validation 2016-18,general forecast model,66023,12186,0.7629,0.2577
+1,validation 2016-18,"onset model, current inputs",66023,12186,0.7684,0.2629
+1,validation 2016-18,"onset model, + warning signs",66023,12186,0.7816,0.2766
+1,validation 2016-18,"onset model, + warning signs, small trees",66023,12186,0.7795,0.2756
+1,validation 2016-18,"onset model, + warning signs + climate modes",66023,12186,0.7765,0.2696
+1,test 2019-24,general forecast model,148772,20472,0.8259,0.4208
+1,test 2019-24,"onset model, current inputs",148772,20472,0.8243,0.4132
+1,test 2019-24,"onset model, + warning signs",148772,20472,0.8396,0.4299
+1,test 2019-24,"onset model, + warning signs, small trees",148772,20472,0.838,0.4296
+1,test 2019-24,"onset model, + warning signs + climate modes",148772,20472,0.829,0.4173
+3,"rolling, scored 2010-12",general forecast model,77378,31630,0.7023,0.0717
+3,"rolling, scored 2010-12","onset model, current inputs",77378,31630,0.6967,0.0634
+3,"rolling, scored 2010-12","onset model, + warning signs",77378,31630,0.7257,0.1042
+3,"rolling, scored 2010-12","onset model, + warning signs, small trees",77378,31630,0.7274,0.1079
+3,"rolling, scored 2010-12","onset model, + warning signs + climate modes",77378,31630,0.7426,0.1314
+3,"rolling, scored 2013-15",general forecast model,81611,30141,0.693,0.1776
+3,"rolling, scored 2013-15","onset model, current inputs",81611,30141,0.6923,0.1756
+3,"rolling, scored 2013-15","onset model, + warning signs",81611,30141,0.731,0.222
+3,"rolling, scored 2013-15","onset model, + warning signs, small trees",81611,30141,0.7283,0.2201
+3,"rolling, scored 2013-15","onset model, + warning signs + climate modes",81611,30141,0.729,0.2211
+3,validation 2016-18,general forecast model,62193,27634,0.6942,0.0876
+3,validation 2016-18,"onset model, current inputs",62193,27634,0.6929,0.0845
+3,validation 2016-18,"onset model, + warning signs",62193,27634,0.7075,0.1071
+3,validation 2016-18,"onset model, + warning signs, small trees",62193,27634,0.7134,0.1147
+3,validation 2016-18,"onset model, + warning signs + climate modes",62193,27634,0.7074,0.096
+3,test 2019-24,general forecast model,146365,46874,0.7702,0.2826
+3,test 2019-24,"onset model, current inputs",146365,46874,0.7706,0.2815
+3,test 2019-24,"onset model, + warning signs",146365,46874,0.7966,0.3219
+3,test 2019-24,"onset model, + warning signs, small trees",146365,46874,0.7927,0.3173
+3,test 2019-24,"onset model, + warning signs + climate modes",146365,46874,0.7807,0.307
+6,"rolling, scored 2010-12",general forecast model,66799,43452,0.7035,0.0435
+6,"rolling, scored 2010-12","onset model, current inputs",66799,43452,0.6998,0.0395
+6,"rolling, scored 2010-12","onset model, + warning signs",66799,43452,0.7218,0.0752
+6,"rolling, scored 2010-12","onset model, + warning signs, small trees",66799,43452,0.7232,0.0757
+6,"rolling, scored 2010-12","onset model, + warning signs + climate modes",66799,43452,0.7385,0.1075
+6,"rolling, scored 2013-15",general forecast model,71997,41831,0.6591,0.0845
+6,"rolling, scored 2013-15","onset model, current inputs",71997,41831,0.6637,0.0923
+6,"rolling, scored 2013-15","onset model, + warning signs",71997,41831,0.6844,0.117
+6,"rolling, scored 2013-15","onset model, + warning signs, small trees",71997,41831,0.6851,0.1215
+6,"rolling, scored 2013-15","onset model, + warning signs + climate modes",71997,41831,0.6992,0.1362
+6,validation 2016-18,general forecast model,54002,37850,0.6581,0.0318
+6,validation 2016-18,"onset model, current inputs",54002,37850,0.6518,0.0291
+6,validation 2016-18,"onset model, + warning signs",54002,37850,0.6777,0.0526
+6,validation 2016-18,"onset model, + warning signs, small trees",54002,37850,0.6861,0.0607
+6,validation 2016-18,"onset model, + warning signs + climate modes",54002,37850,0.6405,-0.05
+6,test 2019-24,general forecast model,134137,67361,0.7356,0.1819
+6,test 2019-24,"onset model, current inputs",134137,67361,0.7325,0.181
+6,test 2019-24,"onset model, + warning signs",134137,67361,0.7573,0.2239
+6,test 2019-24,"onset model, + warning signs, small trees",134137,67361,0.7538,0.2256
+6,test 2019-24,"onset model, + warning signs + climate modes",134137,67361,0.7566,0.2401

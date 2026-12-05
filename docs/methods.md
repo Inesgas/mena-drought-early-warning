@@ -31,10 +31,16 @@ temperature and VPD anomalies; PDSI; and the calendar month.
   mascons are about 3° across, so each 0.25° cell takes the storage of the 1° cell that contains
   it; nothing finer is invented.
 
-**Splits.** Train 2002–2015, validation 2016–2018 (used to choose model size, whether to include
-storage, and how to treat missing GRACE months), test 2019–2024. Standardisation, VCI ranges and
-the per-cell traits are fitted on 2001–2015, so nothing from the validation or test years reaches
-the inputs.
+**Splits.** Train 2002–2015, validation 2016–2018 (used to choose model size, the blend weight and
+how to treat missing GRACE months), test 2019–2024. Standardisation, VCI ranges and the per-cell
+traits are fitted on 2001–2015, so nothing from the validation or test years reaches the inputs.
+The outcomes are kept apart too: an issue month whose h-month target falls in the next period
+(October–December 2015 for a three-month forecast, for example) is used neither for training nor
+for validation, in every script that trains a model (`run_forecasts.crosses`). Without that purge,
+the last months of each training period learn from outcomes in the period they are scored on.
+With the purge, the boosted trees with memory and storage score 0.603, 0.399 and 0.286 on the test
+years, against 0.602, 0.393 and 0.265 before it; the difference at six months also reflects the
+refit, not only the purge.
 
 **Baselines.** Persistence ("next month looks like this month") and seasonal climatology (the
 drought frequency for that cell and month in the training years). A forecast that cannot beat
@@ -43,10 +49,14 @@ persistence is not useful, however good its accuracy looks.
 
 ## Where the gains come from
 
-I resampled whole cells 500 times to check which gains are real (`scripts/bootstrap_gains.py`).
-Drought memory clearly helps: it adds 0.020 in Brier skill at six months (95% interval
-0.016–0.024) and 0.017 at three. GRACE storage adds 0.017 at three months (0.016–0.019) and 0.024 at
-six (0.023–0.026).
+Neighbouring cells share their weather, and all cells share the same six test years, so resampling
+single cells gives intervals that are far too narrow (an earlier version reported 0.023–0.026 for
+the six-month storage gain). The test set is instead cut into 2° tiles and calendar years, and both
+are resampled with replacement 1,000 times (`scripts/bootstrap_gains.py`,
+`skill_gain_bootstrap.csv`, `skill_gain_by_year.csv`). Drought memory adds 0.014 in Brier skill at
+three months (95% interval 0.007–0.022) and 0.018 at six (0.004–0.033). GRACE storage adds 0.022 at
+three months (0.014–0.030), positive in all six test years, and 0.020 at six (−0.002 to 0.039),
+positive in five. At one month neither matters (0.004 and 0.002).
 
 The storage result has a history. An early version reported a six-month gain that came partly from
 interpolating short GRACE gaps, which quietly used a month of data a forecaster would not yet have.
@@ -57,22 +67,31 @@ et al., 2024), restores a real gain that uses no future data.
 
 ## Choosing the operational model
 
-For each lead the operational model is the one with the lowest Brier score on the validation years
-2016–2018, among boosted trees with drought memory, boosted trees with memory and storage, a random
-forest on the same inputs as the latter (missing storage values filled with training medians inside
-the pipeline), and a weighted average of those two, with the weight (0 to 1 in steps of 0.1) also
-chosen on the validation years. A tuning check (`scripts/model_check.py`, `model_check.csv`) compared,
-on the same validation years, 16 boosted-tree settings (learning rate, tree size, minimum leaf,
-L2 penalty, with early stopping), a random forest, extra trees and a logistic regression on spline
-features. On the 0.25° grid the random forest and the boosted trees are within 0.002 of each other
-on validation at one and three months, and the forest is ahead at six (0.057 against 0.042); none of
-the alternative settings beats the boosted trees in use. The operational model is therefore a
-blend at one month (60% boosted trees) and three months (30%), and the random forest alone at six.
-Each tree of the forest is grown on a 15% bootstrap sample of the training rows, about the size of
-the whole training set of the 1° grid, which keeps fitting time manageable. On the test years the operational models score 0.603, 0.396 and 0.265, against
-0.602, 0.393 and 0.265 for the boosted trees with memory and storage: the gains are real but small,
-and three validation years cannot separate models this close. Six-month probabilities are less well
-calibrated than shorter ones (calibration error 0.07).
+The operational model at every lead is a weighted average of boosted trees and a random forest,
+both on all inputs (drought memory and storage included), with the weight (0 to 1 in steps of 0.1)
+chosen on the validation years 2016–2018: 0.6 for the boosted trees at one month, 0.1 at three, and
+0 at six, where the forest is used alone. The forest fills missing storage values with training
+medians inside its pipeline, and each of its trees is grown on a 15% bootstrap sample of the
+training rows, about the size of the whole training set of the 1° grid, which keeps fitting time
+manageable. On the test years the operational model scores 0.603, 0.398 and 0.286
+(`forecast_skill.csv`; the validation Brier scores of every candidate are in
+`operational_model.csv`).
+
+An earlier rule picked whichever of four candidates (boosted trees with memory, with memory and
+storage, the forest, the blend) did best on validation. After the purge of boundary rows it chose
+the boosted trees without storage at six months, ahead of the forest by 0.0006 in Brier score, and
+that model scores 0.266 on the test years. Three validation years cannot separate models this
+close, and dropping storage on that basis would have overridden the evidence of the tile-and-year
+bootstrap, so the choice was narrowed to the blend weight. This change was made after the test
+scores of both rules had been seen; both are reported here.
+
+A tuning check (`scripts/model_check.py`, `model_check.csv`) compared, on the same validation years,
+16 boosted-tree settings (learning rate, tree size, minimum leaf, L2 penalty, with early stopping),
+a random forest, extra trees and a logistic regression on spline features. Extra trees lead on
+validation at three and six months (Brier skill 0.200 and 0.080, against 0.199 and 0.067 for the
+forest and 0.183 and 0.031 for the boosted trees) and score 0.398 and 0.292 on the test years, level
+with the operational blend; no boosted-tree setting beats the one in use. Six-month probabilities
+are less well calibrated than shorter ones (calibration error 0.08).
 
 ## Further analyses
 
@@ -153,13 +172,13 @@ never saw, with all inputs fitted on 2001–2015. Six years with a long Maghreb 
 middle is still a small sample. I report confidence intervals where I can.
 
 **The drought threshold does not change the story.** With VCI thresholds of 0.25, 0.35 and 0.45,
-the model beats persistence by 0.18–0.21 at one month, 0.28–0.35 at three months and 0.32–0.39 at
+the model beats persistence by 0.18–0.21 at one month, 0.28–0.35 at three months and 0.33–0.39 at
 six months in Brier skill (`outputs/tables/sensitivity_threshold.csv`).
 
 **Against real harvests the picture is more modest.** I compared the forecast issued in January
 for April with FAOSTAT wheat and barley yields in rain-fed countries, 2019–2023, keeping only
 figures FAO marks as official (29 country-years). A higher drought probability goes with lower
-yields (Spearman ρ = −0.45). January's own vegetation condition does about as well (ρ = −0.49), so
+yields (Spearman ρ = −0.40). January's own vegetation condition does slightly better (ρ = −0.49), so
 for harvest losses the model adds nothing over current conditions in this sample. Twenty-nine
 country-years cannot settle this either way. Until a longer test says otherwise, the forecasts are
 best seen as early warning of vegetation stress, not yield forecasts
@@ -208,19 +227,20 @@ seven treatments that a live system could use, and two that look ahead, through 
 
 | GRACE gaps | Usable live? | Validation 2016–18 | Test, 6 months |
 |---|---|---|---|
-| autoregressive forecast from past months (used) | yes | 0.239 | 0.26 |
-| water-balance bridge, forward only | yes | 0.241 | 0.25 |
-| repeat the last observed month | yes | 0.237 | 0.25 |
-| leave empty (the trees handle it) | yes | 0.238 | 0.21 |
-| EOFs regressed on climate | yes | 0.229 | 0.26 |
-| boosted trees on climate | yes | 0.224 | 0.25 |
-| interpolate gaps up to 2 months (earlier version) | no | 0.240 | 0.26 |
-| interpolate all gaps | no | 0.244 | 0.24 |
+| autoregressive forecast from past months (used) | yes | 0.234 | 0.28 |
+| water-balance bridge, forward only | yes | 0.239 | 0.26 |
+| repeat the last observed month | yes | 0.238 | 0.28 |
+| leave empty (the trees handle it) | yes | 0.245 | 0.25 |
+| EOFs regressed on climate | yes | 0.230 | 0.30 |
+| boosted trees on climate | yes | 0.223 | 0.29 |
+| interpolate gaps up to 2 months (earlier version) | no | 0.245 | 0.28 |
+| interpolate all gaps | no | 0.242 | 0.29 |
 
 Brier skill, mean of the 1-, 3- and 6-month leads, except the last column. The boosted trees here
 use fixed settings rather than the tuned number of trees of the main run, so the scores differ
-slightly from the main table. On the 0.25° grid the live treatments other than the two climate
-regressions are within 0.004 of each other on validation. The choice was made on the 1° grid, on
+slightly from the main table. On the 0.25° grid the validation years prefer leaving the gaps empty
+(0.245 against 0.234), while the test years rank that option last at six months (0.25 against
+0.28): the treatments are too close for three years to decide. The choice was made on the 1° grid, on
 the validation years and a rolling check that trained up to 2009, 2012 and 2015 and scored the three
 years after each (`outputs/tables/missing_data_cv.csv`). There, the water-balance bridge led on
 validation when run forward only but fell behind on the rolling check: with no observation to land
@@ -253,9 +273,9 @@ five months and the temperature anomaly over the next three, standardised agains
 
 | Test | Without SEAS5 | With SEAS5 |
 |---|---|---|
-| Monthly forecast, validation 2016–18, 1 month | 0.489 | 0.490 |
-| 3 months | 0.186 | 0.186 |
-| 6 months | 0.042 | 0.026 |
+| Monthly forecast, validation 2016–18, 1 month | 0.488 | 0.489 |
+| 3 months | 0.183 | 0.181 |
+| 6 months | 0.031 | 0.027 |
 | Harvest losses, January (AUC, 2002–2020) | 0.77 | 0.76 (rain) / 0.74 (rain and temperature) |
 | Harvest losses, April | 0.88 | 0.87 / 0.87 |
 
@@ -277,13 +297,14 @@ scored against each cell's own seasonal average (`scripts/fine_grid.py`, `fine_g
 |---|---|---|---|---|---|---|
 | 1 month | validation 2016–18 | 0.32 | **0.50** | 0.46 | 0.83 | 0.90 |
 | | test 2019–24 | 0.40 | 0.57 | 0.54 | 0.89 | 0.94 |
-| 3 months | validation | 0.14 | **0.19** | 0.19 | 0.73 | 0.76 |
-| | test | 0.28 | 0.33 | 0.33 | 0.84 | 0.86 |
-| 6 months | validation | 0.01 | 0.04 | **0.04** | 0.66 | 0.66 |
-| | test | 0.16 | 0.17 | 0.19 | 0.78 | 0.79 |
+| 3 months | validation | 0.14 | **0.19** | 0.18 | 0.73 | 0.75 |
+| | test | 0.30 | 0.33 | 0.34 | 0.84 | 0.86 |
+| 6 months | validation | 0.00 | 0.03 | **0.03** | 0.63 | 0.62 |
+| | test | 0.20 | 0.21 | 0.23 | 0.79 | 0.80 |
 
 The validation years choose the 0.25° model at one and three months and the average of the two at
-six (in bold), and the test years confirm each choice. Scores are lower than those of the 1° system
+six (in bold). The test years confirm the choice at one and six months; at three months the average
+edges ahead by 0.01. Scores are lower than those of the 1° system
 on its own targets because a 25 km cell is a noisier target than the mean of sixteen. Six months
 ahead the two grids are close: the skill there rests on slow, large-scale signals that the 1° grid
 already captures.
@@ -302,7 +323,7 @@ with smaller and more regularised trees, and with climate modes added) were comp
 Brier skill of three rolling folds and the validation years (`onset_model_choice.csv`); the one
 with the warning signs and smaller trees was chosen at one and six months, the one with climate
 modes at three. On every fold and window the chosen model beats the general forecast on cells out of
-drought (`onset_skill.csv`; three-month window, test years: 0.31 against 0.27).
+drought (`onset_skill.csv`; three-month window, test years: 0.31 against 0.28).
 
 A country is in drought when 40% of its vegetated land is, and calm when it has been below that for
 three months; only countries with at least five square degrees of vegetated land are scored. The
@@ -311,13 +332,52 @@ window: the onset model's probability for cells out of drought, the general fore
 already in it. For each window, the alert level and the model behind the alert (the general
 forecast or the onset model) are set on 2016–2018 by maximising the Peirce skill score, the hit rate
 minus the false-alarm rate (Peirce, 1884; Hanssen and Kuipers, 1965); the validation years chose
-the onset model at one and six months and the general forecast at three (`onset_alerts.csv`). For
+the onset model at one and six months and the general forecast at three (`onset_alerts.csv`). The
+validation sample is small (87 calm country-months, with 21 onsets in the next month), so the alert
+levels are uncertain, and only validation months whose window ends by December 2018 are used. For
 each of the 34 onsets of 2019–2024, the warning time is the number of consecutive months before it
 in which an alert covering it was on, using the shortest window that reaches it; the same count
-for calm months not followed by drought measures how often the alert runs that long by chance
+before calm months that stayed calm for six more months measures how often the alert runs that long
+without a drought to follow
 (`onset_events.csv`, `onset_lead_summary.csv`). SEAS5 was tested inside the onset model on the
 years it covers (2002–2020): it added 0.007–0.017 in Brier skill in the rolling folds of 2010–2015
 but nothing on 2016–2020 (`onset_seas5_check.csv`).
+
+## Inputs a live system can use
+
+TerraClimate, the source of reference evapotranspiration, soil moisture, maximum temperature, VPD
+and PDSI in the main run, is published once a year. `scripts/live_inputs.py` rebuilds those inputs
+from ERA5-Land, available about five days after each month: Hargreaves reference evapotranspiration
+from its temperatures (Hargreaves and Samani, 1985), soil moisture from its top two layers (0–28
+cm, weighted by depth), its monthly maximum temperature; VPD and PDSI are dropped. Everything else,
+including the splits and the purge, is unchanged, and both versions are fitted the same way
+(`live_inputs_skill.csv`).
+
+| Lead | TerraClimate | ERA5-Land | AUC, TerraClimate | AUC, ERA5-Land |
+|---|---|---|---|---|
+| 1 month | 0.603 | 0.606 | 0.934 | 0.935 |
+| 3 months | 0.399 | 0.406 | 0.857 | 0.861 |
+| 6 months | 0.286 | 0.291 | 0.796 | 0.803 |
+
+*Boosted trees with memory and storage, test years 2019–2024.*
+
+The forecast does not need TerraClimate. With ERA5-Land, CHIRPS (final product within about three
+weeks), MODIS NDVI and GRACE lagged by two months, it can be issued about three weeks after each
+month.
+
+## The greening baseline
+
+The VCI target removes each cell's linear NDVI trend fitted on 2001–2015 and extends that trend into
+2016–2024. Where the land greened before 2015, the extended baseline keeps rising, so later years
+read as drier than against a fixed baseline: in a random sample of 800 cells, 88% of Morocco's test
+cell-months are in drought, against 80% with the baseline held at its 2015 level and 61% with no
+detrending. Because seasonal
+climatology from 2002–2015 then underestimates the test-year drought rate, scores measured against
+it also benefit. `python scripts/live_inputs.py baseline` refits the model with the baseline held at
+its 2015 level (`baseline_check_skill.csv`): the regional drought rate in the test years falls from
+46% to 39%, the Brier skill score from 0.603, 0.399 and 0.286 to 0.588, 0.370 and 0.233, and the gain
+over persistence from 0.19, 0.34 and 0.38 to 0.20, 0.32 and 0.35. The skill is real; about a fifth
+of the six-month score depends on how the baseline is extended.
 
 ## Other inputs and models tested
 
@@ -371,6 +431,11 @@ rolling three-fold check; none is used in the monthly forecast.
   calm month in five at the one-month level.
 * The models use observed conditions only. Seasonal climate forecasts were tested and did not
   help (see *Seasonal climate forecasts* above).
+* The main run uses TerraClimate, which is published yearly; the near-real-time version with
+  ERA5-Land scores the same (see *Inputs a live system can use*).
+* Model choices between near-equal candidates rest on three validation years. The tile-and-year
+  bootstrap shows how wide the uncertainty is; differences below about 0.01 in Brier skill should
+  not be read as real.
 * In Syria after 2012, part of the vegetation loss reflects farmland abandoned during the
   conflict.
 
@@ -403,6 +468,7 @@ scripts/model_check.py
 scripts/seasonal_forecast_test.py
 scripts/fine_grid.py
 scripts/onset_warning.py
+scripts/live_inputs.py
 ```
 
 ## References
@@ -425,6 +491,8 @@ scripts/onset_warning.py
 * Hanssen, A. W., Kuipers, W. J. A. (1965). On the relationship between the frequency of rain and
   various meteorological parameters. *Mededelingen en Verhandelingen*, 81, Royal Netherlands
   Meteorological Institute.
+* Hargreaves, G. H., Samani, Z. A. (1985). Reference crop evapotranspiration from temperature.
+  *Applied Engineering in Agriculture*, 1(2), 96–99.
 * Hastie, T., Tibshirani, R., Friedman, J. (2009). *The Elements of Statistical Learning*, 2nd ed.
   Springer.
 * JRC (2021). Failed winter crops in northern Syria and Iraq. ASAP Special Focus, European

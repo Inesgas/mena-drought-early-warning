@@ -17,7 +17,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 from mena_ew import features as F  # noqa: E402
 from mena_ew import indices
-from run_forecasts import load_inputs  # noqa: E402  # noqa: E402
+from run_forecasts import crosses, load_inputs  # noqa: E402
 
 DATA, TAB = ROOT / "data", ROOT / "outputs" / "tables"
 
@@ -36,7 +36,7 @@ def main():
     for thr in (0.25, 0.35, 0.45):
         for h in (1, 3, 6):
             y = (g.vci.shift(-h) < thr).astype(float).where(g.vci.shift(-h).notna())
-            y = y.where(~g.ndvi_filled.shift(-h).fillna(True).astype(bool))
+            y = y.where(~g.ndvi_filled.shift(-h).fillna(True).astype(bool)).where(~crosses(d, h))
             m = y.notna()
             tm = ((d.month - 1 + h) % 12) + 1
             clim = pd.DataFrame({"c": d.cell_id, "t": tm, "y": y})[d.year.between(2002, 2015) & m].groupby(["c", "t"]).y.mean()

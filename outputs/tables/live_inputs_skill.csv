@@ -1,0 +1,7 @@
+variant,lead_months,validation_brier,test_drought_rate,test_bss,test_bss_persistence,test_gain_over_persistence,test_auc,test_cases
+TerraClimate (published yearly),1,0.1317,0.4557,0.6028,0.4083,0.1945,0.934,277026
+TerraClimate (published yearly),3,0.2104,0.4593,0.3994,0.0606,0.3388,0.8567,269445
+TerraClimate (published yearly),6,0.249,0.4658,0.2856,-0.0986,0.3843,0.7958,257689
+ERA5-Land (about five days after the month),1,0.131,0.4557,0.6055,0.4083,0.1972,0.9354,277026
+ERA5-Land (about five days after the month),3,0.2092,0.4593,0.406,0.0606,0.3454,0.8606,269445
+ERA5-Land (about five days after the month),6,0.2507,0.4658,0.2914,-0.0986,0.39,0.8034,257689

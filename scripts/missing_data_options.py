@@ -63,7 +63,7 @@ def main():
         tr, va, te = d.year.between(2002, R.TRAIN_END), d.year.between(R.TRAIN_END + 1, R.VALID_END), d.year.between(R.VALID_END + 1, 2024)
         for h in R.LEADS:
             y = (g.vci.shift(-h) < R.THR).astype(float).where(g.vci.shift(-h).notna())
-            y = y.where(~g.ndvi_filled.shift(-h).fillna(True).astype(bool))
+            y = y.where(~g.ndvi_filled.shift(-h).fillna(True).astype(bool)).where(~R.crosses(d, h))
             m = y.notna()
             tm = ((d.month - 1 + h) % 12) + 1
             clim = pd.DataFrame({"c": d.cell_id, "tm": tm, "y": y})[tr & m].groupby(["c", "tm"]).y.mean()
@@ -105,7 +105,7 @@ def cv():
         g = d.groupby("cell_id", sort=False)
         for h in R.LEADS:
             y = (g.vci.shift(-h) < R.THR).astype(float).where(g.vci.shift(-h).notna())
-            y = y.where(~g.ndvi_filled.shift(-h).fillna(True).astype(bool))
+            y = y.where(~g.ndvi_filled.shift(-h).fillna(True).astype(bool)).where(~R.crosses(d, h))
             m = y.notna()
             tm = ((d.month - 1 + h) % 12) + 1
             for end, (a, b) in FOLDS:

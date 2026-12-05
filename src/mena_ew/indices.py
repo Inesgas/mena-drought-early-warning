@@ -109,16 +109,19 @@ def add_indices(df: pd.DataFrame, ref_years: tuple[int, int] = (2001, 2020)) -> 
     return df.drop(columns=["min", "max"])
 
 
-def add_detrended_vci(df: pd.DataFrame, ref_years: tuple[int, int] = (2001, 2020)) -> pd.DataFrame:
+def add_detrended_vci(df: pd.DataFrame, ref_years: tuple[int, int] = (2001, 2020),
+                      extrapolate: bool = True) -> pd.DataFrame:
     """VCI computed on NDVI after removing each cell's linear trend (per calendar month).
 
     Large parts of MENA have greened since 2001 (irrigation expansion, CO2, wetter recent
     years in the south). With a fixed min-max window that trend makes early years look
     like drought and recent years look normal. Removing it measures drought against the
-    evolving baseline instead.
+    evolving baseline instead. After the reference period the trend is extended by default;
+    extrapolate=False holds the baseline at its level in the last reference year instead.
     """
     df = df.copy()
-    t = (df["year"] - 2012).astype(float).to_numpy()
+    t_fit = (df["year"] - 2012).astype(float).to_numpy()
+    t = t_fit if extrapolate else (df["year"].clip(upper=ref_years[1]) - 2012).astype(float).to_numpy()
     y = df["ndvi"].to_numpy()
     ref = df["year"].between(*ref_years).to_numpy()
     resid = np.full(len(df), np.nan)
@@ -126,7 +129,7 @@ def add_detrended_vci(df: pd.DataFrame, ref_years: tuple[int, int] = (2001, 2020
         m = ref[idx] & ~np.isnan(y[idx])
         if m.sum() < 8:
             continue
-        b = np.polyfit(t[idx][m], y[idx][m], 1)
+        b = np.polyfit(t_fit[idx][m], y[idx][m], 1)
         resid[idx] = y[idx] - b[0] * t[idx]
     df["ndvi_dt"] = resid
     stats = df[df["year"].between(*ref_years)].groupby(["cell_id", "month"])["ndvi_dt"].agg(["min", "max"])

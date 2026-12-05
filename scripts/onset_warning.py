@@ -102,9 +102,12 @@ def skill(d):
     for h in WINDOWS:
         y = window_target(d, h)
         for fold, (fe, a, b) in FOLDS.items():
-            clim = climatology(d, y, fe)
-            tr, te = d.year.between(2002, fe), d.year.between(a, b)
-            s = te & out & y.notna()
+            # purge: train only on rows whose window ends inside the training years, and score only
+            # rows whose window ends inside the scored years
+            tr = d.year.between(2002, fe) & R.known_by(d, fe, h)
+            te = d.year.between(a, b)
+            clim = climatology(d, y.where(tr), fe)
+            s = te & out & y.notna() & R.known_by(d, b, h)
             ref = brier_score_loss(y[s], clim[s])
             P = {name: fit_predict(d, y, name, h, tr, out) for name in CANDIDATES}
             for name, p in P.items():
@@ -135,8 +138,9 @@ def seas5_check(d):
     for h in WINDOWS:
         y = window_target(d, h)
         for fold, (fe, a, b) in folds.items():
-            clim = climatology(d, y, fe)
-            tr, s = d.year.between(2002, fe), d.year.between(a, b) & out & y.notna()
+            tr = d.year.between(2002, fe) & R.known_by(d, fe, h)
+            clim = climatology(d, y.where(tr), fe)
+            s = d.year.between(a, b) & out & y.notna() & R.known_by(d, b, h)
             ref = brier_score_loss(y[s], clim[s])
             for name in ("onset model, + warning signs, small trees", "onset model, + warning signs + SEAS5, small trees"):
                 p = fit_predict(d, y, name, h, tr, out)
@@ -172,7 +176,9 @@ def alerts(P, choice, share, cells):
             a["calm"] = [bool(calm.at[t, c]) for c, t in zip(a.country, a.date)]
             a["ahead"] = [ahead.at[t, c] for c, t in zip(a.country, a.date)]
             a = a[a.calm & a.ahead.notna()].assign(onset=lambda t: t.ahead >= COUNTRY_SHARE)
-            V, T = a[a.fold.str.startswith("validation")], a[a.fold.str.startswith("test")]
+            # the alert level is set only on validation months whose window ends by December 2018
+            V = a[a.fold.str.startswith("validation") & (a.date <= pd.Timestamp(2018, 12, 1) - pd.DateOffset(months=h))]
+            T = a[a.fold.str.startswith("test")]
             grid = np.quantile(V.p, np.linspace(0.01, 0.99, 197))
             peirce = [(V[V.onset].p >= g).mean() - (V[~V.onset].p >= g).mean() for g in grid]
             level = float(grid[int(np.argmax(peirce))])
@@ -215,12 +221,13 @@ def lead_times(flags, choice, share):
             rows.append(row)
     E = pd.DataFrame(rows)
     E.to_csv(TAB / "onset_events.csv", index=False)
-    # the same run length for calm months that were NOT followed by drought: the false-alarm side
+    # the same run length before calm months that stayed calm for six more months: the false-alarm side
     calm_rows = []
     for c in share.columns:
         s = share[c]
         for i, t in enumerate(s.index):
-            if t.year < 2019 or i < 3 or not (s.iloc[i - 3:i + 1] < COUNTRY_SHARE).all():
+            # calm before and for the six months after: a month after which no drought began
+            if t.year < 2019 or i < 3 or i + 6 >= len(s) or not (s.iloc[i - 3:i + 7] < COUNTRY_SHARE).all():
                 continue
             row = {}
             for tag in ("general", "system"):

@@ -74,7 +74,8 @@ def prepare():
 def target(d, h):
     g = d.groupby("cell_id", sort=False)
     y = (g.vci.shift(-h) < R.THR).astype(float).where(g.vci.shift(-h).notna())
-    return y.where(~g.ndvi_filled.shift(-h).fillna(True).astype(bool))
+    y = y.where(~g.ndvi_filled.shift(-h).fillna(True).astype(bool))
+    return y.where(~R.crosses(d, h))   # no training row whose outcome lies in the next period
 
 
 # ----------------------------------------------------------------------------- outlook
@@ -396,14 +397,17 @@ def plot_season():
     ax.set_xlabel("month the forecast is issued", color=INK); ax.set_ylabel("ROC AUC, yield loss ≥ 15%", color=INK)
     ax.legend(frameon=False, fontsize=8.5)
     ax = axes[2]
-    j = T[T.issue == "Jan"].sort_values("hit_rate")
-    ax.barh(j.country, j.hit_rate, color="#1f6f8b", height=0.4, label="drought seasons caught")
-    ax.barh(np.arange(len(j)) - 0.4, j.false_alarm_ratio, color="#e3a46f", height=0.4, label="false alarms")
+    j = T[T.issue == "Feb"].sort_values("hit_rate")
+    y0 = np.arange(len(j))
+    ax.barh(y0, j.hit_rate, color="#1f6f8b", height=0.4, label="drought seasons caught")
+    ax.barh(y0 - 0.4, j.false_alarm_ratio, color="#e3a46f", height=0.4, label="share of alarms that were false")
+    ax.scatter(j.hit_rate_persistence, y0, marker="|", s=160, color=INK, lw=2, zorder=4, label="persistence")
+    ax.scatter(j.false_alarm_ratio_persistence, y0 - 0.4, marker="|", s=160, color=INK, lw=2, zorder=4)
     ax.set_yticks(np.arange(len(j)) - 0.2)
     ax.set_yticklabels([f"{c} ({n})" for c, n in zip(j.country, j.drought_seasons)])
     ax.set_xlim(0, 1.05); ax.set_xticks([0, 0.5, 1]); ax.set_xticklabels(["0", "50%", "100%"])
-    ax.set_title("January triggers (drought seasons)", loc="left", fontsize=12)
-    ax.legend(frameon=False, fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=2)
+    ax.set_title("February triggers (drought seasons)", loc="left", fontsize=12)
+    ax.legend(frameon=False, fontsize=8.5, loc="upper center", bbox_to_anchor=(0.5, -0.1), ncol=3)
     for a in axes:
         a.spines[["top", "right"]].set_visible(False)
         a.grid(axis="y" if a is not axes[2] else "x", color="#eeeae3", lw=0.6); a.set_axisbelow(True)

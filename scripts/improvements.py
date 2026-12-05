@@ -448,7 +448,7 @@ def figure():
     ax.set_yticks(yy); ax.set_yticklabels(q.country)
     ax.axvline(0, color="#8c8478", lw=0.8)
     ax.set_xlim(-0.65, 0.85)
-    ax.text(0, -0.19, "Countries with at least five vegetated cells.", transform=ax.transAxes, fontsize=8, color=MUTED)
+    ax.text(0, -0.19, "Countries with at least five square degrees of vegetated land.", transform=ax.transAxes, fontsize=8, color=MUTED)
     ax.set_title("Blending with \"same as now\", 6 months ahead", loc="left", fontsize=12)
     ax.set_xlabel("Brier skill (persistence below −0.6 shown at −0.6)", color=INK)
     ax.legend(frameon=False, fontsize=8.5, loc="lower right")

@@ -1,0 +1,7 @@
+variant,lead_months,validation_brier,test_drought_rate,test_bss,test_bss_persistence,test_gain_over_persistence,test_auc,test_cases
+greening trend extended (main),1,0.1317,0.4557,0.6028,0.4083,0.1945,0.934,277026
+greening trend extended (main),3,0.2104,0.4593,0.3994,0.0606,0.3388,0.8567,269445
+greening trend extended (main),6,0.249,0.4658,0.2856,-0.0986,0.3843,0.7958,257689
+baseline held at its 2015 level,1,0.1301,0.3875,0.5877,0.3913,0.1964,0.937,277026
+baseline held at its 2015 level,3,0.2066,0.3906,0.37,0.0534,0.3166,0.8607,269445
+baseline held at its 2015 level,6,0.2436,0.3961,0.2328,-0.1189,0.3518,0.7923,257689
