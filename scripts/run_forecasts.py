@@ -26,11 +26,25 @@ from mena_ew import features as F  # noqa: E402
 from mena_ew import gapfill, indices, quality  # noqa: E402
 from mena_ew.grid_maps import INK, MUTED, cell_map, style  # noqa: E402
 
-# MENA_DATA and MENA_OUT point the whole pipeline at another grid (the 0.25-degree run) without
-# touching the 1-degree inputs and outputs
+# MENA_DATA and MENA_OUT point the whole pipeline at another grid (data/grid_1deg, the earlier
+# 1-degree run kept for comparison) without touching the main inputs and outputs
 DATA = Path(os.environ.get("MENA_DATA", ROOT / "data"))
 _OUT = Path(os.environ.get("MENA_OUT", ROOT / "outputs"))
 FIG, TAB = _OUT / "figures", _OUT / "tables"
+
+
+def seas5():
+    """ECMWF SEAS5 outlook per cell and issue month, 2002-2020 (parquet on the 0.25-degree grid)."""
+    for f in (DATA / "seas5_outlook_2002_2020.parquet", DATA / "seas5_outlook_2002_2020.csv"):
+        if f.exists():
+            return pd.read_parquet(f) if f.suffix == ".parquet" else pd.read_csv(f)
+    return None
+
+
+def per_deg() -> float:
+    """Cells per square degree: 1 on the 1-degree grid, 16 on the 0.25-degree grid."""
+    from mena_ew.grid import cells_per_square_degree
+    return cells_per_square_degree(pd.read_csv(DATA / "mena_cells.csv"))
 TRAIN_END, VALID_END, THR, LEADS = 2015, 2018, 0.35, (1, 3, 6)
 
 
@@ -53,9 +67,12 @@ def gbm(X_tr, y_tr, X_va, y_va, X_fit, y_fit):
 
 def forest():
     """Random forest settings from scripts/model_check.py. Missing inputs (storage before GRACE and
-    in its gaps) are filled with medians learnt from the data the forest is fitted on."""
+    in its gaps) are filled with medians learnt from the data the forest is fitted on. Each tree is
+    grown on a 15% bootstrap sample of the training rows, roughly the whole training set of the
+    earlier 1-degree grid, which keeps the fit time manageable on the 0.25-degree grid."""
     return make_pipeline(SimpleImputer(strategy="median"),
-                         RandomForestClassifier(n_estimators=200, min_samples_leaf=20, max_features=0.4, n_jobs=-1, random_state=0))
+                         RandomForestClassifier(n_estimators=200, min_samples_leaf=20, max_features=0.4,
+                                                max_samples=0.15, n_jobs=-1, random_state=0))
 
 
 class Blend:
@@ -234,7 +251,7 @@ def main():
 
     # country triggers: event = at least 40% of the country's vegetated cells in drought
     cty = P.groupby(["lead", "country", "date"]).agg(p=(best, "mean"), share=("y", "mean"), n=("y", "size")).reset_index()
-    cty = cty[cty.n >= 3]; cty["event"] = cty.share >= 0.4
+    cty = cty[cty.n >= 3 * per_deg()]; cty["event"] = cty.share >= 0.4
     trig = []
     for (lead, c), q in cty.groupby(["lead", "country"]):
         if q.event.sum() >= 3:

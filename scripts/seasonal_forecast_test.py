@@ -2,10 +2,10 @@
 
 ECMWF SEAS5 (Copernicus Climate Data Store, seasonal-monthly-single-levels, ensemble mean of the
 hindcasts and forecasts, system 51 for 2002-2016 and system 5 for 2017-2020). For each forecast
-month and 1-degree cell: rainfall summed over the next three and the next five months (lead months
+month and 1-degree cell (given to every 0.25-degree cell inside it): rainfall summed over the next three and the next five months (lead months
 2-4 and 2-6, i.e. the months after the issue month) and mean 2 m temperature over the next three,
 each as a standardised anomaly against 2002-2015 for the same start month
-(data/seas5_outlook_2002_2020.csv).
+(data/seas5_outlook_2002_2020.parquet).
 
 Monthly forecasts: the operational inputs with and without the outlook, trained on 2002-2015,
 compared on the validation years 2016-2018, then scored on 2019-2020. Harvest model: the outlook
@@ -18,7 +18,7 @@ from mena_ew import features as F
 from sklearn.ensemble import HistGradientBoostingClassifier
 from sklearn.linear_model import RidgeCV
 from sklearn.metrics import brier_score_loss, roc_auc_score
-s5=pd.read_csv(R.DATA / "seas5_outlook_2002_2020.csv")
+s5=R.seas5()
 d,cells,_=I.prepare()
 d=d.merge(s5,on=["cell_id","year","month"],how="left")
 base=F.BASE+F.MEMORY+F.STORAGE; S5=["s5_rain3","s5_rain6","s5_temp3"]

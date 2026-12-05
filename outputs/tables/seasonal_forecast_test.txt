@@ -1,11 +1,9 @@
 == monthly forecast (Brier skill vs 2002-2015 climatology)
-1 months  validation/test BSS, test AUC: {'current': (0.529, 0.63, 0.955), '+ SEAS5': (0.524, 0.631, 0.955)}
-3 months  validation/test BSS, test AUC: {'current': (0.211, 0.429, 0.9), '+ SEAS5': (0.193, 0.431, 0.903)}
-6 months  validation/test BSS, test AUC: {'current': (0.049, 0.236, 0.818), '+ SEAS5': (0.036, 0.238, 0.826)}
+1 months  validation/test BSS, test AUC: {'current': (0.489, 0.58, 0.939), '+ SEAS5': (0.49, 0.581, 0.939)}
+3 months  validation/test BSS, test AUC: {'current': (0.186, 0.383, 0.875), '+ SEAS5': (0.186, 0.373, 0.874)}
+6 months  validation/test BSS, test AUC: {'current': (0.042, 0.208, 0.788), '+ SEAS5': (0.026, 0.228, 0.803)}
 == harvest model (production losses, AUC, each year left out, harvests 2002-2020)
-Jan 112 36 {'current': 0.802, '+ SEAS5 rain': 0.799, '+ SEAS5 rain+temp': 0.77, 'SEAS5 alone': 0.499}
-Feb 112 36 {'current': 0.852, '+ SEAS5 rain': 0.85, '+ SEAS5 rain+temp': 0.859, 'SEAS5 alone': 0.76}
-Mar 112 36 {'current': 0.85, '+ SEAS5 rain': 0.854, '+ SEAS5 rain+temp': 0.863, 'SEAS5 alone': 0.744}
-Apr 112 36 {'current': 0.915, '+ SEAS5 rain': 0.91, '+ SEAS5 rain+temp': 0.904, 'SEAS5 alone': 0.713}
-
-[exited with code 0]
+Jan 152 37 {'current': 0.773, '+ SEAS5 rain': 0.761, '+ SEAS5 rain+temp': 0.74, 'SEAS5 alone': 0.412}
+Feb 152 37 {'current': 0.801, '+ SEAS5 rain': 0.803, '+ SEAS5 rain+temp': 0.83, 'SEAS5 alone': 0.776}
+Mar 152 37 {'current': 0.833, '+ SEAS5 rain': 0.834, '+ SEAS5 rain+temp': 0.847, 'SEAS5 alone': 0.753}
+Apr 152 37 {'current': 0.879, '+ SEAS5 rain': 0.872, '+ SEAS5 rain+temp': 0.872, 'SEAS5 alone': 0.747}

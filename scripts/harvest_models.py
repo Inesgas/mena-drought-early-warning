@@ -41,10 +41,10 @@ warnings.filterwarnings("ignore")
 TAB, FIG = R.TAB, R.FIG
 
 CORE = ["rain_cum", "spei_6", "soil_z", "cvci_mean", "cz_now"]
-FULL = CORE + ["spei_3", "spei_12", "tws", "tmax", "vpd", "vci_1deg", "cz_peak"]
+FULL = CORE + ["spei_3", "spei_12", "tws", "tmax", "vpd", "vci_grid", "cz_peak"]
 # expected direction of each input: +1 when a higher value means a better harvest
 SIGN = {"rain_cum": 1, "spei_6": 1, "soil_z": 1, "cvci_mean": 1, "cz_now": 1, "spei_3": 1, "spei_12": 1,
-        "tws": 1, "tmax": -1, "vpd": -1, "vci_1deg": 1, "cz_peak": 1}
+        "tws": 1, "tmax": -1, "vpd": -1, "vci_grid": 1, "cz_peak": 1}
 
 
 class Reg:

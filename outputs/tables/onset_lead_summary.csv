@@ -1,7 +1,7 @@
-alert_on_for_at_least_months,onsets_general,calm_months_general,onsets_onset_model,calm_months_onset_model
-1,0.919,0.267,1.0,0.347
-2,0.514,0.206,0.73,0.267
-3,0.351,0.156,0.486,0.206
-4,0.243,0.138,0.405,0.175
-5,0.243,0.117,0.297,0.156
-6,0.189,0.095,0.243,0.12
+alert_on_for_at_least_months,onsets_general,calm_months_general,onsets_alert_system,calm_months_alert_system
+1,0.853,0.19,0.882,0.221
+2,0.676,0.119,0.676,0.13
+3,0.471,0.091,0.471,0.095
+4,0.412,0.063,0.412,0.079
+5,0.294,0.051,0.324,0.067
+6,0.235,0.04,0.235,0.051

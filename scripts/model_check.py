@@ -40,8 +40,8 @@ def candidates():
             lambda lr=lr, leaves=leaves, msl=msl, l2=l2: HistGradientBoostingClassifier(
                 max_iter=1000, learning_rate=lr, max_leaf_nodes=leaves, min_samples_leaf=msl, l2_regularization=l2,
                 early_stopping=True, validation_fraction=0.15, n_iter_no_change=30, random_state=0))
-    c["random forest"] = lambda: RandomForestClassifier(n_estimators=200, min_samples_leaf=20, max_features=0.4, n_jobs=-1, random_state=0)
-    c["extra trees"] = lambda: ExtraTreesClassifier(n_estimators=200, min_samples_leaf=20, max_features=0.5, n_jobs=-1, random_state=0)
+    c["random forest"] = lambda: RandomForestClassifier(n_estimators=200, min_samples_leaf=20, max_features=0.4, max_samples=0.15, n_jobs=-1, random_state=0)
+    c["extra trees"] = lambda: ExtraTreesClassifier(n_estimators=200, min_samples_leaf=20, max_features=0.5, bootstrap=True, max_samples=0.15, n_jobs=-1, random_state=0)
     c["logistic regression, splines"] = lambda: make_pipeline(StandardScaler(), SplineTransformer(n_knots=5, degree=3),
                                                               LogisticRegression(C=0.3, max_iter=3000))
     return c

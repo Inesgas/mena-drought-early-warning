@@ -1,25 +1,25 @@
 window_months,fold,model,bss,auc
-1,"rolling, scored 2010-12","onset model, + warning signs, small trees",0.3377,0.824
-1,"rolling, scored 2010-12","onset model, + warning signs + SEAS5, small trees",0.3394,0.8225
-1,"rolling, scored 2013-15","onset model, + warning signs, small trees",0.3901,0.7901
-1,"rolling, scored 2013-15","onset model, + warning signs + SEAS5, small trees",0.3854,0.7892
-1,validation 2016-18,"onset model, + warning signs, small trees",0.3301,0.8281
-1,validation 2016-18,"onset model, + warning signs + SEAS5, small trees",0.3336,0.83
-1,check 2019-20,"onset model, + warning signs, small trees",0.57,0.891
-1,check 2019-20,"onset model, + warning signs + SEAS5, small trees",0.5809,0.8979
-3,"rolling, scored 2010-12","onset model, + warning signs, small trees",0.1592,0.7482
-3,"rolling, scored 2010-12","onset model, + warning signs + SEAS5, small trees",0.1877,0.7636
-3,"rolling, scored 2013-15","onset model, + warning signs, small trees",0.2459,0.7406
-3,"rolling, scored 2013-15","onset model, + warning signs + SEAS5, small trees",0.2623,0.7533
-3,validation 2016-18,"onset model, + warning signs, small trees",0.1992,0.7692
-3,validation 2016-18,"onset model, + warning signs + SEAS5, small trees",0.1992,0.7694
-3,check 2019-20,"onset model, + warning signs, small trees",0.4515,0.8329
-3,check 2019-20,"onset model, + warning signs + SEAS5, small trees",0.455,0.8399
-6,"rolling, scored 2010-12","onset model, + warning signs, small trees",0.1014,0.7079
-6,"rolling, scored 2010-12","onset model, + warning signs + SEAS5, small trees",0.1135,0.7182
-6,"rolling, scored 2013-15","onset model, + warning signs, small trees",0.1596,0.6904
-6,"rolling, scored 2013-15","onset model, + warning signs + SEAS5, small trees",0.1916,0.7182
-6,validation 2016-18,"onset model, + warning signs, small trees",0.1415,0.7251
-6,validation 2016-18,"onset model, + warning signs + SEAS5, small trees",0.1466,0.7324
-6,check 2019-20,"onset model, + warning signs, small trees",0.3276,0.7525
-6,check 2019-20,"onset model, + warning signs + SEAS5, small trees",0.3173,0.7588
+1,"rolling, scored 2010-12","onset model, + warning signs, small trees",0.3082,0.7892
+1,"rolling, scored 2010-12","onset model, + warning signs + SEAS5, small trees",0.3124,0.7923
+1,"rolling, scored 2013-15","onset model, + warning signs, small trees",0.3657,0.7803
+1,"rolling, scored 2013-15","onset model, + warning signs + SEAS5, small trees",0.3629,0.778
+1,validation 2016-18,"onset model, + warning signs, small trees",0.2875,0.7839
+1,validation 2016-18,"onset model, + warning signs + SEAS5, small trees",0.283,0.7784
+1,check 2019-20,"onset model, + warning signs, small trees",0.4986,0.8509
+1,check 2019-20,"onset model, + warning signs + SEAS5, small trees",0.499,0.8498
+3,"rolling, scored 2010-12","onset model, + warning signs, small trees",0.152,0.7339
+3,"rolling, scored 2010-12","onset model, + warning signs + SEAS5, small trees",0.1678,0.7436
+3,"rolling, scored 2013-15","onset model, + warning signs, small trees",0.2179,0.7266
+3,"rolling, scored 2013-15","onset model, + warning signs + SEAS5, small trees",0.2254,0.7331
+3,validation 2016-18,"onset model, + warning signs, small trees",0.1425,0.7219
+3,validation 2016-18,"onset model, + warning signs + SEAS5, small trees",0.145,0.7229
+3,check 2019-20,"onset model, + warning signs, small trees",0.3662,0.7926
+3,check 2019-20,"onset model, + warning signs + SEAS5, small trees",0.3593,0.7889
+6,"rolling, scored 2010-12","onset model, + warning signs, small trees",0.0984,0.7047
+6,"rolling, scored 2010-12","onset model, + warning signs + SEAS5, small trees",0.1094,0.7133
+6,"rolling, scored 2013-15","onset model, + warning signs, small trees",0.1301,0.6869
+6,"rolling, scored 2013-15","onset model, + warning signs + SEAS5, small trees",0.1473,0.7025
+6,validation 2016-18,"onset model, + warning signs, small trees",0.0894,0.6919
+6,validation 2016-18,"onset model, + warning signs + SEAS5, small trees",0.0849,0.6907
+6,check 2019-20,"onset model, + warning signs, small trees",0.2511,0.7337
+6,check 2019-20,"onset model, + warning signs + SEAS5, small trees",0.2415,0.7355

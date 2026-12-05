@@ -95,9 +95,16 @@ def outlook(d, cells, backdrop):
     by = (o.groupby(["country", "lead_months"]).agg(cells=("p_drought", "size"), mean_p=("p_drought", "mean"),
                                                     share_likely=("p_drought", lambda s: (s >= 0.5).mean()))
           .reset_index())
-    by = by[by.cells >= 3]
+    by = by[by.cells >= 3 * R.per_deg()]
     by.round(2).to_csv(TAB / "outlook_by_country.csv", index=False)
+    plot_outlook(backdrop, last)
 
+
+def plot_outlook(backdrop, last=None):
+    o = pd.read_csv(TAB / "outlook_cells.csv")
+    by = pd.read_csv(TAB / "outlook_by_country.csv")
+    if last is None:
+        last = pd.Timestamp(o.target_month.min()) - pd.DateOffset(months=int(o.lead_months.min()))
     style()
     fig = plt.figure(figsize=(13, 9.6))
     cmap = plt.get_cmap("YlOrBr")
@@ -119,8 +126,8 @@ def outlook(d, cells, backdrop):
     bx.set_xlim(0, 1.1); bx.set_title("Mean probability, 3 months ahead", loc="left", fontsize=11)
     bx.spines[["top", "right"]].set_visible(False); bx.tick_params(axis="y", length=0)
     bx.set_xticks([0, 0.5, 1]); bx.set_xticklabels(["0", "50%", "100%"])
-    fig.text(0.01, 0.97, f"Drought outlook issued from {last:%B %Y} data", fontsize=15, fontweight="semibold", color=INK)
-    fig.text(0.01, 0.945, "Model trained on 2002–2024 with the same inputs and settings as the tested forecasts.",
+    fig.text(0.01, 0.995, f"Drought outlook issued from {last:%B %Y} data", fontsize=15, fontweight="semibold", color=INK)
+    fig.text(0.01, 0.972, "Model trained on 2002–2024 with the same inputs and settings as the tested forecasts.",
              fontsize=9, color=MUTED)
     fig.savefig(FIG / "outlook.png", dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
@@ -324,7 +331,7 @@ def season(d, cells):
     # country triggers: drought season if >= 40% of a country's cropland cells are in drought in Mar-Apr
     C = S.groupby(["issue", "country", "year"], sort=False).agg(p=("p", "mean"), share=("y", "mean"),
                                                                  pers=("persist", "mean"), n=("y", "size")).reset_index()
-    C = C[C.n >= 3]
+    C = C[C.n >= 3 * R.per_deg()]
     C["event"], C["fire"], C["fire_persist"] = C.share >= 0.4, C.p >= 0.5, C.pers >= 0.4
     trig = []
     for (iss, c), g in C.groupby(["issue", "country"], sort=False):
@@ -425,7 +432,7 @@ def transfer(d, cells, min_cells=8, lead=3):
     full = model(lead).fit(d.loc[tr & m, COLS], y[tr & m])
     rows = []
     counts = cells.country.value_counts()
-    for c in counts[counts >= min_cells].index:
+    for c in counts[counts >= min_cells * R.per_deg()].index:
         inside = d.country == c
         out = model(lead).fit(d.loc[tr & m & ~inside, COLS], y[tr & m & ~inside])
         s = te & m & inside
@@ -438,6 +445,11 @@ def transfer(d, cells, min_cells=8, lead=3):
     T = pd.DataFrame(rows).sort_values("bss_trained_with_country")
     T.round(3).to_csv(TAB / "transferability.csv", index=False)
 
+    plot_transfer()
+
+
+def plot_transfer():
+    T = pd.read_csv(TAB / "transferability.csv").sort_values("bss_trained_with_country")
     style()
     fig, ax = plt.subplots(figsize=(9.5, 5.6))
     yy = np.arange(len(T))
@@ -449,7 +461,7 @@ def transfer(d, cells, min_cells=8, lead=3):
     ax.set_yticks(yy); ax.set_yticklabels(T.country)
     ax.set_xlabel("Brier skill score, 3 months ahead, test years 2019–2024", color=INK)
     ax.set_title("Does the forecast work in a country it has never seen?", loc="left", fontsize=13, fontweight="semibold", pad=20)
-    ax.text(0, 1.02, "Countries with at least eight vegetated cells; each is removed from training in turn.",
+    ax.text(0, 1.02, "Countries with at least eight square degrees of vegetated land; each is removed from training in turn.",
             transform=ax.transAxes, fontsize=8.5, color=MUTED)
     ax.legend(frameon=False, fontsize=8.5, loc="lower right")
     ax.spines[["top", "right"]].set_visible(False); ax.tick_params(axis="y", length=0)
@@ -475,6 +487,11 @@ def main(which):
         season(d, cells)
     if "transfer" in which:
         transfer(d, cells)
+    if "plot_transfer" in which:
+        plot_transfer()
+    if "plot_outlook" in which:
+        allcells = pd.read_csv(DATA / "mena_cells.csv")
+        plot_outlook(allcells[allcells.country.isin(indices.MENA)])
     if "plot_season" in which:
         plot_season()
 

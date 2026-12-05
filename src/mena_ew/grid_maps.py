@@ -1,4 +1,4 @@
-"""Maps of 1-degree cell values over Natural Earth coastlines and borders.
+"""Maps of grid-cell values over Natural Earth coastlines and borders.
 
 Land and border outlines come from Natural Earth 1:50m (public domain), stored in
 data/naturalearth_50m_countries_region.geojson.
@@ -19,6 +19,8 @@ LAND = "#f3f0ea"
 STUDY = "#e6e0d5"
 BORDER = "#8c8478"
 COAST = "#6f7c86"
+from .grid import step as _step
+
 INK = "#1d2b36"
 MUTED = "#5f6b73"
 FONT = ["Fira Sans", "DejaVu Sans"]
@@ -70,7 +72,8 @@ def base_map(ax, extent, cells: pd.DataFrame | None = None):
     if land:
         ax.add_collection(PolyCollection(land, facecolors=LAND, edgecolors="none", zorder=1))
     if cells is not None:
-        ax.add_collection(PatchCollection([plt.Rectangle((x - .5, y - .5), 1, 1) for x, y in zip(cells.lon, cells.lat)],
+        h = _step(cells)
+        ax.add_collection(PatchCollection([plt.Rectangle((x - h / 2, y - h / 2), h, h) for x, y in zip(cells.lon, cells.lat)],
                                           facecolor=STUDY, edgecolor="none", zorder=2))
     ax.set_xlim(extent[0], extent[1])
     ax.set_ylim(extent[2], extent[3])
@@ -93,7 +96,8 @@ def cell_map(ax, values: pd.DataFrame, column: str, cmap, norm, cells: pd.DataFr
     base_map(ax, extent, cells)
     cm = plt.get_cmap(cmap) if isinstance(cmap, str) else cmap
     v = values.dropna(subset=[column])
-    pc = PatchCollection([plt.Rectangle((x - .5, y - .5), 1, 1) for x, y in zip(v.lon, v.lat)],
+    h = _step(cells)
+    pc = PatchCollection([plt.Rectangle((x - h / 2, y - h / 2), h, h) for x, y in zip(v.lon, v.lat)],
                          facecolor=cm(norm(v[column].to_numpy())), edgecolor="white", linewidth=0.15, zorder=3)
     ax.add_collection(pc)
     overlay(ax)

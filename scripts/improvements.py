@@ -142,7 +142,7 @@ def irrigation(d, cells, lead=3):
     s_all = te & m
     rows.append({"country": "All", "trained_with": bss(y[s_all], full0.predict_proba(d.loc[s_all, I.COLS])[:, 1], clim[s_all]),
                  "trained_with_irr": bss(y[s_all], full1.predict_proba(d.loc[s_all, with_irr])[:, 1], clim[s_all])})
-    for c in counts[counts >= 8].index:
+    for c in counts[counts >= 8 * R.per_deg()].index:
         inside = d.country == c
         s = te & m & inside
         if y[s].nunique() < 2:
@@ -163,16 +163,18 @@ def irrigation(d, cells, lead=3):
 # ----------------------------------------------------------------------------- harvest
 
 def crop_ndvi_16day():
-    """Cropland-only MODIS NDVI at 250 m, one value per 1-degree cell and 16-day composite.
+    """Cropland-only MODIS NDVI at 250 m, one value per grid cell and 16-day composite.
 
     Composites with less than 30% good-quality cropland pixels are dropped. Each composite is dated
     by the last day it covers, so that a month only counts composites that ended within it. Two
     unsupervised normalisations per cell and composite period are added, both on 2001-2015: a VCI
     (position between the minimum and maximum) and a z-score. They use no harvest information."""
-    p = DATA / "crop_ndvi_16day_2001_2024.csv"
+    p = DATA / "crop_ndvi_16day_2001_2024.parquet"
+    if not p.exists():
+        p = p.with_suffix(".csv")
     if not p.exists():
         return None
-    c = pd.read_csv(p).dropna(subset=["ndvi"])
+    c = (pd.read_parquet(p) if p.suffix == ".parquet" else pd.read_csv(p)).dropna(subset=["ndvi"])
     c["start"] = pd.to_datetime(c.date)
     c["date"] = c.start + pd.Timedelta(days=15)  # last day covered by the composite
     c = c[c.good >= 0.3]
@@ -284,7 +286,7 @@ def season_features(d, cells, cn, month):
     rain = rain[rain.months == sm + 1].assign(w=lambda x: x.cell_id.map(w))  # complete seasons only
     spring = q[q.sm >= 5]  # February onward
     X = pd.DataFrame({"rain_cum": wavg(rain, "rainfall"), "spei_6": wavg(now, "spei_6"),
-                      "soil_z": wavg(now, "soil_z"), "vci_1deg": wavg(now, "vci"),
+                      "soil_z": wavg(now, "soil_z"), "vci_grid": wavg(now, "vci"),
                       "spei_3": wavg(now, "spei_3"), "spei_12": wavg(now, "spei_12"), "tws": wavg(now, "tws_z"),
                       "tmax": wavg(spring, "tmax_z") if len(spring) else np.nan,
                       "vpd": wavg(spring, "vpd_z") if len(spring) else np.nan})
@@ -398,7 +400,7 @@ def harvest(d, cells, frames=None):
                              "spearman": spearmanr(-s, anom)[0]})
                 if name == "water + greenness":
                     scored.append(X[["country", "year"]].assign(anom=anom, loss=loss, target=target, known_by_end_of=mon, score=s))
-            for col, lab in (("vci_1deg", "1° greenness, all vegetation"), ("cvci_now", "250 m greenness, cropland")):
+            for col, lab in (("vci_grid", "0.25° greenness, all vegetation"), ("cvci_now", "250 m greenness, cropland")):
                 ok = X[col].notna()
                 rows.append({"target": target, "known_by_end_of": mon, "inputs": lab, "country_years": int(ok.sum()),
                              "loss_years": int(loss[ok].sum()), "auc": roc_auc_score(loss[ok], -X.loc[ok, col]),
@@ -438,7 +440,7 @@ def figure():
     T = pd.read_csv(TAB / "irrigation_inputs.csv")
     fig, axes = plt.subplots(1, 3, figsize=(16, 5.2), gridspec_kw={"wspace": 0.45, "width_ratios": [1.1, 1.1, 1]})
     ax = axes[0]
-    q = S[(S.lead_months == 6) & (S.country != "All") & (S.cells >= 5)].sort_values("safeguarded")
+    q = S[(S.lead_months == 6) & (S.country != "All") & (S.cells >= 5 * R.per_deg())].sort_values("safeguarded")
     yy = np.arange(len(q))
     ax.scatter(q.model, yy, color="#1f6f8b", s=40, label="model", zorder=3)
     ax.scatter(q.persistence.clip(lower=-0.6), yy, color="#b9b2a5", s=40, marker="s", label="persistence", zorder=3)

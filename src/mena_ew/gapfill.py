@@ -422,14 +422,15 @@ def grace_benchmark(grace: pd.DataFrame, grid: pd.DataFrame, cells: pd.DataFrame
     scattered single months. Scores are per cell-month, and also for country totals in km3, which is
     what the storage ledger uses.
     """
-    KM_PER_DEG, MIN_CELLS = 111.32, 10  # as in ledger.py
+    from .grid import area_km2, step
+    MIN_SQ_DEG = 10  # as in ledger.py
     w = grace_monthly(grace)
     w = w[[c for c in w.columns if c in set(cells.cell_id)]]
     drivers = _climate_drivers(grid, w)
     c = cells.set_index("cell_id").reindex(w.columns)
-    area = (KM_PER_DEG ** 2) * np.cos(np.radians(c.lat)) * c.land_frac
-    big = c.country.value_counts()
-    big = big[big >= MIN_CELLS].index
+    area = area_km2(c)
+    big = c.country.value_counts() * step(c) ** 2
+    big = big[big >= MIN_SQ_DEG].index
     observed = w.notna().all(axis=1).to_numpy()
     tests = []
     for start in ["2004-03", "2007-01", "2009-06", "2019-03", "2021-06"]:

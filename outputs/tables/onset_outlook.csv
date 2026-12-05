@@ -1,37 +1,34 @@
 country,issued,window_months,alert_index,alert_level,status
-Algeria,2024-12,1,0.962,0.172,in drought
-Egypt,2024-12,1,0.488,0.172,in drought
-Iran,2024-12,1,0.577,0.172,in drought
-Iraq,2024-12,1,0.557,0.172,in drought
-Libya,2024-12,1,0.689,0.172,in drought
-Mauritania,2024-12,1,0.306,0.172,in drought
-Morocco,2024-12,1,0.883,0.172,in drought
-Saudi Arabia,2024-12,1,0.363,0.172,in drought
-Sudan,2024-12,1,0.048,0.172,calm
-Syria,2024-12,1,0.785,0.172,in drought
-Tunisia,2024-12,1,0.495,0.172,in drought
-Yemen,2024-12,1,0.008,0.172,calm
-Algeria,2024-12,3,0.981,0.273,in drought
-Egypt,2024-12,3,0.7,0.273,in drought
-Iran,2024-12,3,0.759,0.273,in drought
-Iraq,2024-12,3,0.7,0.273,in drought
-Libya,2024-12,3,0.776,0.273,in drought
-Mauritania,2024-12,3,0.4,0.273,in drought
-Morocco,2024-12,3,0.927,0.273,in drought
-Saudi Arabia,2024-12,3,0.409,0.273,in drought
-Sudan,2024-12,3,0.079,0.273,calm
-Syria,2024-12,3,0.885,0.273,in drought
-Tunisia,2024-12,3,0.663,0.273,in drought
-Yemen,2024-12,3,0.041,0.273,calm
-Algeria,2024-12,6,0.993,0.49,in drought
-Egypt,2024-12,6,0.841,0.49,in drought
-Iran,2024-12,6,0.838,0.49,in drought
-Iraq,2024-12,6,0.799,0.49,in drought
-Libya,2024-12,6,0.882,0.49,in drought
-Mauritania,2024-12,6,0.543,0.49,in drought
-Morocco,2024-12,6,0.95,0.49,in drought
-Saudi Arabia,2024-12,6,0.471,0.49,in drought
-Sudan,2024-12,6,0.196,0.49,calm
-Syria,2024-12,6,0.92,0.49,in drought
-Tunisia,2024-12,6,0.777,0.49,in drought
-Yemen,2024-12,6,0.131,0.49,calm
+Algeria,2024-12,1,0.912,0.256,in drought
+Egypt,2024-12,1,0.525,0.256,in drought
+Iran,2024-12,1,0.622,0.256,in drought
+Iraq,2024-12,1,0.601,0.256,in drought
+Mauritania,2024-12,1,0.232,0.256,calm
+Morocco,2024-12,1,0.829,0.256,in drought
+Saudi Arabia,2024-12,1,0.4,0.256,in drought
+Sudan,2024-12,1,0.114,0.256,calm
+Syria,2024-12,1,0.819,0.256,in drought
+Tunisia,2024-12,1,0.444,0.256,in drought
+Yemen,2024-12,1,0.056,0.256,calm
+Algeria,2024-12,3,0.956,0.415,in drought
+Egypt,2024-12,3,0.64,0.415,in drought
+Iran,2024-12,3,0.752,0.415,in drought
+Iraq,2024-12,3,0.72,0.415,in drought
+Mauritania,2024-12,3,0.371,0.415,calm
+Morocco,2024-12,3,0.889,0.415,in drought
+Saudi Arabia,2024-12,3,0.473,0.415,in drought
+Sudan,2024-12,3,0.231,0.415,calm
+Syria,2024-12,3,0.877,0.415,in drought
+Tunisia,2024-12,3,0.572,0.415,in drought
+Yemen,2024-12,3,0.181,0.415,calm
+Algeria,2024-12,6,0.981,0.521,in drought
+Egypt,2024-12,6,0.814,0.521,in drought
+Iran,2024-12,6,0.849,0.521,in drought
+Iraq,2024-12,6,0.801,0.521,in drought
+Mauritania,2024-12,6,0.489,0.521,calm
+Morocco,2024-12,6,0.935,0.521,in drought
+Saudi Arabia,2024-12,6,0.506,0.521,in drought
+Sudan,2024-12,6,0.343,0.521,calm
+Syria,2024-12,6,0.923,0.521,in drought
+Tunisia,2024-12,6,0.71,0.521,in drought
+Yemen,2024-12,6,0.25,0.521,calm

@@ -6,11 +6,12 @@ now, will it enter drought at any point in the next 1, 3 or 6 months? The models
 only on cells out of drought, with signs that usually come first (features.warning_signs).
 
 Model choice: the mean Brier skill score over three rolling folds (trained to 2009, 2012, 2015;
-scored on the three years after) decides; the years 2019-2024 are kept for the final test. Country
-alerts: a country is in drought when 40% of its vegetated land is; it is calm when it has been
-below that for three months. The alert index is the expected share of its vegetated land that will
-be in drought within the window. The alert level is set on 2016-2018 by maximising the hit rate
-minus the false-alarm rate, then held fixed for the test years.
+scored on the three years after) decides the cell-level onset model; the years 2019-2024 are kept
+for the final test. Country alerts: a country is in drought when 40% of its vegetated land is; it is
+calm when it has been below that for three months. The alert index is the expected share of its
+vegetated land that will be in drought within the window. For each window, the alert level and the
+model behind the alert (the general forecast or the onset model) are set on 2016-2018 by maximising
+the hit rate minus the false-alarm rate, then held fixed for the test years.
 
 Outputs: onset_skill.csv, onset_model_choice.csv, onset_alerts.csv, onset_events.csv,
 onset_seas5_check.csv, onset_outlook.csv, figures/onset_warning.png
@@ -67,9 +68,9 @@ def frame():
     for k in ("nao", "ao", "nino34", "dmi"):
         ci[f"{k}_3"] = ci[k].rolling(3).mean()
     d = d.merge(ci[["year", "month"] + CLIMATE_MODES], on=["year", "month"], how="left")
-    s5 = R.DATA / "seas5_outlook_2002_2020.csv"
-    if s5.exists():
-        d = d.merge(pd.read_csv(s5), on=["year", "month", "cell_id"], how="left")
+    s5 = R.seas5()
+    if s5 is not None:
+        d = d.merge(s5, on=["year", "month", "cell_id"], how="left")
     return d.sort_values(["cell_id", "date"]).reset_index(drop=True), cells
 
 
@@ -148,7 +149,7 @@ def seas5_check(d):
 # ----------------------------------------------------------------------------- country alerts
 
 def country_share(d, cells):
-    big = cells.groupby("country").size().loc[lambda s: s >= 5].index
+    big = cells.groupby("country").size().loc[lambda s: s >= 5 * R.per_deg()].index
     ok = d.country.isin(big) & d.vci.notna() & ~d.ndvi_filled.astype(bool)
     return d[ok].assign(dry=lambda t: t.vci < R.THR).groupby(["country", "date"]).dry.mean().unstack(0).sort_index()
 
@@ -176,16 +177,19 @@ def alerts(P, choice, share, cells):
             peirce = [(V[V.onset].p >= g).mean() - (V[~V.onset].p >= g).mean() for g in grid]
             level = float(grid[int(np.argmax(peirce))])
             hit, fa = (T[T.onset].p >= level).mean(), (T[~T.onset].p >= level).mean()
-            rows.append(dict(window_months=h, model=model, alert_level=level, test_calm_months=len(T),
+            rows.append(dict(window_months=h, model=model, alert_level=level, validation_peirce=float(max(peirce)),
+                             test_calm_months=len(T),
                              test_months_with_onset_ahead=int(T.onset.sum()), hit_rate=hit, false_alarm_rate=fa,
                              peirce_skill=hit - fa, alerts_followed_by_onset=(T.onset & (T.p >= level)).sum() / max(1, (T.p >= level).sum()),
                              country_auc=roc_auc_score(T.onset, T.p)))
             flags[(model, h)] = a.assign(alert=a.p >= level)
     A = pd.DataFrame(rows)
+    A["used_for_alerts"] = A.groupby("window_months").validation_peirce.transform("max").eq(A.validation_peirce)
     A.round(3).to_csv(TAB / "onset_alerts.csv", index=False)
     pd.concat([f.assign(window_months=h, model=m) for (m, h), f in flags.items()]).round(3).to_csv(
         TAB / "onset_alert_history.csv", index=False)
-    return A, flags
+    alert_choice = A[A.used_for_alerts].drop_duplicates("window_months").set_index("window_months").model.to_dict()
+    return A, flags, alert_choice
 
 
 def lead_times(flags, choice, share):
@@ -198,11 +202,11 @@ def lead_times(flags, choice, share):
             if t.year < 2019 or i < 3 or not (s.iloc[i] >= COUNTRY_SHARE and (s.iloc[i - 3:i] < COUNTRY_SHARE).all()):
                 continue
             row = {"country": c, "onset": t.strftime("%Y-%m"), "share_at_onset": round(s.iloc[i], 2)}
-            for model, tag in (("general forecast model", "general"), (choice[6], "onset")):
+            for tag in ("general", "system"):
                 lead = 0
                 for k in range(1, 7):
                     h = 1 if k == 1 else 3 if k <= 3 else 6
-                    f = flags[(choice[h] if tag == "onset" else model, h)]
+                    f = flags[(choice[h] if tag == "system" else "general forecast model", h)]
                     hit = f[(f.country == c) & (f.date == t - pd.DateOffset(months=k))]
                     if not (len(hit) and hit.alert.iloc[0]):
                         break
@@ -219,11 +223,11 @@ def lead_times(flags, choice, share):
             if t.year < 2019 or i < 3 or not (s.iloc[i - 3:i + 1] < COUNTRY_SHARE).all():
                 continue
             row = {}
-            for tag in ("general", "onset"):
+            for tag in ("general", "system"):
                 lead = 0
                 for k in range(1, 7):
                     h = 1 if k == 1 else 3 if k <= 3 else 6
-                    f = flags[(choice[h] if tag == "onset" else "general forecast model", h)]
+                    f = flags[(choice[h] if tag == "system" else "general forecast model", h)]
                     hit = f[(f.country == c) & (f.date == t - pd.DateOffset(months=k))]
                     if not (len(hit) and hit.alert.iloc[0]):
                         break
@@ -233,7 +237,7 @@ def lead_times(flags, choice, share):
     C = pd.DataFrame(calm_rows)
     summ = pd.DataFrame([{"alert_on_for_at_least_months": k,
                           "onsets_general": (E.lead_months_general >= k).mean(), "calm_months_general": (C.general >= k).mean(),
-                          "onsets_onset_model": (E.lead_months_onset >= k).mean(), "calm_months_onset_model": (C.onset >= k).mean()}
+                          "onsets_alert_system": (E.lead_months_system >= k).mean(), "calm_months_alert_system": (C.system >= k).mean()}
                          for k in range(1, 7)])
     summ.round(3).to_csv(TAB / "onset_lead_summary.csv", index=False)
     print(summ.round(2).to_string())
@@ -243,6 +247,7 @@ def lead_times(flags, choice, share):
 # ----------------------------------------------------------------------------- outlook
 
 def outlook(d, choice, A, share, cells):
+    """choice: the model behind the alert for each window."""
     """Alerts from the last month of data, models refitted on every year with a known outcome."""
     out = d.vci.ge(R.THR) & d.vci.notna()
     last = d.date.max()
@@ -251,8 +256,8 @@ def outlook(d, choice, A, share, cells):
     for h in WINDOWS:
         y = window_target(d, h)
         tr = d.year.between(2002, 2024)
-        p_on = fit_predict(d, y, choice[h], h, tr, out)
         p_gen = fit_predict(d, y, "general forecast model", h, tr, out)
+        p_on = p_gen if choice[h].startswith("general") else fit_predict(d, y, choice[h], h, tr, out)
         p = pd.Series(np.where(out, p_on, p_gen), index=d.index)[now]
         level = A[(A.window_months == h) & (A.model == choice[h])].alert_level.iloc[0]
         g = pd.DataFrame({"country": d.loc[now, "country"], "p": p}).groupby("country").p.mean()
@@ -294,7 +299,7 @@ def plot(A, E, flags, choice):
     for i, c in enumerate(order):
         q = E[E.country == c]
         ax2.axhline(i, color="#eeeae3", lw=1, zorder=0)
-        ax2.scatter(q.t, [i] * len(q), s=90, c=[pal[k] for k in q.lead_months_onset], edgecolor="white", zorder=3)
+        ax2.scatter(q.t, [i] * len(q), s=90, c=[pal[k] for k in q.lead_months_system], edgecolor="white", zorder=3)
     ax2.set_yticks(range(len(order)), order)
     ax2.set_title("Every drought onset of 2019–2024: how long the alert had been on", loc="left", pad=10)
     for k, (c, t) in enumerate(((pal[4], "4–6 months"), (pal[2], "2–3 months"), (pal[1], "1 month"),
@@ -312,13 +317,14 @@ def main():
     P, choice = skill(d)
     print("chosen:", choice)
     share = country_share(d, cells)
-    A, flags = alerts(P, choice, share, cells)
+    A, flags, alert_choice = alerts(P, choice, share, cells)
     print(A.round(3).to_string())
-    E = lead_times(flags, choice, share)
+    print("alerts from:", alert_choice)
+    E = lead_times(flags, alert_choice, share)
     print(E.drop(columns="share_at_onset").describe().round(2))
-    O = outlook(d, choice, A, share, cells)
+    O = outlook(d, alert_choice, A, share, cells)
     print(O[O.status != "calm"].to_string())
-    plot(A, E, flags, choice)
+    plot(A, E, flags, alert_choice)
     seas5_check(d)
 
 

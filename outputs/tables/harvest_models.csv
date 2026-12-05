@@ -1,177 +1,177 @@
 target,known_by_end_of,model,inputs,country_years,loss_years,auc,auc_5,auc_95
-production,Jan,Ridge regression,core,154,37,0.806,0.753,0.864
-production,Jan,Elastic net,core,154,37,0.811,0.744,0.877
-production,Jan,Partial least squares,core,154,37,0.821,0.768,0.876
-production,Jan,Logistic regression,core,154,37,0.824,0.767,0.887
-production,Jan,Support vector machine,core,154,37,0.818,0.763,0.879
-production,Jan,k nearest neighbours,core,154,37,0.806,0.734,0.872
-production,Jan,Random forest,core,154,37,0.819,0.758,0.877
-production,Jan,Extra trees,core,154,37,0.829,0.769,0.889
-production,Jan,Gradient boosting,core,154,37,0.828,0.778,0.878
-production,Jan,"Gradient boosting, monotone",core,154,37,0.829,0.766,0.893
-production,Jan,Ridge regression,full,154,37,0.796,0.729,0.859
-production,Jan,Elastic net,full,154,37,0.792,0.726,0.858
-production,Jan,Partial least squares,full,154,37,0.788,0.724,0.853
-production,Jan,Logistic regression,full,154,37,0.807,0.744,0.87
-production,Jan,Support vector machine,full,154,37,0.794,0.734,0.858
-production,Jan,k nearest neighbours,full,154,37,0.791,0.706,0.87
-production,Jan,Random forest,full,154,37,0.827,0.759,0.891
-production,Jan,Extra trees,full,154,37,0.812,0.751,0.875
-production,Jan,Gradient boosting,full,154,37,0.812,0.738,0.888
-production,Jan,"Gradient boosting, monotone",full,154,37,0.792,0.727,0.86
-production,Jan,Selected on inner folds,nested,154,37,0.669,0.585,0.764
-production,Jan,Average of three families,nested,154,37,0.808,0.747,0.871
-yield,Jan,Ridge regression,core,154,30,0.704,0.633,0.783
-yield,Jan,Elastic net,core,154,30,0.701,0.628,0.779
-yield,Jan,Partial least squares,core,154,30,0.704,0.629,0.784
-yield,Jan,Logistic regression,core,154,30,0.695,0.621,0.771
-yield,Jan,Support vector machine,core,154,30,0.691,0.613,0.773
-yield,Jan,k nearest neighbours,core,154,30,0.622,0.559,0.69
-yield,Jan,Random forest,core,154,30,0.677,0.609,0.745
-yield,Jan,Extra trees,core,154,30,0.682,0.617,0.755
-yield,Jan,Gradient boosting,core,154,30,0.667,0.564,0.77
-yield,Jan,"Gradient boosting, monotone",core,154,30,0.684,0.609,0.765
-yield,Jan,Ridge regression,full,154,30,0.685,0.611,0.764
-yield,Jan,Elastic net,full,154,30,0.69,0.621,0.765
-yield,Jan,Partial least squares,full,154,30,0.693,0.618,0.769
-yield,Jan,Logistic regression,full,154,30,0.669,0.59,0.753
-yield,Jan,Support vector machine,full,154,30,0.668,0.597,0.743
-yield,Jan,k nearest neighbours,full,154,30,0.573,0.451,0.696
-yield,Jan,Random forest,full,154,30,0.681,0.615,0.747
-yield,Jan,Extra trees,full,154,30,0.683,0.608,0.756
-yield,Jan,Gradient boosting,full,154,30,0.578,0.5,0.674
-yield,Jan,"Gradient boosting, monotone",full,154,30,0.691,0.628,0.755
-yield,Jan,Selected on inner folds,nested,154,30,0.537,0.432,0.627
-yield,Jan,Average of three families,nested,154,30,0.697,0.628,0.771
-production,Feb,Ridge regression,core,154,37,0.838,0.788,0.895
-production,Feb,Elastic net,core,154,37,0.846,0.8,0.902
-production,Feb,Partial least squares,core,154,37,0.846,0.794,0.904
-production,Feb,Logistic regression,core,154,37,0.847,0.793,0.905
-production,Feb,Support vector machine,core,154,37,0.829,0.766,0.891
-production,Feb,k nearest neighbours,core,154,37,0.814,0.751,0.877
-production,Feb,Random forest,core,154,37,0.828,0.764,0.891
-production,Feb,Extra trees,core,154,37,0.841,0.785,0.899
-production,Feb,Gradient boosting,core,154,37,0.832,0.772,0.899
-production,Feb,"Gradient boosting, monotone",core,154,37,0.855,0.79,0.925
-production,Feb,Ridge regression,full,154,37,0.895,0.855,0.937
-production,Feb,Elastic net,full,154,37,0.888,0.847,0.932
-production,Feb,Partial least squares,full,154,37,0.876,0.832,0.925
-production,Feb,Logistic regression,full,154,37,0.877,0.831,0.926
-production,Feb,Support vector machine,full,154,37,0.878,0.836,0.92
-production,Feb,k nearest neighbours,full,154,37,0.831,0.776,0.897
-production,Feb,Random forest,full,154,37,0.818,0.755,0.89
-production,Feb,Extra trees,full,154,37,0.831,0.772,0.903
-production,Feb,Gradient boosting,full,154,37,0.869,0.826,0.916
-production,Feb,"Gradient boosting, monotone",full,154,37,0.869,0.82,0.924
-production,Feb,Selected on inner folds,nested,154,37,0.888,0.84,0.932
-production,Feb,Average of three families,nested,154,37,0.888,0.851,0.93
-yield,Feb,Ridge regression,core,154,30,0.718,0.639,0.8
-yield,Feb,Elastic net,core,154,30,0.703,0.628,0.785
-yield,Feb,Partial least squares,core,154,30,0.703,0.623,0.784
-yield,Feb,Logistic regression,core,154,30,0.697,0.62,0.778
-yield,Feb,Support vector machine,core,154,30,0.69,0.602,0.778
-yield,Feb,k nearest neighbours,core,154,30,0.611,0.528,0.692
-yield,Feb,Random forest,core,154,30,0.656,0.562,0.745
-yield,Feb,Extra trees,core,154,30,0.647,0.558,0.741
-yield,Feb,Gradient boosting,core,154,30,0.69,0.608,0.772
-yield,Feb,"Gradient boosting, monotone",core,154,30,0.722,0.641,0.804
-yield,Feb,Ridge regression,full,154,30,0.685,0.593,0.781
-yield,Feb,Elastic net,full,154,30,0.693,0.608,0.779
-yield,Feb,Partial least squares,full,154,30,0.71,0.636,0.788
-yield,Feb,Logistic regression,full,154,30,0.685,0.609,0.766
-yield,Feb,Support vector machine,full,154,30,0.667,0.583,0.76
-yield,Feb,k nearest neighbours,full,154,30,0.587,0.483,0.698
-yield,Feb,Random forest,full,154,30,0.683,0.588,0.77
-yield,Feb,Extra trees,full,154,30,0.664,0.58,0.756
-yield,Feb,Gradient boosting,full,154,30,0.657,0.57,0.736
-yield,Feb,"Gradient boosting, monotone",full,154,30,0.685,0.609,0.768
-yield,Feb,Selected on inner folds,nested,154,30,0.596,0.501,0.698
-yield,Feb,Average of three families,nested,154,30,0.692,0.606,0.779
-production,Mar,Ridge regression,core,154,37,0.875,0.832,0.92
-production,Mar,Elastic net,core,154,37,0.877,0.836,0.92
-production,Mar,Partial least squares,core,154,37,0.886,0.843,0.93
-production,Mar,Logistic regression,core,154,37,0.884,0.836,0.931
-production,Mar,Support vector machine,core,154,37,0.885,0.842,0.93
-production,Mar,k nearest neighbours,core,154,37,0.868,0.822,0.915
-production,Mar,Random forest,core,154,37,0.866,0.808,0.926
-production,Mar,Extra trees,core,154,37,0.875,0.826,0.926
-production,Mar,Gradient boosting,core,154,37,0.866,0.811,0.923
-production,Mar,"Gradient boosting, monotone",core,154,37,0.865,0.812,0.925
-production,Mar,Ridge regression,full,154,37,0.886,0.849,0.925
-production,Mar,Elastic net,full,154,37,0.882,0.842,0.926
-production,Mar,Partial least squares,full,154,37,0.906,0.871,0.943
-production,Mar,Logistic regression,full,154,37,0.9,0.862,0.938
-production,Mar,Support vector machine,full,154,37,0.886,0.843,0.928
-production,Mar,k nearest neighbours,full,154,37,0.873,0.836,0.912
-production,Mar,Random forest,full,154,37,0.861,0.813,0.913
-production,Mar,Extra trees,full,154,37,0.88,0.835,0.928
-production,Mar,Gradient boosting,full,154,37,0.874,0.829,0.927
-production,Mar,"Gradient boosting, monotone",full,154,37,0.886,0.834,0.941
-production,Mar,Selected on inner folds,nested,154,37,0.858,0.807,0.91
-production,Mar,Average of three families,nested,154,37,0.89,0.849,0.931
-yield,Mar,Ridge regression,core,154,30,0.736,0.647,0.823
-yield,Mar,Elastic net,core,154,30,0.744,0.659,0.828
-yield,Mar,Partial least squares,core,154,30,0.744,0.654,0.829
-yield,Mar,Logistic regression,core,154,30,0.725,0.629,0.818
-yield,Mar,Support vector machine,core,154,30,0.73,0.64,0.817
-yield,Mar,k nearest neighbours,core,154,30,0.665,0.562,0.777
-yield,Mar,Random forest,core,154,30,0.676,0.566,0.787
-yield,Mar,Extra trees,core,154,30,0.702,0.597,0.807
-yield,Mar,Gradient boosting,core,154,30,0.738,0.649,0.835
-yield,Mar,"Gradient boosting, monotone",core,154,30,0.706,0.61,0.801
-yield,Mar,Ridge regression,full,154,30,0.745,0.665,0.823
-yield,Mar,Elastic net,full,154,30,0.736,0.656,0.813
-yield,Mar,Partial least squares,full,154,30,0.75,0.663,0.831
-yield,Mar,Logistic regression,full,154,30,0.723,0.639,0.808
-yield,Mar,Support vector machine,full,154,30,0.698,0.601,0.787
-yield,Mar,k nearest neighbours,full,154,30,0.616,0.524,0.71
-yield,Mar,Random forest,full,154,30,0.667,0.564,0.774
-yield,Mar,Extra trees,full,154,30,0.722,0.632,0.811
-yield,Mar,Gradient boosting,full,154,30,0.653,0.565,0.749
-yield,Mar,"Gradient boosting, monotone",full,154,30,0.696,0.593,0.798
-yield,Mar,Selected on inner folds,nested,154,30,0.703,0.625,0.787
-yield,Mar,Average of three families,nested,154,30,0.73,0.636,0.82
-production,Apr,Ridge regression,core,154,37,0.936,0.902,0.964
-production,Apr,Elastic net,core,154,37,0.937,0.904,0.966
-production,Apr,Partial least squares,core,154,37,0.928,0.893,0.959
-production,Apr,Logistic regression,core,154,37,0.926,0.889,0.958
-production,Apr,Support vector machine,core,154,37,0.933,0.895,0.964
-production,Apr,k nearest neighbours,core,154,37,0.902,0.844,0.953
-production,Apr,Random forest,core,154,37,0.903,0.841,0.956
-production,Apr,Extra trees,core,154,37,0.919,0.87,0.96
-production,Apr,Gradient boosting,core,154,37,0.893,0.835,0.952
-production,Apr,"Gradient boosting, monotone",core,154,37,0.909,0.854,0.957
-production,Apr,Ridge regression,full,154,37,0.937,0.904,0.966
-production,Apr,Elastic net,full,154,37,0.935,0.903,0.965
-production,Apr,Partial least squares,full,154,37,0.921,0.886,0.952
-production,Apr,Logistic regression,full,154,37,0.926,0.893,0.957
-production,Apr,Support vector machine,full,154,37,0.917,0.879,0.953
-production,Apr,k nearest neighbours,full,154,37,0.916,0.871,0.956
-production,Apr,Random forest,full,154,37,0.914,0.864,0.958
-production,Apr,Extra trees,full,154,37,0.922,0.88,0.959
-production,Apr,Gradient boosting,full,154,37,0.898,0.838,0.954
-production,Apr,"Gradient boosting, monotone",full,154,37,0.908,0.851,0.96
-production,Apr,Selected on inner folds,nested,154,37,0.911,0.871,0.949
-production,Apr,Average of three families,nested,154,37,0.93,0.89,0.963
-yield,Apr,Ridge regression,core,154,30,0.813,0.735,0.885
-yield,Apr,Elastic net,core,154,30,0.827,0.751,0.896
-yield,Apr,Partial least squares,core,154,30,0.809,0.734,0.88
-yield,Apr,Logistic regression,core,154,30,0.8,0.711,0.881
-yield,Apr,Support vector machine,core,154,30,0.81,0.726,0.887
-yield,Apr,k nearest neighbours,core,154,30,0.739,0.616,0.847
-yield,Apr,Random forest,core,154,30,0.796,0.702,0.879
-yield,Apr,Extra trees,core,154,30,0.774,0.664,0.871
-yield,Apr,Gradient boosting,core,154,30,0.75,0.637,0.858
-yield,Apr,"Gradient boosting, monotone",core,154,30,0.763,0.648,0.87
-yield,Apr,Ridge regression,full,154,30,0.829,0.759,0.896
-yield,Apr,Elastic net,full,154,30,0.831,0.757,0.903
-yield,Apr,Partial least squares,full,154,30,0.824,0.752,0.892
-yield,Apr,Logistic regression,full,154,30,0.837,0.758,0.908
-yield,Apr,Support vector machine,full,154,30,0.837,0.769,0.896
-yield,Apr,k nearest neighbours,full,154,30,0.817,0.721,0.902
-yield,Apr,Random forest,full,154,30,0.812,0.722,0.891
-yield,Apr,Extra trees,full,154,30,0.813,0.737,0.885
-yield,Apr,Gradient boosting,full,154,30,0.8,0.729,0.876
-yield,Apr,"Gradient boosting, monotone",full,154,30,0.821,0.742,0.896
-yield,Apr,Selected on inner folds,nested,154,30,0.713,0.629,0.816
-yield,Apr,Average of three families,nested,154,30,0.824,0.751,0.888
+production,Jan,Ridge regression,core,176,43,0.767,0.7,0.834
+production,Jan,Elastic net,core,176,43,0.773,0.702,0.843
+production,Jan,Partial least squares,core,176,43,0.759,0.688,0.83
+production,Jan,Logistic regression,core,176,43,0.754,0.678,0.829
+production,Jan,Support vector machine,core,176,43,0.764,0.697,0.831
+production,Jan,k nearest neighbours,core,176,43,0.746,0.675,0.82
+production,Jan,Random forest,core,176,43,0.79,0.725,0.848
+production,Jan,Extra trees,core,176,43,0.784,0.718,0.848
+production,Jan,Gradient boosting,core,176,43,0.814,0.755,0.872
+production,Jan,"Gradient boosting, monotone",core,176,43,0.775,0.706,0.845
+production,Jan,Ridge regression,full,176,43,0.759,0.691,0.824
+production,Jan,Elastic net,full,176,43,0.734,0.665,0.799
+production,Jan,Partial least squares,full,176,43,0.752,0.678,0.817
+production,Jan,Logistic regression,full,176,43,0.753,0.681,0.823
+production,Jan,Support vector machine,full,176,43,0.73,0.655,0.798
+production,Jan,k nearest neighbours,full,176,43,0.762,0.681,0.837
+production,Jan,Random forest,full,176,43,0.783,0.715,0.843
+production,Jan,Extra trees,full,176,43,0.769,0.706,0.83
+production,Jan,Gradient boosting,full,176,43,0.758,0.693,0.824
+production,Jan,"Gradient boosting, monotone",full,176,43,0.78,0.715,0.841
+production,Jan,Selected on inner folds,nested,176,43,0.678,0.594,0.778
+production,Jan,Average of three families,nested,176,43,0.768,0.699,0.833
+yield,Jan,Ridge regression,core,176,37,0.659,0.575,0.753
+yield,Jan,Elastic net,core,176,37,0.676,0.597,0.761
+yield,Jan,Partial least squares,core,176,37,0.673,0.596,0.756
+yield,Jan,Logistic regression,core,176,37,0.665,0.587,0.75
+yield,Jan,Support vector machine,core,176,37,0.653,0.571,0.741
+yield,Jan,k nearest neighbours,core,176,37,0.621,0.537,0.712
+yield,Jan,Random forest,core,176,37,0.645,0.554,0.731
+yield,Jan,Extra trees,core,176,37,0.656,0.582,0.738
+yield,Jan,Gradient boosting,core,176,37,0.589,0.499,0.702
+yield,Jan,"Gradient boosting, monotone",core,176,37,0.647,0.568,0.729
+yield,Jan,Ridge regression,full,176,37,0.615,0.54,0.705
+yield,Jan,Elastic net,full,176,37,0.656,0.585,0.738
+yield,Jan,Partial least squares,full,176,37,0.658,0.576,0.748
+yield,Jan,Logistic regression,full,176,37,0.629,0.55,0.716
+yield,Jan,Support vector machine,full,176,37,0.656,0.58,0.739
+yield,Jan,k nearest neighbours,full,176,37,0.581,0.497,0.668
+yield,Jan,Random forest,full,176,37,0.643,0.564,0.724
+yield,Jan,Extra trees,full,176,37,0.633,0.554,0.715
+yield,Jan,Gradient boosting,full,176,37,0.631,0.561,0.71
+yield,Jan,"Gradient boosting, monotone",full,176,37,0.665,0.59,0.747
+yield,Jan,Selected on inner folds,nested,176,37,0.629,0.557,0.716
+yield,Jan,Average of three families,nested,176,37,0.658,0.578,0.747
+production,Feb,Ridge regression,core,176,43,0.785,0.736,0.839
+production,Feb,Elastic net,core,176,43,0.8,0.755,0.845
+production,Feb,Partial least squares,core,176,43,0.799,0.749,0.849
+production,Feb,Logistic regression,core,176,43,0.8,0.748,0.853
+production,Feb,Support vector machine,core,176,43,0.791,0.741,0.846
+production,Feb,k nearest neighbours,core,176,43,0.738,0.65,0.819
+production,Feb,Random forest,core,176,43,0.781,0.727,0.833
+production,Feb,Extra trees,core,176,43,0.789,0.732,0.849
+production,Feb,Gradient boosting,core,176,43,0.774,0.71,0.832
+production,Feb,"Gradient boosting, monotone",core,176,43,0.796,0.736,0.85
+production,Feb,Ridge regression,full,176,43,0.857,0.817,0.897
+production,Feb,Elastic net,full,176,43,0.855,0.817,0.894
+production,Feb,Partial least squares,full,176,43,0.84,0.797,0.891
+production,Feb,Logistic regression,full,176,43,0.857,0.808,0.9
+production,Feb,Support vector machine,full,176,43,0.865,0.829,0.898
+production,Feb,k nearest neighbours,full,176,43,0.771,0.713,0.829
+production,Feb,Random forest,full,176,43,0.794,0.745,0.848
+production,Feb,Extra trees,full,176,43,0.795,0.745,0.856
+production,Feb,Gradient boosting,full,176,43,0.794,0.741,0.855
+production,Feb,"Gradient boosting, monotone",full,176,43,0.801,0.758,0.855
+production,Feb,Selected on inner folds,nested,176,43,0.825,0.774,0.877
+production,Feb,Average of three families,nested,176,43,0.862,0.822,0.898
+yield,Feb,Ridge regression,core,176,37,0.701,0.624,0.785
+yield,Feb,Elastic net,core,176,37,0.699,0.625,0.774
+yield,Feb,Partial least squares,core,176,37,0.688,0.613,0.766
+yield,Feb,Logistic regression,core,176,37,0.674,0.591,0.761
+yield,Feb,Support vector machine,core,176,37,0.653,0.578,0.742
+yield,Feb,k nearest neighbours,core,176,37,0.54,0.446,0.639
+yield,Feb,Random forest,core,176,37,0.597,0.511,0.685
+yield,Feb,Extra trees,core,176,37,0.632,0.547,0.721
+yield,Feb,Gradient boosting,core,176,37,0.575,0.476,0.67
+yield,Feb,"Gradient boosting, monotone",core,176,37,0.673,0.583,0.763
+yield,Feb,Ridge regression,full,176,37,0.684,0.612,0.761
+yield,Feb,Elastic net,full,176,37,0.689,0.613,0.768
+yield,Feb,Partial least squares,full,176,37,0.679,0.606,0.757
+yield,Feb,Logistic regression,full,176,37,0.694,0.637,0.751
+yield,Feb,Support vector machine,full,176,37,0.665,0.589,0.743
+yield,Feb,k nearest neighbours,full,176,37,0.543,0.455,0.636
+yield,Feb,Random forest,full,176,37,0.628,0.546,0.713
+yield,Feb,Extra trees,full,176,37,0.656,0.58,0.735
+yield,Feb,Gradient boosting,full,176,37,0.612,0.526,0.709
+yield,Feb,"Gradient boosting, monotone",full,176,37,0.683,0.612,0.761
+yield,Feb,Selected on inner folds,nested,176,37,0.586,0.472,0.686
+yield,Feb,Average of three families,nested,176,37,0.662,0.591,0.737
+production,Mar,Ridge regression,core,176,43,0.837,0.794,0.877
+production,Mar,Elastic net,core,176,43,0.842,0.801,0.884
+production,Mar,Partial least squares,core,176,43,0.832,0.789,0.873
+production,Mar,Logistic regression,core,176,43,0.84,0.796,0.882
+production,Mar,Support vector machine,core,176,43,0.835,0.797,0.875
+production,Mar,k nearest neighbours,core,176,43,0.804,0.755,0.853
+production,Mar,Random forest,core,176,43,0.802,0.75,0.852
+production,Mar,Extra trees,core,176,43,0.831,0.787,0.871
+production,Mar,Gradient boosting,core,176,43,0.774,0.717,0.828
+production,Mar,"Gradient boosting, monotone",core,176,43,0.808,0.758,0.858
+production,Mar,Ridge regression,full,176,43,0.877,0.838,0.914
+production,Mar,Elastic net,full,176,43,0.874,0.838,0.911
+production,Mar,Partial least squares,full,176,43,0.867,0.832,0.901
+production,Mar,Logistic regression,full,176,43,0.868,0.826,0.903
+production,Mar,Support vector machine,full,176,43,0.86,0.819,0.9
+production,Mar,k nearest neighbours,full,176,43,0.848,0.808,0.885
+production,Mar,Random forest,full,176,43,0.835,0.798,0.873
+production,Mar,Extra trees,full,176,43,0.846,0.808,0.883
+production,Mar,Gradient boosting,full,176,43,0.814,0.772,0.853
+production,Mar,"Gradient boosting, monotone",full,176,43,0.86,0.826,0.895
+production,Mar,Selected on inner folds,nested,176,43,0.828,0.78,0.875
+production,Mar,Average of three families,nested,176,43,0.876,0.841,0.91
+yield,Mar,Ridge regression,core,176,37,0.719,0.635,0.801
+yield,Mar,Elastic net,core,176,37,0.724,0.642,0.803
+yield,Mar,Partial least squares,core,176,37,0.722,0.639,0.8
+yield,Mar,Logistic regression,core,176,37,0.716,0.636,0.794
+yield,Mar,Support vector machine,core,176,37,0.709,0.626,0.791
+yield,Mar,k nearest neighbours,core,176,37,0.641,0.553,0.732
+yield,Mar,Random forest,core,176,37,0.689,0.595,0.781
+yield,Mar,Extra trees,core,176,37,0.687,0.589,0.779
+yield,Mar,Gradient boosting,core,176,37,0.694,0.611,0.779
+yield,Mar,"Gradient boosting, monotone",core,176,37,0.683,0.587,0.773
+yield,Mar,Ridge regression,full,176,37,0.741,0.673,0.807
+yield,Mar,Elastic net,full,176,37,0.743,0.67,0.81
+yield,Mar,Partial least squares,full,176,37,0.729,0.656,0.8
+yield,Mar,Logistic regression,full,176,37,0.716,0.64,0.79
+yield,Mar,Support vector machine,full,176,37,0.709,0.631,0.784
+yield,Mar,k nearest neighbours,full,176,37,0.622,0.543,0.705
+yield,Mar,Random forest,full,176,37,0.675,0.571,0.768
+yield,Mar,Extra trees,full,176,37,0.716,0.632,0.797
+yield,Mar,Gradient boosting,full,176,37,0.632,0.546,0.721
+yield,Mar,"Gradient boosting, monotone",full,176,37,0.694,0.595,0.782
+yield,Mar,Selected on inner folds,nested,176,37,0.673,0.597,0.754
+yield,Mar,Average of three families,nested,176,37,0.732,0.649,0.811
+production,Apr,Ridge regression,core,176,43,0.882,0.849,0.915
+production,Apr,Elastic net,core,176,43,0.887,0.849,0.919
+production,Apr,Partial least squares,core,176,43,0.892,0.853,0.926
+production,Apr,Logistic regression,core,176,43,0.891,0.853,0.924
+production,Apr,Support vector machine,core,176,43,0.88,0.838,0.918
+production,Apr,k nearest neighbours,core,176,43,0.869,0.82,0.915
+production,Apr,Random forest,core,176,43,0.853,0.8,0.902
+production,Apr,Extra trees,core,176,43,0.871,0.823,0.915
+production,Apr,Gradient boosting,core,176,43,0.831,0.769,0.884
+production,Apr,"Gradient boosting, monotone",core,176,43,0.86,0.808,0.908
+production,Apr,Ridge regression,full,176,43,0.897,0.863,0.928
+production,Apr,Elastic net,full,176,43,0.89,0.851,0.925
+production,Apr,Partial least squares,full,176,43,0.88,0.838,0.917
+production,Apr,Logistic regression,full,176,43,0.896,0.862,0.928
+production,Apr,Support vector machine,full,176,43,0.888,0.845,0.924
+production,Apr,k nearest neighbours,full,176,43,0.879,0.83,0.923
+production,Apr,Random forest,full,176,43,0.85,0.794,0.899
+production,Apr,Extra trees,full,176,43,0.868,0.821,0.91
+production,Apr,Gradient boosting,full,176,43,0.821,0.771,0.869
+production,Apr,"Gradient boosting, monotone",full,176,43,0.864,0.815,0.905
+production,Apr,Selected on inner folds,nested,176,43,0.848,0.789,0.902
+production,Apr,Average of three families,nested,176,43,0.889,0.847,0.927
+yield,Apr,Ridge regression,core,176,37,0.802,0.729,0.868
+yield,Apr,Elastic net,core,176,37,0.812,0.742,0.878
+yield,Apr,Partial least squares,core,176,37,0.805,0.737,0.867
+yield,Apr,Logistic regression,core,176,37,0.788,0.708,0.861
+yield,Apr,Support vector machine,core,176,37,0.788,0.708,0.862
+yield,Apr,k nearest neighbours,core,176,37,0.735,0.634,0.826
+yield,Apr,Random forest,core,176,37,0.769,0.673,0.855
+yield,Apr,Extra trees,core,176,37,0.777,0.697,0.853
+yield,Apr,Gradient boosting,core,176,37,0.736,0.634,0.831
+yield,Apr,"Gradient boosting, monotone",core,176,37,0.781,0.691,0.865
+yield,Apr,Ridge regression,full,176,37,0.796,0.726,0.861
+yield,Apr,Elastic net,full,176,37,0.809,0.739,0.872
+yield,Apr,Partial least squares,full,176,37,0.795,0.724,0.859
+yield,Apr,Logistic regression,full,176,37,0.807,0.739,0.87
+yield,Apr,Support vector machine,full,176,37,0.795,0.717,0.865
+yield,Apr,k nearest neighbours,full,176,37,0.795,0.714,0.87
+yield,Apr,Random forest,full,176,37,0.776,0.689,0.851
+yield,Apr,Extra trees,full,176,37,0.797,0.719,0.865
+yield,Apr,Gradient boosting,full,176,37,0.764,0.685,0.838
+yield,Apr,"Gradient boosting, monotone",full,176,37,0.804,0.732,0.869
+yield,Apr,Selected on inner folds,nested,176,37,0.733,0.656,0.813
+yield,Apr,Average of three families,nested,176,37,0.787,0.708,0.862

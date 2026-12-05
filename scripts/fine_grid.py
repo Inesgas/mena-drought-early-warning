@@ -1,15 +1,15 @@
-"""Does a finer grid sharpen the forecasts?
+"""Why the forecasts run on a 0.25-degree grid.
 
-The same inputs were exported from Google Earth Engine on a 0.25-degree grid (4,325 land cells,
-data/fine_grid/; GRACE storage, which is far coarser than either grid, is taken from the 1-degree
-cell that contains each fine cell). Two models are scored on the same 0.25-degree targets: the
+The system first ran on 1-degree cells (data/grid_1deg/). The same inputs were then exported from
+Google Earth Engine on a 0.25-degree grid (data/; GRACE storage, which is far coarser than either
+grid, is taken from the 1-degree cell that contains each fine cell). Two models are scored on the same 0.25-degree targets: the
 1-degree model, whose forecast for a 1-degree cell is given to every fine cell inside it, and the
 same boosted trees trained on the fine grid itself. Both use the operational inputs (current
 conditions, drought memory, storage), learn from 2002-2015 for the validation years 2016-2018 and
 from 2002-2018 for the test years 2019-2024, and are scored against each fine cell's own seasonal
 average for the same calendar month.
 
-The three steps run as separate processes because each grid is loaded through MENA_DATA:
+The three steps run as separate processes because the 1-degree grid is loaded through MENA_DATA:
     forecast_1deg -> outputs/tables/fine_grid_forecast_1deg.parquet
     compare       -> outputs/tables/fine_grid_skill.csv
     figure        -> outputs/tables/fine_grid_example.csv, outputs/figures/fine_grid.png
@@ -27,7 +27,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
-FINE = ROOT / "data" / "fine_grid"
+COARSE = ROOT / "data" / "grid_1deg"
 TAB, FIG = ROOT / "outputs" / "tables", ROOT / "outputs" / "figures"
 P1 = TAB / "fine_grid_forecast_1deg.parquet"
 PERIODS = ((2015, (2016, 2018), "validation 2016-18"), (2018, (2019, 2024), "test 2019-24"))
@@ -64,7 +64,7 @@ def forecast_1deg():
 
 def _parents(d):
     """The 1-degree cell containing each fine cell."""
-    one = pd.read_csv(ROOT / "data" / "mena_cells.csv")
+    one = pd.read_csv(COARSE / "mena_cells.csv")
     key = pd.Series(one.cell_id.values, index=pd.MultiIndex.from_arrays([one.lon, one.lat]))
     lon, lat = np.floor(d.lon) + 0.5, np.floor(d.lat) + 0.5
     return pd.MultiIndex.from_arrays([lon, lat]).map(key)
@@ -110,7 +110,7 @@ def figure():
     fine["obs"] = y[now].to_numpy()
     P = pd.read_parquet(P1)
     P = P[(P.lead == h) & (pd.to_datetime(P.date) == issued)]
-    one = pd.read_csv(ROOT / "data" / "mena_cells.csv").merge(P, left_on="cell_id", right_on="parent")
+    one = pd.read_csv(COARSE / "mena_cells.csv").merge(P, left_on="cell_id", right_on="parent")
     pd.concat([one[["lon", "lat", "p1"]].rename(columns={"p1": "p"}).assign(grid="1deg"),
                fine[["lon", "lat", "p", "obs"]].assign(grid="025")]).round(4).to_csv(TAB / "fine_grid_example.csv", index=False)
     plot()
@@ -147,11 +147,11 @@ def plot():
 
 
 def main():
-    env = dict(os.environ, MENA_DATA=str(FINE))
+    coarse = dict(os.environ, MENA_DATA=str(COARSE))
     run = lambda step, e=None: subprocess.run([sys.executable, __file__, step], env=e, check=True)
-    run("forecast_1deg")
-    run("compare", env)
-    run("figure", env)
+    run("forecast_1deg", coarse)
+    run("compare")
+    run("figure")
 
 
 if __name__ == "__main__":

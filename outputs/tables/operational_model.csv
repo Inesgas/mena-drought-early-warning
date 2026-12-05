@@ -1,4 +1,4 @@
 lead_months,operational_model,blend_weight_gbm
-1,gbm_memory_storage,1.0
-3,blend,0.7
-6,blend,0.2
+1,blend,0.6
+3,blend,0.3
+6,rf_memory_storage,0.0

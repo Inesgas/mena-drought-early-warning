@@ -1,4 +1,4 @@
-"""Monthly drought indices on the 1-degree MENA grid.
+"""Monthly drought indices on the MENA grid.
 
 Everything is standardised per cell and calendar month against a reference
 period, so a value of -1 means "one standard deviation drier than a normal
@@ -51,11 +51,38 @@ def _empirical_z(values: np.ndarray, ref_mask: np.ndarray) -> np.ndarray:
 
 
 def standardise(df: pd.DataFrame, col: str, ref_years: tuple[int, int]) -> pd.Series:
+    """_empirical_z for every cell and calendar month, computed in one pass.
+
+    Values are ranked against their own (cell, month) reference sample by broadcasting, which gives
+    exactly what the per-group loop gives (same ties, same clipping, same minimum of 8 values).
+    """
+    v = df[col].to_numpy(dtype=float)
     ref = df["year"].between(*ref_years).to_numpy()
-    out = np.full(len(df), np.nan)
-    for _, idx in df.groupby(["cell_id", "month"]).indices.items():
-        out[idx] = _empirical_z(df[col].to_numpy()[idx], ref[idx])
-    return pd.Series(out, index=df.index)
+    key = df.groupby(["cell_id", "month"], sort=False).ngroup().to_numpy()
+    order = np.lexsort((np.arange(len(v)), key))
+    k_sorted = key[order]
+    starts = np.r_[0, np.flatnonzero(np.diff(k_sorted)) + 1]
+    sizes = np.diff(np.r_[starts, len(v)])
+    width = int(sizes.max())
+    pos = np.arange(len(v)) - np.repeat(starts, sizes)
+    grid = np.full((len(starts), width), np.nan)
+    grid[np.repeat(np.arange(len(starts)), sizes), pos] = v[order]
+    rgrid = np.full_like(grid, np.nan)
+    use = ref[order] & ~np.isnan(v[order])
+    rgrid[np.repeat(np.arange(len(starts)), sizes)[use], pos[use]] = v[order][use]
+    n = np.sum(~np.isnan(rgrid), axis=1)
+    out = np.full(grid.shape, np.nan)
+    for a in range(0, len(starts), 20000):                       # chunks keep memory small
+        g, r = grid[a:a + 20000, :, None], rgrid[a:a + 20000, None, :]
+        lo = np.sum(r < g, axis=2); hi = np.sum(r <= g, axis=2)
+        nn = n[a:a + 20000, None]
+        p = ((lo + hi) / 2.0 + 0.5 - 0.44) / (nn + 0.12)
+        z = norm.ppf(np.clip(p, 0.001, 0.999))
+        z[np.isnan(grid[a:a + 20000]) | (nn < 8)] = np.nan
+        out[a:a + 20000] = z
+    res = np.full(len(v), np.nan)
+    res[order] = out[np.repeat(np.arange(len(starts)), sizes), pos]
+    return pd.Series(res, index=df.index)
 
 
 def add_indices(df: pd.DataFrame, ref_years: tuple[int, int] = (2001, 2020)) -> pd.DataFrame:
