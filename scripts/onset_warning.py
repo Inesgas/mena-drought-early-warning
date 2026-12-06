@@ -34,6 +34,7 @@ import insights as I  # noqa: E402
 import run_forecasts as R  # noqa: E402
 from mena_ew import features as F  # noqa: E402
 from mena_ew.grid_maps import INK, MUTED, style  # noqa: E402
+from mena_ew.credit import save_figure  # noqa: E402
 
 warnings.filterwarnings("ignore", category=UserWarning)
 TAB, FIG = R.TAB, R.FIG
@@ -315,7 +316,7 @@ def plot(A, E, flags, choice):
     ax2.legend(frameon=False, ncol=4, loc="upper left", bbox_to_anchor=(0, -0.08), fontsize=9)
     ax2.spines[["left", "top", "right"]].set_visible(False)
     fig.text(0.05, 0.95, "Seeing drought before it starts", fontsize=15, fontweight="semibold", color=INK)
-    fig.savefig(FIG / "onset_warning.png", dpi=150, bbox_inches="tight")
+    save_figure(fig, FIG / "onset_warning.png", dpi=150, bbox_inches="tight")
     plt.close(fig)
 
 

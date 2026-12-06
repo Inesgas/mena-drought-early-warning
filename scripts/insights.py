@@ -28,6 +28,7 @@ import run_forecasts as R  # noqa: E402
 from mena_ew import features as F  # noqa: E402
 from mena_ew import indices  # noqa: E402
 from mena_ew.grid_maps import INK, MUTED, cell_map, style  # noqa: E402
+from mena_ew.credit import save_figure  # noqa: E402
 
 TAB, FIG, DATA = R.TAB, R.FIG, R.DATA
 COLS = F.BASE + F.MEMORY + F.STORAGE
@@ -130,7 +131,7 @@ def plot_outlook(backdrop, last=None):
     fig.text(0.01, 0.995, f"Drought outlook issued from {last:%B %Y} data", fontsize=15, fontweight="semibold", color=INK)
     fig.text(0.01, 0.972, "Model trained on 2002–2024 with the same inputs and settings as the tested forecasts.",
              fontsize=9, color=MUTED)
-    fig.savefig(FIG / "outlook.png", dpi=170, bbox_inches="tight", facecolor="white")
+    save_figure(fig, FIG / "outlook.png", dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print(by[by.lead_months == 3].sort_values("mean_p", ascending=False).round(2).to_string(index=False))
 
@@ -184,7 +185,7 @@ def cases():
                  fontweight="semibold", color=INK)
     fig.text(0.07, 0.935, "Test years only; each line is the forecast made 1, 3 or 6 months before the month on the axis.",
              fontsize=9, color=MUTED)
-    fig.savefig(FIG / "case_studies.png", dpi=170, bbox_inches="tight", facecolor="white")
+    save_figure(fig, FIG / "case_studies.png", dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print(w.to_string(index=False))
 
@@ -236,7 +237,7 @@ def calibration():
     fig.text(0.06, -0.06, "Reliability on the test years 2019–2024. Points on the dashed line are perfectly calibrated; "
              "bubble size shows how many forecasts fall in each band. Recalibrated on the model's own forecasts of the "
              "previous three years, from 2020 on.", fontsize=8.5, color=MUTED)
-    fig.savefig(FIG / "calibration.png", dpi=170, bbox_inches="tight", facecolor="white")
+    save_figure(fig, FIG / "calibration.png", dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print(ece.round(3))
 
@@ -293,7 +294,7 @@ def importance(d, repeats=3, sample=25000, seed=0):
     fig.text(0.13, -0.07, "Permutation importance on the test years: each group of inputs is scrambled in turn and the "
              "loss of accuracy (Brier score) is shared out between groups. Rain-fed and irrigated: thirds of cells by "
              "how often they stayed green through drought in 2002–2015.", fontsize=8.5, color=MUTED, wrap=True)
-    fig.savefig(FIG / "importance.png", dpi=170, bbox_inches="tight", facecolor="white")
+    save_figure(fig, FIG / "importance.png", dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print(imp[imp.land == "all"].pivot(index="inputs", columns="lead_months", values="share").round(2))
 
@@ -424,7 +425,7 @@ def plot_season():
     fig.text(0.06, -0.07, "Each harvest year 2003–2024 left out in turn. Drought season: at least 40% of a country's "
              "cropland in vegetation drought in March–April. Trigger: mean forecast probability ≥ 0.5. Yields: official "
              "FAOSTAT wheat and barley, rain-fed countries.", fontsize=8.5, color=MUTED, wrap=True)
-    fig.savefig(FIG / "crop_season.png", dpi=170, bbox_inches="tight", facecolor="white")
+    save_figure(fig, FIG / "crop_season.png", dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
 
@@ -477,7 +478,7 @@ def plot_transfer():
     ax.legend(frameon=False, fontsize=8.5, loc="lower right")
     ax.spines[["top", "right"]].set_visible(False); ax.tick_params(axis="y", length=0)
     ax.grid(axis="x", color="#eeeae3", lw=0.6); ax.set_axisbelow(True)
-    fig.savefig(FIG / "transferability.png", dpi=170, bbox_inches="tight", facecolor="white")
+    save_figure(fig, FIG / "transferability.png", dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
     print(T.round(3).to_string(index=False))
 

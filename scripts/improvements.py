@@ -26,6 +26,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import insights as I  # noqa: E402
 import run_forecasts as R  # noqa: E402
 from mena_ew.grid_maps import INK, MUTED, style  # noqa: E402
+from mena_ew.credit import save_figure  # noqa: E402
 
 TAB, FIG, DATA = R.TAB, R.FIG, R.DATA
 IRR = ["irr_frac", "dry_green"]
@@ -481,7 +482,7 @@ def figure():
         a.spines[["top", "right"]].set_visible(False); a.tick_params(axis="y", length=0)
         a.grid(axis="y" if a is axes[2] else "x", color="#eeeae3", lw=0.6); a.set_axisbelow(True)
     fig.suptitle("Fixing the weak points", x=0.07, ha="left", y=1.03, fontsize=15, fontweight="semibold", color=INK)
-    fig.savefig(FIG / "improvements.png", dpi=170, bbox_inches="tight", facecolor="white")
+    save_figure(fig, FIG / "improvements.png", dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
 

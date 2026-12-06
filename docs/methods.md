@@ -605,4 +605,4 @@ scripts/alert_tiers.py
 Data: MODIS, CHIRPS, TerraClimate and GRACE/GRACE-FO through Google Earth Engine; map outlines
 from Natural Earth (public domain).
 
-Ines Gasmi · [ines-gasmi.netlify.app](https://ines-gasmi.netlify.app)
+Dr. Ines Gasmi · [ines-gasmi.netlify.app](https://ines-gasmi.netlify.app)

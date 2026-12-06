@@ -28,6 +28,7 @@ from mena_ew import evaluation as ev  # noqa: E402
 from mena_ew import features as F  # noqa: E402
 from mena_ew import gapfill, indices, quality  # noqa: E402
 from mena_ew.grid_maps import INK, MUTED, cell_map, style  # noqa: E402
+from mena_ew.credit import save_figure  # noqa: E402
 
 # MENA_DATA and MENA_OUT point the whole pipeline at another grid (data/grid_1deg, the earlier
 # 1-degree run kept for comparison) without touching the main inputs and outputs
@@ -382,7 +383,7 @@ def figures(skill, hz, val, cells, best):
                  fontsize=14, fontweight="semibold", color=INK)
     fig.text(0.06, -0.03, "Persistence: next month looks like this month. 1 = perfect; 0 = no better than the "
              "drought frequency for that cell and month in 2002–2015.", fontsize=8.5, color=MUTED)
-    fig.savefig(FIG / "forecast_skill.png", dpi=170, bbox_inches="tight", facecolor="white"); plt.close(fig)
+    save_figure(fig, FIG / "forecast_skill.png", dpi=170, bbox_inches="tight", facecolor="white"); plt.close(fig)
 
     from matplotlib.patches import Patch
     cols = ["#d8d2c6", "#c98b5b", "#cfe1ec", "#6fa3c7", "#0b3c5d"]
@@ -400,7 +401,7 @@ def figures(skill, hz, val, cells, best):
     fig.text(0.012, 0.03, "Longest lead at which the forecast beats seasonal climatology by at least 10% (Brier skill "
              "score > 0.1) on 2019–2024. Not scorable: in drought (or out of it) almost every test month, as in most of "
              "Morocco and Algeria.", fontsize=8, color=MUTED, wrap=True)
-    fig.savefig(FIG / "skill_horizon_map.png", dpi=170, bbox_inches="tight", facecolor="white"); plt.close(fig)
+    save_figure(fig, FIG / "skill_horizon_map.png", dpi=170, bbox_inches="tight", facecolor="white"); plt.close(fig)
 
     fig, ax = plt.subplots(figsize=(8.5, 5))
     for lead, c in ((1, "#0b3c5d"), (3, "#3f7ea6"), (6, "#8fb3c9")):
@@ -420,7 +421,7 @@ def figures(skill, hz, val, cells, best):
     ax.legend(frameon=False, fontsize=9, loc="upper right")
     ax.spines[["top", "right"]].set_visible(False)
     ax.grid(color="#eeeae3", lw=0.6)
-    fig.savefig(FIG / "economic_value.png", dpi=170, bbox_inches="tight", facecolor="white"); plt.close(fig)
+    save_figure(fig, FIG / "economic_value.png", dpi=170, bbox_inches="tight", facecolor="white"); plt.close(fig)
 
 
 def plot_only():

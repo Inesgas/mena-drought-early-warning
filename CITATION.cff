@@ -1,0 +1,25 @@
+cff-version: 1.2.0
+message: "If you use this work, please cite it as below."
+title: "Drought early warning for the Middle East and North Africa: forecasts, onset alerts and decision value"
+type: software
+authors:
+  - family-names: Gasmi
+    given-names: Ines
+repository-code: "https://github.com/Inesgas/mena-drought-early-warning"
+url: "https://github.com/Inesgas/mena-drought-early-warning"
+license: MIT
+date-released: 2026-12-06
+version: 0.2.0
+keywords:
+  - drought
+  - early warning
+  - Middle East and North Africa
+  - GRACE
+  - remote sensing
+references:
+  - type: software
+    title: "Hidden drought and the water ledger of the Middle East and North Africa"
+    authors:
+      - family-names: Gasmi
+        given-names: Ines
+    url: "https://github.com/Inesgas/mena-drought-risk-mapping"

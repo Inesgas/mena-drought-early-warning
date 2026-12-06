@@ -21,6 +21,7 @@ sys.path.insert(0, str(ROOT / "scripts"))
 import run_forecasts as R  # noqa: E402
 from mena_ew import features as F  # noqa: E402
 from mena_ew import indices, quality  # noqa: E402
+from mena_ew.credit import save_figure  # noqa: E402
 
 OPTIONS = [("neighbours", "gap"), ("neighbours", "carry"), ("neighbours", "climate"), ("neighbours", "eof"),
            ("neighbours", "linear"), ("neighbours", "interp2"), ("none", "gap"), ("neighbours", "ar"),
@@ -164,7 +165,7 @@ def plot():
     fig.text(0.01, -0.06, "Blue: the treatment used, chosen on the validation years and the rolling check together. Hatched: uses months a forecaster would "
              "not yet have, shown for reference only. Axes start above zero to show the differences.",
              fontsize=8.5, color=MUTED)
-    fig.savefig(R.FIG / "missing_data_options.png", dpi=170, bbox_inches="tight", facecolor="white")
+    save_figure(fig, R.FIG / "missing_data_options.png", dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
 

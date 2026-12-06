@@ -36,6 +36,7 @@ sys.path.insert(0, str(ROOT / "src"))
 sys.path.insert(0, str(ROOT / "scripts"))
 import improvements as M  # noqa: E402
 import run_forecasts as R  # noqa: E402
+from mena_ew.credit import save_figure  # noqa: E402
 
 warnings.filterwarnings("ignore")
 TAB, FIG = R.TAB, R.FIG
@@ -244,7 +245,7 @@ def plot():
              "so far, SPEI-6, soil moisture, cropland greenness. Full: plus heat, humidity deficit, storage and more.\n"
              "\"Selected on inner folds\" chooses the family, its settings and the input set on the training years only.",
              fontsize=8.5, color=MUTED)
-    fig.savefig(FIG / "harvest_models.png", dpi=170, bbox_inches="tight", facecolor="white")
+    save_figure(fig, FIG / "harvest_models.png", dpi=170, bbox_inches="tight", facecolor="white")
     plt.close(fig)
 
 

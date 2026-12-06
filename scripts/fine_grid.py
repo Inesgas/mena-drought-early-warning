@@ -26,6 +26,7 @@ sys.path[:0] = [str(ROOT / "src"), str(ROOT / "scripts")]
 
 import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
+from mena_ew.credit import save_figure  # noqa: E402
 
 COARSE = ROOT / "data" / "grid_1deg"
 TAB, FIG = ROOT / "outputs" / "tables", ROOT / "outputs" / "figures"
@@ -143,7 +144,7 @@ def plot():
     for k, (c, t) in enumerate((("#7a3b12", "In drought"), ("#cfdccf", "Not in drought"))):
         fig.patches.append(plt.Rectangle((0.71 + k * 0.12, 0.2), 0.012, 0.04, transform=fig.transFigure, color=c))
         fig.text(0.726 + k * 0.12, 0.22, t, va="center", fontsize=9, color=G.MUTED)
-    fig.savefig(FIG / "fine_grid.png", dpi=150, bbox_inches="tight")
+    save_figure(fig, FIG / "fine_grid.png", dpi=150, bbox_inches="tight")
 
 
 def main():
