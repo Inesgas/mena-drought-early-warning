@@ -11,9 +11,11 @@ the following months, Syria went through what FAO called its worst drought in mo
 That is what an early warning is for. A few months of notice let governments, farmers and aid
 agencies act before crops fail and herds are sold off, and acting early is consistently cheaper
 than responding late (Coughlan de Perez et al., 2015). Systems such as FEWS NET have shown for
-decades that satellite monitoring can give that notice for food crises (Funk et al., 2019), but the
-Middle East and North Africa has no regional system that forecasts drought on its farmland and
-rangeland, and tells a forecaster how far to trust it.
+decades that satellite monitoring can give that notice for food crises (Funk et al., 2019). In the
+Middle East and North Africa, the [MENAdrought](https://menadrought.iwmi.org/) project built a
+composite drought indicator that Jordan, Lebanon and Morocco now produce every month. What the region
+still lacks is a system that forecasts drought on its farmland and rangeland across all countries,
+warns before a drought begins, and tells a forecaster how far to trust it.
 
 This project builds one from 24 years of satellite and climate data, on a grid of 0.25° (about
 25 km), and tests it as strictly as I could. Every score below comes from years the models never
@@ -48,11 +50,19 @@ tool for Egypt or Saudi Arabia.
 
 ## What is new here
 
-* **A model for the start of a drought, not only its course.** Most of any drought forecast's skill
-  comes from land already in drought, where next month looks like this one. The onset model learns
-  only from land that is still green, and its national alerts are judged against calm months as
-  well as against hits, with the alert level set by the Peirce skill score on years kept apart for
-  that purpose.
+I checked each part against the published literature and say where it builds on earlier work.
+
+* **A false-alarm budget that holds when the climate shifts (new for drought warning).** The user
+  sets the false-alarm rate they can afford, and the alert level adjusts month by month to keep it,
+  with adaptive conformal inference (Gibbs and Candès, 2021). The method comes from machine
+  learning and has barely been used in weather and climate forecasting; I found no drought
+  early-warning system that uses it. On 2019–2024 it held the budget where alert levels set on
+  earlier years overshot it by up to 2.3 times.
+* **A model for the start of a drought, not only its course.** Onset forecasting from vegetation
+  condition has been shown in Kenya's pastoral areas (Barrett et al., 2020). Here an onset model
+  learns only from land that is still green, across a whole region at 25 km, and its national
+  alerts are judged against calm months as well as against hits, with the alert level set by the
+  Peirce skill score on years kept apart for that purpose.
 * **Two tiers of warning.** A single month's alert is a cue to prepare; an alert that holds for two
   months running is a confirmed warning, with false alarms cut by a third to a half.
 * **Probabilities that stay honest when the climate shifts.** The deployed model is recalibrated each
@@ -147,6 +157,39 @@ The confirmed warning raises the flag in far fewer calm months, but it also catc
 and it arrives a month later by construction. The two tiers are best used together: the first alert
 to start preparing, the confirmed warning to commit money and people. Before months that stayed
 calm for half a year, a confirmed warning was on less than 1% of the time.
+
+### A false-alarm budget that holds
+
+![False-alarm budget](outputs/figures/false_alarm_control.png)
+
+An alert level chosen on past years promises a false-alarm rate only if the future resembles the
+past. The test years did not: they were drier than anything in training. An alert level set on
+2016–2018 to give 10% false alarms gave 15% at one month, 12% at three and 17% at six; set for 20%,
+the six-month alert gave 46%. For an agency that has to justify every activation, that gap is the
+difference between a credible system and one that is switched off.
+
+The alert level can instead be updated each month, once the outcome of earlier alerts is known:
+raised a little after too many false alarms, lowered after too few. This is adaptive conformal
+inference (Gibbs and Candès, 2021). Its guarantee needs no assumption that the climate stays the
+same: the long-run false-alarm rate converges to the budget, and the gap shrinks with the number
+of months. The step size was fixed in advance at one over the square root of the number of months,
+not tuned on the test years.
+
+| Window | Budget | False alarms, fixed level | False alarms, adaptive | Onsets caught, fixed | Onsets caught, adaptive |
+|---|---|---|---|---|---|
+| 1 month | 10% | 15% | 10% | 77% | 71% |
+| 3 months | 10% | 12% | 8% | 59% | 56% |
+| 6 months | 10% | 17% | 10% | 69% | 43% |
+| 6 months | 20% | 46% | 19% | 91% | 49% |
+
+*National onset alerts, test years 2019–2024 (`outputs/tables/false_alarm_control_onset.csv`).*
+
+The guarantee has a price, and it is shown rather than hidden: keeping false alarms down in years
+drier than expected means fewer onsets caught, especially six months ahead. Applied to the
+cell-level forecasts with a separate budget for each country, the adaptive level brought the worst
+country's false-alarm rate from 54% to 20% three months ahead, against a 10% budget; with only 60
+monthly updates per country, the average still sits a few points above the budget
+(`false_alarm_control_cells.csv`).
 
 ## The forecasts in action
 
@@ -456,6 +499,11 @@ maps where irrigation hides drought and measures how much stored water each drou
   global reanalysis dataset for land applications. *Earth System Science Data*, 13, 4349–4383.
 * Niculescu-Mizil, A., Caruana, R. (2005). Predicting good probabilities with supervised learning.
   *Proceedings of the 22nd International Conference on Machine Learning*, 625–632.
+* Barrett, A. B., Duivenvoorden, S., Salakpi, E. E., Muthoka, J. M., Mwangi, J., Oliver, S., Rowhani, P.
+  (2020). Forecasting vegetation condition for drought early warning systems in pastoral communities
+  in Kenya. *Remote Sensing of Environment*, 248, 111886.
+* Gibbs, I., Candès, E. (2021). Adaptive conformal inference under distribution shift. *Advances in
+  Neural Information Processing Systems*, 34.
 * Peirce, C. S. (1884). The numerical measure of the success of predictions. *Science*, 4(93),
   453–454.
 * Richardson, D. S. (2000). Skill and relative economic value of the ECMWF ensemble prediction

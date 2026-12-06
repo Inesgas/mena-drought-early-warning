@@ -404,6 +404,39 @@ For the national triggers of the monthly forecast, two months above the threshol
 false-alarm ratio from 6% to 2% but leaves Syria's near 50% (`country_triggers.csv`, column
 `rule`).
 
+## A false-alarm budget
+
+Alert levels set on the validation years (the 1 − budget quantile of the onset index in months
+with no onset ahead, which is split conformal prediction) are compared with levels updated online
+by adaptive conformal inference (Gibbs and Candès, 2021): after each month whose outcome is known,
+the level moves by η × (false-alarm share − budget). Outcomes are known only once the warning
+window has passed, so each update is applied with that delay. With T test months the long-run
+false-alarm rate stays within (range + η)/(ηT) of the budget for any sequence of forecasts and
+outcomes. η = 1/√T was fixed before looking at the test results (T = 71 issue months for the
+national alerts, 60 for the cell forecasts).
+
+National onset alerts share one level across countries. Cell forecasts (blend, calibrated) get one
+level per country with at least 200 calm cell-months in 2019 and 20 cells; the level starts from
+2019 and is adapted over 2020–2024.
+
+| Window | Budget | Fixed: false alarms / onsets caught | Adaptive: false alarms / onsets caught |
+|---|---|---|---|
+| 1 month | 5% | 8.0% / 58.8% | 4.4% / 50.0% |
+| 1 month | 10% | 15.1% / 76.5% | 10.0% / 70.6% |
+| 1 month | 20% | 19.9% / 79.4% | 19.1% / 79.4% |
+| 3 months | 5% | 6.1% / 36.4% | 4.6% / 28.4% |
+| 3 months | 10% | 11.7% / 59.1% | 8.1% / 55.7% |
+| 3 months | 20% | 22.8% / 75.0% | 17.3% / 67.0% |
+| 6 months | 5% | 9.7% / 52.9% | 6.2% / 30.0% |
+| 6 months | 10% | 17.2% / 68.6% | 9.7% / 42.9% |
+| 6 months | 20% | 45.5% / 91.4% | 19.3% / 48.6% |
+
+Cell forecasts, 10% budget, mean (worst country) false-alarm rate: 1 month 18.6% (34.2%) fixed,
+11.6% (16.8%) adaptive; 3 months 24.7% (54.4%) and 13.1% (20.4%); 6 months 21.8% (50.4%) and 12.1%
+(19.3%). The adaptive level costs hits: 79% to 71% one month ahead, 59% to 41% three months ahead.
+
+Script: `scripts/false_alarm_control.py`.
+
 ## Inputs a live system can use
 
 TerraClimate, the source of reference evapotranspiration, soil moisture, maximum temperature, VPD
@@ -534,6 +567,7 @@ scripts/fine_grid.py
 scripts/onset_warning.py
 scripts/live_inputs.py
 scripts/alert_tiers.py
+scripts/false_alarm_control.py
 ```
 
 ## References
@@ -551,6 +585,8 @@ scripts/alert_tiers.py
 * Ferro, C. A. T., Stephenson, D. B. (2011). Extremal dependence indices: improved verification
   measures for deterministic forecasts of rare binary events. *Weather and Forecasting*, 26,
   699–713.
+* Gibbs, I., Candès, E. (2021). Adaptive conformal inference under distribution shift. *Advances in
+  Neural Information Processing Systems*, 34.
 * Gneiting, T., Raftery, A. E., Westveld, A. H., Goldman, T. (2005). Calibrated probabilistic
   forecasting using ensemble model output statistics and minimum CRPS estimation. *Monthly Weather
   Review*, 133, 1098–1118.
