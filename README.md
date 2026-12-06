@@ -54,10 +54,12 @@ I checked each part against the published literature and say where it builds on 
 
 * **A false-alarm budget that holds when the climate shifts (new for drought warning).** The user
   sets the false-alarm rate they can afford, and the alert level adjusts month by month to keep it,
-  with adaptive conformal inference (Gibbs and Candès, 2021). The method comes from machine
-  learning and has barely been used in weather and climate forecasting; I found no drought
-  early-warning system that uses it. On 2019–2024 it held the budget where alert levels set on
-  earlier years overshot it by up to 2.3 times.
+  following adaptive conformal inference and its quantile-tracking form (Gibbs and Candès, 2021;
+  Angelopoulos et al., 2023). The closest drought work calibrates a warning statistic to a target
+  false-alarm rate on past climatology and notes that this fails when seasons shift (Foo and Chang,
+  2026); I found no drought early-warning system that keeps the rate under shift. On 2019–2024 the
+  adaptive level held the budget where alert levels set on earlier years overshot it by up to 2.3
+  times.
 * **A model for the start of a drought, not only its course.** Onset forecasting from vegetation
   condition has been shown in Kenya's pastoral areas (Barrett et al., 2020). Here an onset model
   learns only from land that is still green, across a whole region at 25 km, and its national
@@ -120,7 +122,7 @@ catching droughts and penalised for crying wolf.
 
 ![Seeing drought before it starts](outputs/figures/onset_warning.png)
 
-| Alert on, before the drought began | New droughts, 2019–2024 | Calm months that stayed calm |
+| Alert on, before the drought began | New droughts, 2019–2024 | Calm months with the alert on as long |
 |---|---|---|
 | 1 month or more | 77% | 8% |
 | 2 months or more | 65% | 3% |
@@ -170,10 +172,15 @@ difference between a credible system and one that is switched off.
 
 The alert level can instead be updated each month, once the outcome of earlier alerts is known:
 raised a little after too many false alarms, lowered after too few. This is adaptive conformal
-inference (Gibbs and Candès, 2021). Its guarantee needs no assumption that the climate stays the
-same: the long-run false-alarm rate converges to the budget, and the gap shrinks with the number
-of months. The step size was fixed in advance at one over the square root of the number of months,
-not tuned on the test years.
+inference in its quantile-tracking form (Gibbs and Candès, 2021; Angelopoulos et al., 2023). Its
+guarantee needs no assumption that the climate stays the same, but it is a worst-case bound that
+tightens only with time: over the 71 test months it allows the false-alarm rate to stray up to 13
+points from the budget, and over twenty years about 7. In practice it never exceeded the budget
+by more than 1.2 points, and stayed at or below it in eight cases out of nine. The step size was fixed in advance at one over the square
+root of the number of months, not tuned on the test years. The fixed level in the table is the one
+set on 2016–2018 for the same budget, not the level used for the alerts above, which balances hits
+against false alarms; and an onset counts as caught when the alert is on in any month before it
+within the window.
 
 | Window | Budget | False alarms, fixed level | False alarms, adaptive | Onsets caught, fixed | Onsets caught, adaptive |
 |---|---|---|---|---|---|
@@ -469,14 +476,23 @@ maps where irrigation hides drought and measures how much stored water each drou
 * Abatzoglou, J. T., Dobrowski, S. Z., Parks, S. A., Hegewisch, K. C. (2018). TerraClimate, a
   high-resolution global dataset of monthly climate and climatic water balance from 1958–2015.
   *Scientific Data*, 5, 170191.
+* Angelopoulos, A. N., Candès, E. J., Tibshirani, R. J. (2023). Conformal PID control for time
+  series prediction. *Advances in Neural Information Processing Systems*, 36.
+* Barrett, A. B., Duivenvoorden, S., Salakpi, E. E., Muthoka, J. M., Mwangi, J., Oliver, S., Rowhani, P.
+  (2020). Forecasting vegetation condition for drought early warning systems in pastoral communities
+  in Kenya. *Remote Sensing of Environment*, 248, 111886.
 * Coughlan de Perez, E., van den Hurk, B., van Aalst, M. K., et al. (2015). Forecast-based
   financing: an approach for catalyzing humanitarian action based on extreme weather and climate
   forecasts. *Natural Hazards and Earth System Sciences*, 15, 895–904.
+* Foo, H.-M., Chang, Y.-C. I. (2026). Small-area precipitation forecasting and drought–flood early
+  warning with reverse-martingale regularized recurrent networks. arXiv:2605.26401.
 * Funk, C., Peterson, P., Landsfeld, M., et al. (2015). The climate hazards infrared precipitation
   with stations, a new environmental record for monitoring extremes. *Scientific Data*, 2, 150066.
 * Funk, C., Shukla, S., Thiaw, W. M., et al. (2019). Recognizing the Famine Early Warning Systems
   Network: over 30 years of drought early warning science advances and partnerships promoting global
   food security. *Bulletin of the American Meteorological Society*, 100(6), 1011–1027.
+* Gibbs, I., Candès, E. (2021). Adaptive conformal inference under distribution shift. *Advances in
+  Neural Information Processing Systems*, 34.
 * Gneiting, T., Raftery, A. E., Westveld, A. H., Goldman, T. (2005). Calibrated probabilistic
   forecasting using ensemble model output statistics and minimum CRPS estimation. *Monthly Weather
   Review*, 133, 1098–1118.
@@ -499,11 +515,6 @@ maps where irrigation hides drought and measures how much stored water each drou
   global reanalysis dataset for land applications. *Earth System Science Data*, 13, 4349–4383.
 * Niculescu-Mizil, A., Caruana, R. (2005). Predicting good probabilities with supervised learning.
   *Proceedings of the 22nd International Conference on Machine Learning*, 625–632.
-* Barrett, A. B., Duivenvoorden, S., Salakpi, E. E., Muthoka, J. M., Mwangi, J., Oliver, S., Rowhani, P.
-  (2020). Forecasting vegetation condition for drought early warning systems in pastoral communities
-  in Kenya. *Remote Sensing of Environment*, 248, 111886.
-* Gibbs, I., Candès, E. (2021). Adaptive conformal inference under distribution shift. *Advances in
-  Neural Information Processing Systems*, 34.
 * Peirce, C. S. (1884). The numerical measure of the success of predictions. *Science*, 4(93),
   453–454.
 * Richardson, D. S. (2000). Skill and relative economic value of the ECMWF ensemble prediction

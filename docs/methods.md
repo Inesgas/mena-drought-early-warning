@@ -408,12 +408,18 @@ false-alarm ratio from 6% to 2% but leaves Syria's near 50% (`country_triggers.c
 
 Alert levels set on the validation years (the 1 − budget quantile of the onset index in months
 with no onset ahead, which is split conformal prediction) are compared with levels updated online
-by adaptive conformal inference (Gibbs and Candès, 2021): after each month whose outcome is known,
+by adaptive conformal inference in its quantile-tracking form (Gibbs and Candès, 2021;
+Angelopoulos et al., 2023): after each month whose outcome is known,
 the level moves by η × (false-alarm share − budget). Outcomes are known only once the warning
 window has passed, so each update is applied with that delay. With T test months the long-run
 false-alarm rate stays within (range + η)/(ηT) of the budget for any sequence of forecasts and
-outcomes. η = 1/√T was fixed before looking at the test results (T = 71 issue months for the
-national alerts, 60 for the cell forecasts).
+outcomes; the onset index lies in [0, 1], so the range is 1. η = 1/√T was fixed before looking at
+the test results (T = 71 issue months for the national alerts, 60 for the cell forecasts). With
+these values the bound is 0.13 for the national alerts and 0.14 for the cells: the guarantee is
+real but loose over six years, and the close agreement in the tables is an empirical result, not a
+consequence of the bound. The delay of one to six months adds to the bound in proportion to the
+delay. The closest drought work, Foo and Chang (2026), calibrates a sequential warning statistic to
+a target average run length on past climatology and gives no guarantee when seasons shift.
 
 National onset alerts share one level across countries. Cell forecasts (blend, calibrated) get one
 level per country with at least 200 calm cell-months in 2019 and 20 cells; the level starts from
@@ -572,6 +578,8 @@ scripts/false_alarm_control.py
 
 ## References
 
+* Angelopoulos, A. N., Candès, E. J., Tibshirani, R. J. (2023). Conformal PID control for time
+  series prediction. *Advances in Neural Information Processing Systems*, 36.
 * Bates, J. M., Granger, C. W. J. (1969). The combination of forecasts. *Operational Research
   Quarterly*, 20(4), 451–468.
 * Breiman, L. (2001). Random forests. *Machine Learning*, 45, 5–32.
@@ -579,12 +587,14 @@ scripts/false_alarm_control.py
   22nd ACM SIGKDD Conference*, 785–794.
 * Clemen, R. T. (1989). Combining forecasts: a review and annotated bibliography. *International
   Journal of Forecasting*, 5(4), 559–583.
-* Gallear, Valadares Galdos, Zeri and Hartley (2025). Evaluation of machine learning approaches
-  for large-scale agricultural drought forecasts. *Natural Hazards and Earth System Sciences*, 25,
-  1521. https://doi.org/10.5194/nhess-25-1521-2025
 * Ferro, C. A. T., Stephenson, D. B. (2011). Extremal dependence indices: improved verification
   measures for deterministic forecasts of rare binary events. *Weather and Forecasting*, 26,
   699–713.
+* Foo, H.-M., Chang, Y.-C. I. (2026). Small-area precipitation forecasting and drought–flood early
+  warning with reverse-martingale regularized recurrent networks. arXiv:2605.26401.
+* Gallear, Valadares Galdos, Zeri and Hartley (2025). Evaluation of machine learning approaches
+  for large-scale agricultural drought forecasts. *Natural Hazards and Earth System Sciences*, 25,
+  1521. https://doi.org/10.5194/nhess-25-1521-2025
 * Gibbs, I., Candès, E. (2021). Adaptive conformal inference under distribution shift. *Advances in
   Neural Information Processing Systems*, 34.
 * Gneiting, T., Raftery, A. E., Westveld, A. H., Goldman, T. (2005). Calibrated probabilistic

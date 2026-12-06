@@ -38,7 +38,7 @@ def scores(q: pd.DataFrame, col: str) -> dict:
     on, ev = q[col].astype(bool), q.onset.astype(bool)
     return {"hit_rate": on[ev].mean(), "false_alarm_rate": on[~ev].mean(),
             "share_of_signals_followed_by_drought": (on & ev).sum() / max(on.sum(), 1),
-            "signals": int(on.sum()), "calm_months": len(q), "months_with_onset_ahead": int(ev.sum())}
+            "signals": int(on.sum()), "months": len(q), "calm_months": int((~ev).sum()), "months_with_onset_ahead": int(ev.sum())}
 
 
 def main():
