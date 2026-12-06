@@ -1,0 +1,5 @@
+source,collection,latest_image
+vegetation (MODIS MOD13A3),MODIS/061/MOD13A3,2026-10-01
+rainfall (CHIRPS pentad),UCSB-CHG/CHIRPS/PENTAD,2026-09-26
+climate (ERA5-Land monthly),ECMWF/ERA5_LAND/MONTHLY_AGGR,2026-10-01
+storage (GRACE-FO JPL mascons),NASA/GRACE/MASS_GRIDS_V04/MASCON,2024-09-30
