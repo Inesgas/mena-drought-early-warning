@@ -305,7 +305,7 @@ Is this an artefact of one data source? The official FAO figures tell the same s
 with the USDA on production (correlation 0.90, the same loss call in nine years out of ten), and the
 model scored against them reaches 0.77, 0.80, 0.81 and 0.87 over the same four months.
 
-The measure matters as much as the model. Scored against yield, the same model reaches only 0.81.
+Scored against yield, the same model reaches only 0.81.
 When rain fails, farmers in the region often do not harvest at all, grazing or abandoning the field
 instead. A yield statistic, counted on harvested land only, never sees those fields.
 
