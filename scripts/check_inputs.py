@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 
 import ee
+import google.auth
 import pandas as pd
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -30,8 +31,18 @@ def latest(collection: str) -> str | None:
     return pd.Timestamp(ms, unit="ms").strftime("%Y-%m-%d") if ms else None
 
 
+def connect():
+    """Use the credentials of the running environment (the workflow's federated identity), else a local login."""
+    try:
+        creds, _ = google.auth.default(scopes=["https://www.googleapis.com/auth/earthengine",
+                                               "https://www.googleapis.com/auth/cloud-platform"])
+        ee.Initialize(creds, project=PROJECT)
+    except google.auth.exceptions.DefaultCredentialsError:
+        ee.Initialize(project=PROJECT)
+
+
 def main():
-    ee.Initialize(project=PROJECT)
+    connect()
     rows = [{"source": name, "collection": c, "latest_image": latest(c)} for name, c in SOURCES.items()]
     table = pd.DataFrame(rows)
     table.to_csv(ROOT / "outputs" / "tables" / "live_input_availability.csv", index=False)
