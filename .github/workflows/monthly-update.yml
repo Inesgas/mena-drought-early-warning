@@ -1,0 +1,39 @@
+name: Monthly drought update
+
+on:
+  schedule:
+    - cron: "17 6 12 * *"   # the 12th of each month, once the previous month's inputs are out
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: google-github-actions/auth@v2
+        with:
+          workload_identity_provider: projects/1048539666205/locations/global/workloadIdentityPools/github/providers/github-provider
+          service_account: drought-monthly-update@mena-drought-risk-mapping.iam.gserviceaccount.com
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install
+        run: pip install earthengine-api pandas
+
+      - name: Check which months are available
+        run: python scripts/check_inputs.py
+
+      - name: Save the availability table
+        run: |
+          git config user.name "Inesgas"
+          git config user.email "gasmi-ines@hotmail.fr"
+          git add outputs/tables/live_input_availability.csv
+          git diff --cached --quiet || git commit -m "Record the latest available inputs"
+          git push
