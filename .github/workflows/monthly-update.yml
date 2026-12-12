@@ -4,6 +4,11 @@ on:
   schedule:
     - cron: "17 6 12 * *"   # the 12th of each month, once the previous month's inputs are out
   workflow_dispatch:
+    inputs:
+      verify_month:
+        description: "Also recompute this past month (YYYY-MM) and compare it with the stored record"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -12,6 +17,7 @@ permissions:
 jobs:
   update:
     runs-on: ubuntu-latest
+    timeout-minutes: 300
     steps:
       - uses: actions/checkout@v5
 
@@ -25,15 +31,28 @@ jobs:
           python-version: "3.11"
 
       - name: Install
-        run: pip install earthengine-api pandas
+        run: pip install -r requirements.txt earthengine-api earthaccess xarray netCDF4 Pillow
 
       - name: Check which months are available
         run: python scripts/check_inputs.py
 
-      - name: Save the availability table
+      - name: Compare a recomputed month with the stored record
+        if: ${{ github.event.inputs.verify_month != '' }}
+        run: python scripts/live_data.py --verify ${{ github.event.inputs.verify_month }}
+
+      - name: Add the new months
+        env:
+          EARTHDATA_USERNAME: ${{ secrets.EARTHDATA_USERNAME }}
+          EARTHDATA_PASSWORD: ${{ secrets.EARTHDATA_PASSWORD }}
+        run: python scripts/live_data.py
+
+      - name: Issue the outlook
+        run: python scripts/live_outlook.py
+
+      - name: Save
         run: |
           git config user.name "Inesgas"
           git config user.email "gasmi-ines@hotmail.fr"
-          git add outputs/tables/live_input_availability.csv
-          git diff --cached --quiet || git commit -m "Record the latest available inputs"
+          git add outputs/tables/live_input_availability.csv outputs/tables/live_extraction_check.csv outputs/tables/live_grace_check.csv data/live/*.parquet outputs/live 2>/dev/null || true
+          git diff --cached --quiet || git commit -m "Monthly update: new data and outlook"
           git push

@@ -16,6 +16,8 @@ Every filled value carries a flag, so any result can be recomputed without it.
 """
 from __future__ import annotations
 
+import os
+
 import numpy as np
 import pandas as pd
 from sklearn.ensemble import HistGradientBoostingRegressor
@@ -216,7 +218,8 @@ def grace_monthly(grace: pd.DataFrame) -> pd.DataFrame:
     g = grace.dropna(subset=["tws_cm"]).copy()
     g["date"] = pd.to_datetime(g.date).dt.to_period("M").dt.to_timestamp()
     w = g.groupby(["date", "cell_id"]).tws_cm.mean().unstack()
-    full = pd.date_range("2002-04-01", "2024-09-01", freq="MS")
+    # the record ends in September 2024 in the published run; the monthly update extends it (MENA_GRACE_END)
+    full = pd.date_range("2002-04-01", os.environ.get("MENA_GRACE_END", "2024-09-01"), freq="MS")
     return w.reindex(full)
 
 

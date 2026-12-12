@@ -2,6 +2,7 @@
 trait is estimated on the training years only."""
 from __future__ import annotations
 
+import os
 import warnings
 
 import numpy as np
@@ -52,7 +53,7 @@ def storage_features(grace: pd.DataFrame, train_end: int, latency_months: int = 
     s = grace.copy()
     s["date"] = s.date.dt.to_period("M").dt.to_timestamp()
     s = s.groupby(["cell_id", "date"], as_index=False).tws_cm.mean()
-    full = pd.MultiIndex.from_product([s.cell_id.unique(), pd.date_range("2002-01-01", "2024-12-01", freq="MS")],
+    full = pd.MultiIndex.from_product([s.cell_id.unique(), pd.date_range("2002-01-01", os.environ.get("MENA_END", "2024-12-01"), freq="MS")],
                                       names=["cell_id", "date"])
     s = s.set_index(["cell_id", "date"]).reindex(full).reset_index()
     s["m"], s["y"] = s.date.dt.month, s.date.dt.year
