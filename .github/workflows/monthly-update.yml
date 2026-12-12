@@ -9,6 +9,10 @@ on:
         description: "Also recompute this past month (YYYY-MM) and compare it with the stored record"
         required: false
         default: ""
+      baseline_check:
+        description: "Also score the forecast with the drought baseline held at 2015 and refitted each year (yes/no)"
+        required: false
+        default: "no"
 
 permissions:
   contents: write
@@ -49,11 +53,17 @@ jobs:
       - name: Issue the outlook
         run: python scripts/live_outlook.py
 
+      - name: Compare drought baselines
+        if: ${{ github.event.inputs.baseline_check == 'yes' }}
+        run: |
+          python scripts/live_outlook.py --baseline held
+          python scripts/live_outlook.py --baseline refit
+
       - name: Save
         run: |
           git config user.name "Inesgas"
           git config user.email "gasmi-ines@hotmail.fr"
-          for f in outputs/tables/live_input_availability.csv outputs/tables/live_extraction_check.csv outputs/tables/live_grace_check.csv data/live/grid_live.parquet data/live/grace_live.parquet outputs/live; do
+          for f in outputs/tables/live_input_availability.csv outputs/tables/live_extraction_check.csv outputs/tables/live_grace_check.csv data/live/grid_live.parquet data/live/grace_live.parquet data/live/grace_podaac_1deg.parquet outputs/live; do
             if [ -e "$f" ]; then git add "$f"; fi
           done
           git diff --cached --quiet || git commit -m "Monthly update: new data and outlook"

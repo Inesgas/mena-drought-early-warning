@@ -33,3 +33,4 @@ data/interim/
 outputs/tables/test_predictions.parquet
 catboost_info/
 data/live/_grace/
+catboost_info/

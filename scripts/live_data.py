@@ -11,7 +11,9 @@ as in the original export are computed for each 0.25-degree vegetated cell:
 
 GRACE/GRACE-FO storage comes from the JPL RL06.3 CRI mascons at NASA PO.DAAC: Earth Engine's copy
 stops in September 2024. It is averaged over each 1-degree cell, as in the original export, and
-every 0.25-degree cell takes the value of the 1-degree cell that contains it.
+every 0.25-degree cell takes the value of the 1-degree cell that contains it. The whole record,
+2002 onwards, is kept from this one release (data/live/grace_podaac_1deg.parquet), so that the
+operational forecast never mixes two versions of the product.
 
 New months are appended to data/live/. The published record in data/ is never modified.
 
@@ -136,6 +138,8 @@ def grace_update() -> pd.DataFrame:
         m["date"] = date
         rows.append(m[["deg_id", "date", "v"]])
     g = pd.concat(rows)
+    deg = g.rename(columns={"v": "tws_cm"}).assign(date=lambda x: x.date.dt.to_period("M").dt.to_timestamp("M"))
+    deg[["deg_id", "date", "tws_cm"]].to_parquet(LIVE / "grace_podaac_1deg.parquet", index=False)   # the whole record, one release
     cells = cell_table()
     cells["deg_id"] = cells.cell_id // 100
     out = cells[["cell_id", "deg_id"]].merge(g, on="deg_id").rename(columns={"v": "tws_cm"})

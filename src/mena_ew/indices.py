@@ -110,15 +110,19 @@ def add_indices(df: pd.DataFrame, ref_years: tuple[int, int] = (2001, 2020)) -> 
 
 
 def add_detrended_vci(df: pd.DataFrame, ref_years: tuple[int, int] = (2001, 2020),
-                      extrapolate: bool = True) -> pd.DataFrame:
+                      extrapolate: bool | str = True) -> pd.DataFrame:
     """VCI computed on NDVI after removing each cell's linear trend (per calendar month).
 
     Large parts of MENA have greened since 2001 (irrigation expansion, CO2, wetter recent
     years in the south). With a fixed min-max window that trend makes early years look
     like drought and recent years look normal. Removing it measures drought against the
     evolving baseline instead. After the reference period the trend is extended by default;
-    extrapolate=False holds the baseline at its level in the last reference year instead.
+    extrapolate=False holds the baseline at its level in the last reference year instead;
+    extrapolate="refit" refits each cell's trend every year on all the years before it, as an
+    operator would, so no year is measured against a line extended far beyond its data.
     """
+    if extrapolate == "refit":
+        return _detrended_vci_refit(df, ref_years)
     df = df.copy()
     t_fit = (df["year"] - 2012).astype(float).to_numpy()
     t = t_fit if extrapolate else (df["year"].clip(upper=ref_years[1]) - 2012).astype(float).to_numpy()
@@ -131,6 +135,39 @@ def add_detrended_vci(df: pd.DataFrame, ref_years: tuple[int, int] = (2001, 2020
             continue
         b = np.polyfit(t_fit[idx][m], y[idx][m], 1)
         resid[idx] = y[idx] - b[0] * t[idx]
+    df["ndvi_dt"] = resid
+    stats = df[df["year"].between(*ref_years)].groupby(["cell_id", "month"])["ndvi_dt"].agg(["min", "max"])
+    df = df.join(stats, on=["cell_id", "month"])
+    span = (df["max"] - df["min"]).where(lambda s: s > 0.02)
+    df["vci_dt"] = ((df["ndvi_dt"] - df["min"]) / span).clip(0, 1)
+    return df.drop(columns=["min", "max"])
+
+
+def _detrended_vci_refit(df: pd.DataFrame, ref_years: tuple[int, int]) -> pd.DataFrame:
+    """As add_detrended_vci, but the trend used for year Y after the reference period is fitted on
+    every year before Y. Within the reference period the result is identical to the default."""
+    df = df.copy()
+    t = (df["year"] - 2012).astype(float).to_numpy()
+    yr = df["year"].to_numpy()
+    y = df["ndvi"].to_numpy()
+    resid = np.full(len(df), np.nan)
+    later = sorted(set(yr[yr > ref_years[1]]))
+    for _, idx in df.groupby(["cell_id", "month"]).indices.items():
+        ti, yi, ri = t[idx], y[idx], yr[idx]
+        ok = ~np.isnan(yi)
+        m = ok & (ri >= ref_years[0]) & (ri <= ref_years[1])
+        if m.sum() < 8:
+            continue
+        b = np.polyfit(ti[m], yi[m], 1)
+        sel = ri <= ref_years[1]
+        resid[idx[sel]] = yi[sel] - (b[0] * ti[sel] + b[1])
+        for Y in later:
+            cur = ri == Y
+            if not cur.any():
+                continue
+            fit = ok & (ri >= ref_years[0]) & (ri < Y)
+            bY = np.polyfit(ti[fit], yi[fit], 1)
+            resid[idx[cur]] = yi[cur] - (bY[0] * ti[cur] + bY[1])
     df["ndvi_dt"] = resid
     stats = df[df["year"].between(*ref_years)].groupby(["cell_id", "month"])["ndvi_dt"].agg(["min", "max"])
     df = df.join(stats, on=["cell_id", "month"])
