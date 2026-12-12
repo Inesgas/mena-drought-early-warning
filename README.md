@@ -2,6 +2,8 @@
 
 ### Forecasts of agricultural drought one to six months ahead, and warnings before a drought begins, tested on years the models never saw
 
+[![DOI](https://zenodo.org/badge/DOI/10.5281/zenodo.25136041.svg)](https://doi.org/10.5281/zenodo.25136041)
+
 **Live outlook, renewed every month:** [inesgas.github.io/mena-drought-early-warning](https://inesgas.github.io/mena-drought-early-warning/)
 
 In December 2024, the satellite record already showed that something was badly wrong in Syria.
@@ -616,7 +618,7 @@ This work, including its methods, results, figures and text, was designed and ca
 Dr. Ines Gasmi. Reuse is welcome with credit; presenting it, or substantial parts of it, without
 attribution is not permitted under the licences below.
 
-Gasmi, I. (2026). *Drought early warning for the Middle East and North Africa: forecasts, onset alerts and decision value*. GitHub repository, https://github.com/Inesgas/mena-drought-early-warning
+Gasmi, I. (2026). *Drought early warning for the Middle East and North Africa: forecasts, onset alerts and decision value*. Zenodo. https://doi.org/10.5281/zenodo.25136041
 
 The text, figures and derived results are licensed under
 [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) (see

@@ -10,7 +10,7 @@ You may share and adapt this material for any purpose, provided that you give ap
 to the author, link to the licence, and indicate if changes were made. Credit should name
 Dr. Ines Gasmi and this repository:
 
-Gasmi, I. (2026). *Drought early warning for the Middle East and North Africa: forecasts, onset alerts and decision value*. https://github.com/Inesgas/mena-drought-early-warning
+Gasmi, I. (2026). *Drought early warning for the Middle East and North Africa: forecasts, onset alerts and decision value*. Zenodo. https://doi.org/10.5281/zenodo.25136041
 
 The source code is licensed separately under the MIT licence (see `LICENSE`). Third-party data
 remain under the terms of their providers.

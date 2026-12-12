@@ -5,11 +5,19 @@ type: software
 authors:
   - family-names: Gasmi
     given-names: Ines
+doi: 10.5281/zenodo.25136041
+identifiers:
+  - type: doi
+    value: 10.5281/zenodo.25136041
+    description: All versions
+  - type: doi
+    value: 10.5281/zenodo.25136042
+    description: Version 1.0.0
 repository-code: "https://github.com/Inesgas/mena-drought-early-warning"
 url: "https://github.com/Inesgas/mena-drought-early-warning"
 license: MIT
-date-released: 2026-12-06
-version: 0.2.0
+date-released: 2026-12-12
+version: 1.0.0
 keywords:
   - drought
   - early warning
@@ -18,8 +26,9 @@ keywords:
   - remote sensing
 references:
   - type: software
-    title: "Hidden drought and the water ledger of the Middle East and North Africa"
+    title: "Hidden drought and the water bill of the Middle East and North Africa"
     authors:
       - family-names: Gasmi
         given-names: Ines
+    doi: 10.5281/zenodo.25136039
     url: "https://github.com/Inesgas/mena-drought-risk-mapping"
