@@ -55,4 +55,4 @@ jobs:
           git config user.email "gasmi-ines@hotmail.fr"
           git add outputs/tables/live_input_availability.csv outputs/tables/live_extraction_check.csv outputs/tables/live_grace_check.csv data/live/*.parquet outputs/live 2>/dev/null || true
           git diff --cached --quiet || git commit -m "Monthly update: new data and outlook"
-          git push
+          git pull --rebase && git push

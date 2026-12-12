@@ -27,4 +27,4 @@ jobs:
           git config user.email "gasmi-ines@hotmail.fr"
           git add data/era5land_country_water_2002_2024.csv
           git commit -m "Add ERA5-Land soil moisture and snow by country"
-          git push
+          git pull --rebase && git push
