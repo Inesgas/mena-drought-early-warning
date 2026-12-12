@@ -1,0 +1,30 @@
+name: Storage components
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+  id-token: write
+
+jobs:
+  extract:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: google-github-actions/auth@v3
+        with:
+          workload_identity_provider: projects/1048539666205/locations/global/workloadIdentityPools/github/providers/github-provider
+          service_account: drought-monthly-update@mena-drought-risk-mapping.iam.gserviceaccount.com
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.11"
+      - run: pip install earthengine-api pandas
+      - run: cd scripts && python era5_country_water.py
+      - name: Save
+        run: |
+          git config user.name "Inesgas"
+          git config user.email "gasmi-ines@hotmail.fr"
+          git add data/era5land_country_water_2002_2024.csv
+          git commit -m "Add ERA5-Land soil moisture and snow by country"
+          git push
