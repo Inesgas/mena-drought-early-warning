@@ -1,0 +1,4 @@
+lead_months,issue_months,cases,drought_rate,bss_vs_climatology,auc
+1,22,87240,0.442,0.57,0.923
+3,20,79516,0.435,0.312,0.816
+6,17,67689,0.432,0.178,0.735

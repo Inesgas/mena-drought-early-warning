@@ -1,0 +1,7 @@
+{
+ "data_to": "2026-10",
+ "latest_issue": "2026-10",
+ "storage_observed_to": "2024-09",
+ "storage_source": "stored record, extended by forecast",
+ "model": "boosted trees with drought memory and storage, ERA5-Land inputs, fitted on 2002-2018"
+}
