@@ -184,7 +184,11 @@ def main():
         print(f"{m:%Y-%m}: {part.ndvi.notna().sum()} cells with NDVI", flush=True)
 
     if os.environ.get("EARTHDATA_USERNAME"):
-        g, stored_end = grace_update()
+        try:
+            g, stored_end = grace_update()
+        except Exception as err:   # a failed NASA login must not stop the vegetation and climate update
+            print(f"GRACE update skipped: {err}", flush=True)
+            return
         stored = pd.read_parquet(DATA / "mena_grace_2002_2024.parquet")
         both = stored.assign(date=pd.to_datetime(stored.date).dt.to_period("M").dt.to_timestamp("M")).merge(
             g, on=["cell_id", "date"], suffixes=("_stored", "_new"))
