@@ -1,0 +1,25 @@
+{
+ "title": "Drought early warning for the Middle East and North Africa: forecasts, onset alerts and decision value",
+ "upload_type": "software",
+ "description": "Forecasts of agricultural drought one to six months ahead on a 0.25° grid for the Middle East and North Africa, warnings before a drought begins, a false-alarm budget that holds under climate shift, harvest-loss forecasts, and a monthly operational outlook tested on 2019–2024 and again from 2025.",
+ "creators": [
+  {
+   "name": "Gasmi, Ines"
+  }
+ ],
+ "keywords": [
+  "drought",
+  "early warning",
+  "forecasting",
+  "Middle East and North Africa",
+  "MENA",
+  "remote sensing",
+  "GRACE",
+  "MODIS",
+  "conformal prediction",
+  "anticipatory action"
+ ],
+ "license": "cc-by-4.0",
+ "access_right": "open",
+ "language": "eng"
+}
