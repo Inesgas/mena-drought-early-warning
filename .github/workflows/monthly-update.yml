@@ -17,6 +17,11 @@ on:
 permissions:
   contents: write
   id-token: write
+  pages: write
+
+concurrency:
+  group: monthly-update
+  cancel-in-progress: false
 
 jobs:
   update:
@@ -59,6 +64,13 @@ jobs:
           python scripts/live_outlook.py --baseline held
           python scripts/live_outlook.py --baseline refit
 
+      - name: Build the dashboard
+        run: python dashboard/build.py
+
+      - uses: actions/upload-pages-artifact@v4
+        with:
+          path: site
+
       - name: Save
         run: |
           git config user.name "Inesgas"
@@ -68,3 +80,13 @@ jobs:
           done
           git diff --cached --quiet || git commit -m "Monthly update: new data and outlook"
           git pull --rebase --autostash && git push
+
+  publish:
+    needs: update
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@v4
