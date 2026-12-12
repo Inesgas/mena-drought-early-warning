@@ -53,6 +53,8 @@ jobs:
         run: |
           git config user.name "Inesgas"
           git config user.email "gasmi-ines@hotmail.fr"
-          git add outputs/tables/live_input_availability.csv outputs/tables/live_extraction_check.csv outputs/tables/live_grace_check.csv data/live/*.parquet outputs/live 2>/dev/null || true
+          for f in outputs/tables/live_input_availability.csv outputs/tables/live_extraction_check.csv outputs/tables/live_grace_check.csv data/live/grid_live.parquet data/live/grace_live.parquet outputs/live; do
+            if [ -e "$f" ]; then git add "$f"; fi
+          done
           git diff --cached --quiet || git commit -m "Monthly update: new data and outlook"
           git pull --rebase --autostash && git push
