@@ -253,28 +253,31 @@ original record (a month recomputed from the archive, June 2024, matches the sto
 for every variable). The forecast was then run, unchanged, from each month from December 2024 on.
 This is a second test, on 22 months that played no part in any choice; its forecast uses ERA5-Land
 in place of TerraClimate, which scores the same on 2019–2024, and is not recalibrated. Water storage
-after September 2024 is not yet observed in this run and is carried forward by the forecast of the
-storage field.
+for these months comes from the current release of the same JPL mascons at NASA PO.DAAC, which
+matches the stored record closely over the 218 months they share (correlation 0.97, mean difference
+under 0.1 cm); it is observed to September 2026.
 
 | Lead | Issue months scored | Drought share | Brier skill | ROC AUC |
 |---|---|---|---|---|
-| 1 month | 22 | 44% | 0.57 | 0.92 |
-| 3 months | 20 | 44% | 0.31 | 0.82 |
-| 6 months | 17 | 43% | 0.18 | 0.74 |
+| 1 month | 22 | 44% | 0.55 | 0.92 |
+| 3 months | 20 | 44% | 0.28 | 0.80 |
+| 6 months | 17 | 43% | 0.19 | 0.74 |
 
 *Forecasts issued December 2024 to the latest month whose outcome is observed
 (`outputs/live/verification.csv`); same reference and definitions as in the test.*
 
-One month ahead the forecast keeps its test skill. Three and six months ahead it loses about a
-quarter and two fifths of it. Two things differ from the test: water storage is not observed in this
-run, and 22 months is a short record, dominated by one recovery.
+One month ahead the forecast keeps most of its test skill (0.60 on 2019–2024). Three and six months
+ahead it loses about a third of it (0.41 and 0.30 in the test). Twenty-two months is a short record,
+dominated by one drought and one recovery, so these figures carry wide uncertainty; they are reported
+as they stand.
 
-**Syria.** From the data at the end of December 2024, this run puts 87% of Syria's vegetated cells at
+**Syria.** From the data at the end of December 2024, this run puts 88% of Syria's vegetated cells at
 likely drought in March 2025 (the published run, 85%). In March 2025, 82% of them were in drought.
 The forecast then overshot. Issued in January to March 2025, it expected drought to stay as
-widespread into the summer, but by May and June only a third of the land was still in drought. In autumn 2025 it caught the return of drought (78%
-forecast for November, 79% observed). It did not foresee the recovery of spring 2026: issued in
-December 2025 for March 2026, it gave 71% of the land likely in drought, and 18% was.
+widespread into the summer, but by May and June only a third of the land was still in drought. It
+was too slow to see drought return in the autumn: issued in August 2025, it gave 55% of the land
+likely in drought by November, and 79% was. And it did not foresee the recovery of spring 2026:
+issued in December 2025 for March 2026, it gave 72% of the land likely in drought, and 18% was.
 
 *`outputs/live/outlook_country.csv`.*
 
