@@ -3,10 +3,19 @@
 ### Forecasts of agricultural drought one to six months ahead, and warnings before a drought begins, tested on years the models never saw
 
 In December 2024, the satellite record already showed that something was badly wrong in Syria.
-Run on that month's data, the forecast in this repository put 85% of the country's vegetated land at
-likely drought by March 2025, and its national alert for a new drought had been on since May. Over
-the following months, Syria went through what FAO called its worst drought in more than four decades
+Run on the data available at the end of that month, the forecast in this repository puts 85% of the
+country's vegetated land (cropland and rangeland) at likely drought by March 2025. Its national alert
+for a new drought, looking six months ahead, comes on in April 2024 and stays on until Syria's
+vegetation crosses into drought in November 2024. Over the following months, Syria went through what
+FAO called its worst drought in more than four decades
 ([FAO, 2025](https://www.fao.org/syria/news/details/fao-and-the-ministry-of-emergency-and-disaster-management-join-efforts-to-address-syria-s-worst-drought-in-over-four-decades/en)).
+
+These forecasts were not issued in real time. They were produced in 2026 by models frozen on
+2002–2018 data and given only what would have been known at each issue month: vegetation, rainfall
+and climate up to that month, and water storage two months behind. The November 2024 onset lies
+inside the test record and is scored with it. The March 2025 outlook lies beyond the record: FAO's
+report agrees with it, and its comparison with the satellite observations of 2025 is reported under
+*The outlook against what happened*.
 
 That is what an early warning is for. A few months of notice let governments, farmers and aid
 agencies act before crops fail and herds are sold off, and acting early is consistently cheaper
@@ -105,12 +114,40 @@ training: no example the models learn from has its outcome in a later period. A 
 useful if it beats two simple rivals: the seasonal average, and *persistence*, which assumes next
 month will look like this one.
 
+### How the scores are calculated
+
+* **The event.** A cell is in drought in a month when its Vegetation Condition Index, measured
+  against its own greening trend, is below 0.35. The forecast gives the probability of that event
+  one, three or six months ahead. Months whose vegetation value was filled rather than observed are
+  not scored.
+* **Brier skill score.** 1 − BS<sub>forecast</sub> / BS<sub>reference</sub>, where BS is the mean
+  squared difference between the forecast probability and the outcome (1 or 0). The reference is
+  climatology: for each cell and each target calendar month, the share of 2002–2015 years in
+  drought. Both are scored on exactly the same cell-months of 2019–2024. A score of 0 means no
+  better than knowing the usual drought frequency of that place and season; persistence is reported
+  beside it as a second, harder reference at one month.
+* **ROC AUC.** How well the probabilities rank drought months above non-drought months, on the same
+  test cell-months (0.5 is chance, 1 is perfect).
+* **The time split.** Training 2002–2015; choice of model, size and blend weight on 2016–2018;
+  final test 2019–2024, scored once. A training example whose outcome month falls in 2016 or later is
+  removed, and likewise for validation examples whose outcome falls in 2019 or later. Every
+  standardisation (SPEI, VCI, greening trend, storage anomaly) is fitted on 2001–2015 only. The
+  yearly recalibration uses only forecasts whose outcomes were known before the year it is applied
+  to. Two choices were revisited after the test scores were seen; both are reported in
+  [docs/methods.md](docs/methods.md).
+* **False alarms of the cell forecasts.** Read as a yes/no warning at 50%, the forecast flags
+  drought in 13% of the test cell-months that stay out of drought one month ahead, 18% three months
+  ahead and 21% six months ahead (probability of false detection); among all its warnings, 15%, 23%
+  and 27% are false (false-alarm ratio), against a drought base rate of 46%. It catches 84%, 73% and
+  65% of drought cell-months. The national alerts and onset warnings have their own false-alarm
+  rates, given with each of them below.
+
 ## Seeing drought before it starts
 
 A warning service needs to raise the flag while the land is still green. So a second model learns
 only from places that are *not* in drought and asks whether each will enter drought within the next
 one, three or six months. It reads the signs that usually come first: vegetation sliding towards the
-drought line, a rain deficit that keeps growing, soil and groundwater falling, neighbouring land
+drought line, a rain deficit that keeps growing, soil moisture and water storage falling, neighbouring land
 already in drought, and how much of the year's rain is still to come. At the level of single cells,
 this model beats the general forecast on every period tested.
 
@@ -207,6 +244,39 @@ drought almost continuously from 2020, and the forecasts stayed high throughout:
 under way, the model carries it forward well. In Syria and Iraq the one-month forecast rises with
 each new drought, while the six-month forecast moves less, as it should for a quantity that depends
 on rain that has not yet fallen.
+
+## The outlook against what happened
+
+The test years end in December 2024. Vegetation, rainfall and climate for every month since then,
+January 2025 to October 2026, were later computed for the same cells and in the same way as the
+original record (a month recomputed from the archive, June 2024, matches the stored values exactly
+for every variable). The forecast was then run, unchanged, from each month from December 2024 on.
+This is a second test, on 22 months that played no part in any choice; its forecast uses ERA5-Land
+in place of TerraClimate, which scores the same on 2019–2024, and is not recalibrated. Water storage
+after September 2024 is not yet observed in this run and is carried forward by the forecast of the
+storage field.
+
+| Lead | Issue months scored | Drought share | Brier skill | ROC AUC |
+|---|---|---|---|---|
+| 1 month | 22 | 44% | 0.57 | 0.92 |
+| 3 months | 20 | 44% | 0.31 | 0.82 |
+| 6 months | 17 | 43% | 0.18 | 0.74 |
+
+*Forecasts issued December 2024 to the latest month whose outcome is observed
+(`outputs/live/verification.csv`); same reference and definitions as in the test.*
+
+One month ahead the forecast keeps its test skill. Three and six months ahead it loses about a
+quarter and two fifths of it. Two things differ from the test: water storage is not observed in this
+run, and 22 months is a short record, dominated by one recovery.
+
+**Syria.** From the data at the end of December 2024, this run puts 87% of Syria's vegetated cells at
+likely drought in March 2025 (the published run, 85%). In March 2025, 82% of them were in drought.
+The forecast then overshot. Issued in January to March 2025, it expected drought to stay as
+widespread into the summer, but by May and June only a third of the land was still in drought. In autumn 2025 it caught the return of drought (78%
+forecast for November, 79% observed). It did not foresee the recovery of spring 2026: issued in
+December 2025 for March 2026, it gave 71% of the land likely in drought, and 18% was.
+
+*`outputs/live/outlook_country.csv`.*
 
 ## Skill, lead by lead
 
