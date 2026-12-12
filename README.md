@@ -2,6 +2,8 @@
 
 ### Forecasts of agricultural drought one to six months ahead, and warnings before a drought begins, tested on years the models never saw
 
+**Live outlook, renewed every month:** [inesgas.github.io/mena-drought-early-warning](https://inesgas.github.io/mena-drought-early-warning/)
+
 In December 2024, the satellite record already showed that something was badly wrong in Syria.
 Run on the data available at the end of that month, the forecast in this repository puts 85% of the
 country's vegetated land (cropland and rangeland) at likely drought by March 2025. Its national alert
