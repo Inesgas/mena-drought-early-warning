@@ -22,18 +22,19 @@ report agrees with it, and its comparison with the satellite observations of 202
 *The outlook against what happened*.
 
 That is what an early warning is for. A few months of notice let governments, farmers and aid
-agencies act before crops fail and herds are sold off, and acting early is consistently cheaper
-than responding late (Coughlan de Perez et al., 2015). Systems such as FEWS NET have shown for
+agencies act before crops fail and herds are sold off, and acting early is expected to cost less
+than responding late, although the evidence is still being gathered (Coughlan de Perez et al., 2015;
+Guimarães Nobre et al., 2024). Systems such as FEWS NET have shown for
 decades that satellite monitoring can give that notice for food crises (Funk et al., 2019). In the
 Middle East and North Africa, the [MENAdrought](https://menadrought.iwmi.org/) project built a
-composite drought indicator that Jordan, Lebanon and Morocco now produce every month. What the region
-still lacks is a system that forecasts drought on its farmland and rangeland across all countries,
+composite drought indicator that government agencies in Jordan, Lebanon, Morocco and Tunisia now
+produce every month (Bergaoui et al., 2024). What I could not find for the region is a system that forecasts drought on its farmland and rangeland across all countries,
 warns before a drought begins, and tells a forecaster how far to trust it.
 
 This project builds one from 24 years of satellite and climate data, on a grid of 0.25° (about
 25 km), and tests it as strictly as I could. Every score below comes from years the models never
 saw during training, no training example looks into those years, and the same skill is reached with
-inputs published within days of each month's end.
+inputs published within about three weeks of each month's end.
 
 ![Drought outlook issued from December 2024 data](outputs/figures/outlook.png)
 
@@ -45,8 +46,8 @@ Before months that stayed calm, it ran that long only one time in thirty, and on
 
 **They track drought months ahead, and their probabilities can be taken at face value.** One month
 ahead, the forecast removes 60% of the error of a seasonal-average guess; three months ahead, 41%;
-six months ahead, 30%. Recalibrated each year on its own recent record, it is close to perfectly
-reliable: when it says 70%, drought follows about 70% of the time.
+six months ahead, 30%. Recalibrated each year on its own recent record, it was well calibrated on
+the test years: when it said 70%, drought followed about 70% of the time.
 
 **They work a season ahead for the crops.** Issued in February for the decisive March–April window,
 the forecast caught 64% of Morocco's drought seasons since 2003, 78% of Tunisia's and 83% of
@@ -61,16 +62,19 @@ drought, about half of the shortfall is fields that were sown but never harveste
 irrigation keeps vegetation green whatever the weather. Vegetation-based triggers are not the right
 tool for Egypt or Saudi Arabia.
 
-## What is new here
+## What this adds
 
-I checked each part against the published literature and say where it builds on earlier work.
+None of the statistical methods is new. I checked each part against the published literature and
+say where it builds on earlier work.
 
-* **A false-alarm budget that holds when the climate shifts (new for drought warning).** The user
+* **A false-alarm budget that holds when the climate shifts (not found in the drought literature I
+  reviewed).** The user
   sets the false-alarm rate they can afford, and the alert level adjusts month by month to keep it,
   following adaptive conformal inference and its quantile-tracking form (Gibbs and Candès, 2021;
   Angelopoulos et al., 2023). The closest drought work calibrates a warning statistic to a target
   false-alarm rate on past climatology and notes that this fails when seasons shift (Foo and Chang,
-  2026); I found no drought early-warning system that keeps the rate under shift. On 2019–2024 the
+  2026); I found no drought early-warning system that keeps the rate under shift, although adaptive conformal
+  methods are used to control false alarms in other kinds of monitoring. On 2019–2024 the
   adaptive level held the budget where alert levels set on earlier years overshot it by up to 2.3
   times.
 * **A model for the start of a drought, not only its course.** Onset forecasting from vegetation
@@ -79,7 +83,7 @@ I checked each part against the published literature and say where it builds on 
   alerts are judged against calm months as well as against hits, with the alert level set by the
   Peirce skill score on years kept apart for that purpose.
 * **Two tiers of warning.** A single month's alert is a cue to prepare; an alert that holds for two
-  months running is a confirmed warning, with false alarms cut by a third to a half.
+  months running is a confirmed warning, with alerts in calm months cut by 40% to 60%.
 * **Probabilities that stay honest when the climate shifts.** The deployed model is recalibrated each
   year on its own forecasts of the previous three years, as an operator would do. Standard
   recalibration on the validation years made the forecasts worse, because the test years were drier
@@ -208,8 +212,7 @@ calm for half a year, a confirmed warning was on less than 1% of the time.
 An alert level chosen on past years promises a false-alarm rate only if the future resembles the
 past. The test years did not: they were drier than anything in training. An alert level set on
 2016–2018 to give 10% false alarms gave 15% at one month, 12% at three and 17% at six; set for 20%,
-the six-month alert gave 46%. For an agency that has to justify every activation, that gap is the
-difference between a credible system and one that is switched off.
+the six-month alert gave 46%. For an agency that has to justify every activation, that gap matters.
 
 The alert level can instead be updated each month, once the outcome of earlier alerts is known:
 raised a little after too many false alarms, lowered after too few. This is adaptive conformal
@@ -324,7 +327,7 @@ each holds in five years out of six, though the interval for storage just reache
 
 ![How far ahead drought can be forecast](outputs/figures/skill_horizon_map.png)
 
-Of the 3,400 cells that can be scored, 1,651 have useful skill six months ahead, most of them in
+Of the 3,328 cells that can be scored, 1,651 have useful skill six months ahead, most of them in
 Iran, Morocco, Sudan, Algeria and Mauritania.
 
 ## Why 0.25°
@@ -570,6 +573,8 @@ maps where irrigation hides drought and measures how much stored water each drou
   *Scientific Data*, 5, 170191.
 * Angelopoulos, A. N., Candès, E. J., Tibshirani, R. J. (2023). Conformal PID control for time
   series prediction. *Advances in Neural Information Processing Systems*, 36.
+* Bergaoui, K., Fraj, M. B., Fragaszy, S., et al. (2024). Development of a composite drought indicator
+  for operational drought monitoring in the MENA region. *Scientific Reports*, 14, 5414.
 * Barrett, A. B., Duivenvoorden, S., Salakpi, E. E., Muthoka, J. M., Mwangi, J., Oliver, S., Rowhani, P.
   (2020). Forecasting vegetation condition for drought early warning systems in pastoral communities
   in Kenya. *Remote Sensing of Environment*, 248, 111886.
