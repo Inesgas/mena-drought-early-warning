@@ -17,7 +17,8 @@ been downloaded (data/live/grace_podaac_1deg.parquet); otherwise from the stored
     python scripts/live_outlook.py --baseline refit    baseline refitted every year on the years before it
 
 Outputs (outputs/live/): outlook_cells.parquet (from December 2024), outlook_country.csv (from 2019),
-verification.csv, status.json; a baseline variant writes verification_baseline_<name>.csv only.
+verification.csv, status.json, and issued/<month>_country.csv and _cells.parquet, each outlook
+as first issued and never rewritten; a baseline variant writes verification_baseline_<name>.csv only.
 """
 from __future__ import annotations
 
@@ -153,6 +154,17 @@ def main(baseline: str = "extended"):
               "model": "boosted trees with drought memory and storage, ERA5-Land inputs, fitted on 2002-2018, "
                        "recalibrated yearly on its own record"}
     (OUT / "status.json").write_text(json.dumps(status, indent=1))
+
+    # Each new outlook is also kept exactly as issued. Later runs recompute the whole record with
+    # the data then available; the archive is the forecast as it stood on the day, against which
+    # the real-time record is scored.
+    arch = OUT / "issued"; arch.mkdir(exist_ok=True)
+    latest = P.issue.max(); tag = latest.strftime("%Y-%m")
+    if not (arch / f"{tag}_country.csv").exists():
+        today = pd.Timestamp.today().strftime("%Y-%m-%d")
+        C[C.issue == latest].assign(issued_on=today).round(3).to_csv(arch / f"{tag}_country.csv", index=False)
+        P.loc[P.issue == latest, ["cell_id", "lead", "target", "p"]].assign(p=lambda x: x.p.round(3)).to_parquet(
+            arch / f"{tag}_cells.parquet", index=False)
     print(json.dumps(status, indent=1)); print(ver.to_string(index=False))
 
 

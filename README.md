@@ -538,9 +538,10 @@ flows, reservoir levels and groundwater, which the companion study maps.
    that holds.
 2. **Move to provinces.** Sub-national production data would let the harvest model work at the
    scale where aid is targeted.
-3. **Run it live.** With ERA5-Land in place of TerraClimate, every input is available about three
-   weeks after each month. A monthly operational run, with each forecast and alert archived, would
-   build the independent record needed to trust triggers tied to money.
+3. **Build a real-time record.** The outlook now runs every month on ERA5-Land, MODIS, CHIRPS and
+   GRACE-FO, and since the October 2026 edition each outlook is archived exactly as issued
+   (`outputs/live/issued/`). Two to three years of these untouched forecasts will give the
+   independent record needed to trust triggers tied to money.
 4. **Co-design triggers with users,** setting action thresholds from each agency's own costs and
    losses.
 
