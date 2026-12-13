@@ -32,3 +32,10 @@ references:
         given-names: Ines
     doi: 10.5281/zenodo.25136039
     url: "https://github.com/Inesgas/mena-drought-risk-mapping"
+  - type: software
+    title: "Reservoirs of the Middle East and North Africa from space: monthly water-surface area, 2002 to the present"
+    authors:
+      - family-names: Gasmi
+        given-names: Ines
+    doi: 10.5281/zenodo.25163967
+    url: "https://github.com/Inesgas/mena-reservoir-monitor"
