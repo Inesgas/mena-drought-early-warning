@@ -64,15 +64,36 @@ def combined_inputs():
     return grid, qa, era
 
 
-def scores(P: pd.DataFrame, col: str) -> list[dict]:
+def scores(P: pd.DataFrame, col: str, draws: int = 1000, auc_draws: int = 200) -> list[dict]:
+    """Brier skill against climatology and AUC by period and lead, with 90% ranges.
+
+    Cells in the same month share the same weather, so they are not independent cases. The ranges
+    resample whole target months with replacement (a block bootstrap), which keeps that dependence."""
     from sklearn.metrics import brier_score_loss, roc_auc_score
+    rng = np.random.default_rng(1)
     rows = []
     q0 = P.dropna(subset=["observed", "clim"])
     for (period, h), q in q0.groupby([np.where(q0.target.dt.year <= 2024, "2019-2024", "2025 on"), "lead"]):
-        rows.append({"period": period, "lead_months": h, "forecast": col, "issue_months": q.issue.nunique(), "cases": len(q),
-                     "drought_rate": round(q.observed.mean(), 3),
+        m = q.assign(bf=(q[col] - q.observed) ** 2, bc=(q.clim - q.observed) ** 2).groupby("target")[["bf", "bc"]].sum()
+        months = m.index.to_numpy()
+        bss = []
+        for _ in range(draws):
+            i = rng.integers(0, len(m), len(m))
+            bss.append(1 - m.bf.to_numpy()[i].sum() / m.bc.to_numpy()[i].sum())
+        by_month = dict(tuple(q.groupby("target")))
+        auc = []
+        for _ in range(auc_draws if q.observed.nunique() == 2 else 0):
+            pick = rng.choice(months, len(months))
+            b = pd.concat([by_month[t] for t in pick])
+            if b.observed.nunique() == 2:
+                auc.append(roc_auc_score(b.observed, b[col]))
+        rows.append({"period": period, "lead_months": h, "forecast": col, "issue_months": q.issue.nunique(),
+                     "target_months": len(months), "cases": len(q), "drought_rate": round(q.observed.mean(), 3),
                      "bss_vs_climatology": round(1 - brier_score_loss(q.observed, q[col]) / brier_score_loss(q.observed, q.clim), 3),
-                     "auc": round(roc_auc_score(q.observed, q[col]), 3) if q.observed.nunique() == 2 else np.nan})
+                     "bss_90pct_low": round(float(np.percentile(bss, 5)), 3), "bss_90pct_high": round(float(np.percentile(bss, 95)), 3),
+                     "auc": round(roc_auc_score(q.observed, q[col]), 3) if q.observed.nunique() == 2 else np.nan,
+                     "auc_90pct_low": round(float(np.percentile(auc, 5)), 3) if auc else np.nan,
+                     "auc_90pct_high": round(float(np.percentile(auc, 95)), 3) if auc else np.nan})
     return rows
 
 

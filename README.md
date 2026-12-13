@@ -266,16 +266,20 @@ time, on 22 months that played no part in any choice:
 
 | Lead | Brier skill 2019–2024 | Brier skill 2025–26 | ROC AUC 2025–26 |
 |---|---|---|---|
-| 1 month | 0.60 | 0.57 | 0.92 |
-| 3 months | 0.41 | 0.31 | 0.81 |
-| 6 months | 0.30 | 0.22 | 0.76 |
+| 1 month | 0.60 (0.59–0.62) | 0.57 (0.53–0.60) | 0.92 (0.91–0.93) |
+| 3 months | 0.41 (0.39–0.42) | 0.31 (0.25–0.36) | 0.81 (0.80–0.83) |
+| 6 months | 0.30 (0.28–0.31) | 0.22 (0.16–0.28) | 0.76 (0.74–0.78) |
 
 *Targets in 2019–2024 and from January 2025 to the latest observed month
-(`outputs/live/verification.csv`); same reference and definitions as in the test.*
+(`outputs/live/verification.csv`); same reference and definitions as in the test. In brackets, 90%
+ranges from resampling whole target months, since cells in the same month share the same weather;
+consecutive months are also alike, so the true ranges are somewhat wider.*
 
-One month ahead the forecast keeps its skill; three and six months ahead it loses about a quarter
-of it. Twenty-two months is a short record, dominated by one drought and one recovery, so these
-figures carry wide uncertainty.
+One month ahead the forecast keeps its skill: the 2025–26 range overlaps the test years. Three and
+six months ahead it loses about a quarter of it, a drop larger than the ranges. Even the lowest end
+of every range stays well above zero, so at all three leads the outlook beats the usual odds for each
+place and month. Twenty-two months is still a short record, dominated by one drought and one
+recovery.
 
 **Was the baseline to blame?** Drought is measured against each place's greening trend, fitted on
 2001–2015 and extended. By 2026 that line runs eleven years past its data, so two alternatives were
