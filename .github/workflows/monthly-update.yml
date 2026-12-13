@@ -2,7 +2,7 @@ name: Monthly drought update
 
 on:
   schedule:
-    - cron: "17 6 12 * *"   # the 12th of each month, once the previous month's inputs are out
+    - cron: "17 6 12,20,28 * *"   # three tries a month: CHIRPS rainfall, the last input, appears two to three weeks after the month ends
   workflow_dispatch:
     inputs:
       verify_month:
