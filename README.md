@@ -519,6 +519,36 @@ about the coming season, not by the choice of algorithm.
   0.85–0.92; January skill rests mostly on the rain already fallen. Libya has a single loss year, so
   its own score means little.
 
+## Early warning in adaptation and drought governance
+
+Integrated drought management rests on three pillars: monitoring and early warning, impact and risk
+assessment, and mitigation, preparedness and response (WMO and GWP, Integrated Drought Management
+Programme). This project sits in the first pillar and is built to feed the third. An alert is only
+worth something if a plan already says what happens when it switches on, and who pays.
+
+The commitments are in place. Under the Paris Agreement's global goal on adaptation, the UAE
+Framework for Global Climate Resilience asks every Party to have established multi-hazard early
+warning systems, climate information services for risk reduction and systematic observation by 2027
+(decision 2/CMA.5), and the Belém Adaptation Indicators adopted in 2025 will track progress against
+that framework (UNFCCC, 2025). Drought is the hardest hazard to bring into such a system, because
+its warning has to come months before its damage, from signals that build slowly. A forecast with a
+published hit rate, a false-alarm rate held to an agreed budget, and an archive of every outlook as
+issued is the kind of evidence a country can bring to that target and to its national adaptation
+plan.
+
+The global route is slower. The drought framework that UNCCD Parties have negotiated since 2024 was
+not agreed at COP17 in Ulaanbaatar in August 2026 (IISD, 2026). National drought plans therefore
+remain the instrument that turns warning into action, and their triggers are where verified
+performance matters most.
+
+For farming the timing is what counts. In the rain-fed wheat and barley of the Maghreb, Syria and
+northern Iraq, the season is decided by the rain of March and April. A forecast issued in February
+arrives while the decisions that can still change the outcome are open: whether to top-dress
+nitrogen on a crop that may fail, whether to graze it early, when to secure feed for the herds; and
+for governments, the size of cereal import tenders, feed subsidies and the timing of support to
+farmers. The April harvest model then puts a number on the loss, counting the fields that will
+never be harvested, which yield statistics leave out.
+
 ## Recommendations
 
 **For national drought and agriculture services in the Maghreb, Syria and Iraq.** Use the onset
@@ -559,6 +589,9 @@ TerraClimate (Abatzoglou et al., 2018) and GRACE/GRACE-FO, exported from Google 
 0.25° grid; the earlier 1° inputs are kept for comparison. Seasonal forecasts and soil moisture were
 tested using Copernicus Climate Change Service information (ECMWF SEAS5 and ERA5-Land, 2026);
 ERA5-Land also provides the near-real-time version of the inputs. Climate indices are from NOAA.
+MODIS products are cited as Didan (2021) and Friedl and Sulla-Menashe (2022); GRACE is the JPL mascon
+release RL06.3Mv04 (Watkins et al., 2015; Wiese et al., 2023), and GRACE land data are available at
+https://grace.jpl.nasa.gov, supported by the NASA MEaSUREs Program.
 Harvests are the USDA Production, Supply and Distribution estimates, checked against FAOSTAT.
 Inputs, code and outputs are all in this repository. Methods, checks, limits and their basis in the
 literature are in [docs/methods.md](docs/methods.md).
@@ -573,16 +606,20 @@ maps where irrigation hides drought and measures how much stored water each drou
   *Scientific Data*, 5, 170191.
 * Angelopoulos, A. N., Candès, E. J., Tibshirani, R. J. (2023). Conformal PID control for time
   series prediction. *Advances in Neural Information Processing Systems*, 36.
-* Bergaoui, K., Fraj, M. B., Fragaszy, S., et al. (2024). Development of a composite drought indicator
-  for operational drought monitoring in the MENA region. *Scientific Reports*, 14, 5414.
 * Barrett, A. B., Duivenvoorden, S., Salakpi, E. E., Muthoka, J. M., Mwangi, J., Oliver, S., Rowhani, P.
   (2020). Forecasting vegetation condition for drought early warning systems in pastoral communities
   in Kenya. *Remote Sensing of Environment*, 248, 111886.
+* Bergaoui, K., Fraj, M. B., Fragaszy, S., et al. (2024). Development of a composite drought indicator
+  for operational drought monitoring in the MENA region. *Scientific Reports*, 14, 5414.
 * Coughlan de Perez, E., van den Hurk, B., van Aalst, M. K., et al. (2015). Forecast-based
   financing: an approach for catalyzing humanitarian action based on extreme weather and climate
   forecasts. *Natural Hazards and Earth System Sciences*, 15, 895–904.
+* Didan, K. (2021). MODIS/Terra Vegetation Indices 16-Day L3 Global 250m SIN Grid V061 (MOD13Q1) and
+  Monthly L3 Global 1km SIN Grid V061 (MOD13A3). NASA EOSDIS Land Processes DAAC.
 * Foo, H.-M., Chang, Y.-C. I. (2026). Small-area precipitation forecasting and drought–flood early
   warning with reverse-martingale regularized recurrent networks. arXiv:2605.26401.
+* Friedl, M., Sulla-Menashe, D. (2022). MODIS/Terra+Aqua Land Cover Type Yearly L3 Global 500m SIN Grid
+  V061 (MCD12Q1). NASA EOSDIS Land Processes DAAC.
 * Funk, C., Peterson, P., Landsfeld, M., et al. (2015). The climate hazards infrared precipitation
   with stations, a new environmental record for monitoring extremes. *Scientific Data*, 2, 150066.
 * Funk, C., Shukla, S., Thiaw, W. M., et al. (2019). Recognizing the Famine Early Warning Systems
@@ -601,6 +638,8 @@ maps where irrigation hides drought and measures how much stored water each drou
   Meteorological Institute.
 * Hao, Z., Singh, V. P., Xia, Y. (2018). Seasonal drought prediction: advances, challenges, and
   future prospects. *Reviews of Geophysics*, 56, 108–141.
+* IISD (2026). Summary report, 17–28 August 2026: UNCCD COP 17. *Earth Negotiations Bulletin*.
+  https://enb.iisd.org/convention-combat-desertification-unccd-cop17-summary
 * Klisch, A., Atzberger, C. (2016). Operational drought monitoring in Kenya using MODIS NDVI time
   series. *Remote Sensing*, 8(4), 267.
 * Kogan, F. N. (1995). Application of vegetation index and brightness temperature for drought
@@ -616,9 +655,18 @@ maps where irrigation hides drought and measures how much stored water each drou
   453–454.
 * Richardson, D. S. (2000). Skill and relative economic value of the ECMWF ensemble prediction
   system. *Quarterly Journal of the Royal Meteorological Society*, 126.
+* UNFCCC (2023). Decision 2/CMA.5, Global goal on adaptation (UAE Framework for Global Climate
+  Resilience). UNFCCC (2025). Belém Adaptation Indicators, adopted at CMA 7.
 * Vicente-Serrano, S. M., Gouveia, C., Camarero, J. J., et al. (2013). Response of vegetation to
   drought time-scales across global land biomes. *Proceedings of the National Academy of Sciences*,
   110(1), 52–57.
+* Watkins, M. M., Wiese, D. N., Yuan, D.-N., Boening, C., Landerer, F. W. (2015). Improved methods
+  for observing Earth's time variable mass distribution with GRACE using spherical cap mascons.
+  *Journal of Geophysical Research: Solid Earth*, 120, 2648–2671.
+* Wiese, D. N., Yuan, D.-N., Boening, C., Landerer, F. W., Watkins, M. M. (2023). JPL GRACE and GRACE-FO
+  Mascon CRI Filtered, RL06.3Mv04. PO.DAAC. https://doi.org/10.5067/TEMSC-3JC634
+* WMO and GWP. Integrated Drought Management Programme.
+  https://wmo.int/activities/integrated-drought-management-programme-idmp/integrated-drought-management-programme
 
 Further references are listed in [docs/methods.md](docs/methods.md).
 
@@ -634,5 +682,8 @@ The text, figures and derived results are licensed under
 [Creative Commons Attribution 4.0](https://creativecommons.org/licenses/by/4.0/) (see
 [LICENSE-CONTENT.md](LICENSE-CONTENT.md)); the code is under the [MIT licence](LICENSE). Both
 require the copyright notice to be kept. Citation metadata is in [CITATION.cff](CITATION.cff).
+
+Dr. Ines Gasmi works on climate adaptation and resilience, drought management and agricultural
+science, and on turning satellite and climate data into evidence for policy.
 
 Dr. Ines Gasmi · [ines-gasmi.netlify.app](https://ines-gasmi.netlify.app)
