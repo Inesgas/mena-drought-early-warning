@@ -64,8 +64,8 @@ tool for Egypt or Saudi Arabia.
 
 ## What this adds
 
-None of the statistical methods is new. I checked each part against the published literature and
-say where it builds on earlier work.
+None of the statistical methods is new. I checked each part against the published literature,
+including a title-and-abstract search in December 2026, and say where it builds on earlier work.
 
 * **A false-alarm budget that holds when the climate shifts (not found in the drought literature I
   reviewed).** The user
@@ -73,12 +73,16 @@ say where it builds on earlier work.
   following adaptive conformal inference and its quantile-tracking form (Gibbs and Candès, 2021;
   Angelopoulos et al., 2023). The closest drought work calibrates a warning statistic to a target
   false-alarm rate on past climatology and notes that this fails when seasons shift (Foo and Chang,
-  2026); I found no drought early-warning system that keeps the rate under shift, although adaptive conformal
-  methods are used to control false alarms in other kinds of monitoring. On 2019–2024 the
+  2026). A district forecast of vegetation health in Pakistan's Indus Basin recalibrates conformal
+  intervals on the preceding years and sets its warning by the Peirce skill score (Hussain et al.,
+  2026), but does not hold a chosen false-alarm rate. I found no drought early-warning system that
+  keeps the rate under shift, although adaptive conformal methods are used to control false alarms in
+  other kinds of monitoring. On 2019–2024 the
   adaptive level held the budget where alert levels set on earlier years overshot it by up to 2.3
   times.
 * **A model for the start of a drought, not only its course.** Onset forecasting from vegetation
-  condition has been shown in Kenya's pastoral areas (Barrett et al., 2020). Here an onset model
+  condition has been shown in Kenya's pastoral areas (Barrett et al., 2020), and work on finer forecasts
+  of onset across East Africa's pastoral regions is under way (Hopling et al., 2025). Here an onset model
   learns only from land that is still green, across a whole region at 25 km, and its national
   alerts are judged against calm months as well as against hits, with the alert level set by the
   Peirce skill score on years kept apart for that purpose.
@@ -638,6 +642,10 @@ maps where irrigation hides drought and measures how much stored water each drou
   Meteorological Institute.
 * Hao, Z., Singh, V. P., Xia, Y. (2018). Seasonal drought prediction: advances, challenges, and
   future prospects. *Reviews of Geophysics*, 56, 108–141.
+* Hopling, C., Rowhani, P., Muthoka, J. M. et al. (2025). Improving vegetation condition forecasting
+  for drought early warning in East Africa. EGU General Assembly 2025, EGU25-17325.
+* Hussain, A., Zhang, Y., Saleem, M. et al. (2026). Lower agricultural drought predictability in
+  canal-irrigated districts of Pakistan. *Agricultural Water Management*, 110904.
 * IISD (2026). Summary report, 17–28 August 2026: UNCCD COP 17. *Earth Negotiations Bulletin*.
   https://enb.iisd.org/convention-combat-desertification-unccd-cop17-summary
 * Klisch, A., Atzberger, C. (2016). Operational drought monitoring in Kenya using MODIS NDVI time
