@@ -5,8 +5,8 @@
  "storage_source": "JPL RL06.3 CRI mascons, PO.DAAC (whole record)",
  "recalibration": {
   "1": [
-   0.945,
-   -0.044
+   0.941,
+   -0.049
   ],
   "3": [
    1.089,
