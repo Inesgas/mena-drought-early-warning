@@ -74,12 +74,14 @@ def scores(P: pd.DataFrame, col: str, draws: int = 1000, auc_draws: int = 200) -
     rows = []
     q0 = P.dropna(subset=["observed", "clim"])
     for (period, h), q in q0.groupby([np.where(q0.target.dt.year <= 2024, "2019-2024", "2025 on"), "lead"]):
-        m = q.assign(bf=(q[col] - q.observed) ** 2, bc=(q.clim - q.observed) ** 2).groupby("target")[["bf", "bc"]].sum()
+        m = q.assign(bf=(q[col] - q.observed) ** 2, bc=(q.clim - q.observed) ** 2,
+                     br=(q.recent - q.observed) ** 2).groupby("target")[["bf", "bc", "br"]].sum()
         months = m.index.to_numpy()
-        bss = []
+        bss, bssr = [], []
         for _ in range(draws):
             i = rng.integers(0, len(m), len(m))
             bss.append(1 - m.bf.to_numpy()[i].sum() / m.bc.to_numpy()[i].sum())
+            bssr.append(1 - m.bf.to_numpy()[i].sum() / m.br.to_numpy()[i].sum())
         by_month = dict(tuple(q.groupby("target")))
         auc = []
         for _ in range(auc_draws if q.observed.nunique() == 2 else 0):
@@ -91,6 +93,9 @@ def scores(P: pd.DataFrame, col: str, draws: int = 1000, auc_draws: int = 200) -
                      "target_months": len(months), "cases": len(q), "drought_rate": round(q.observed.mean(), 3),
                      "bss_vs_climatology": round(1 - brier_score_loss(q.observed, q[col]) / brier_score_loss(q.observed, q.clim), 3),
                      "bss_90pct_low": round(float(np.percentile(bss, 5)), 3), "bss_90pct_high": round(float(np.percentile(bss, 95)), 3),
+                     "bss_vs_recent": round(1 - brier_score_loss(q.observed, q[col]) / brier_score_loss(q.observed, q.recent), 3),
+                     "bss_recent_90pct_low": round(float(np.percentile(bssr, 5)), 3),
+                     "bss_recent_90pct_high": round(float(np.percentile(bssr, 95)), 3),
                      "auc": round(roc_auc_score(q.observed, q[col]), 3) if q.observed.nunique() == 2 else np.nan,
                      "auc_90pct_low": round(float(np.percentile(auc, 5)), 3) if auc else np.nan,
                      "auc_90pct_high": round(float(np.percentile(auc, 95)), 3) if auc else np.nan})
@@ -108,6 +113,7 @@ def main(baseline: str = "extended"):
 
     import run_forecasts as R          # imported after the environment is set
     from live_inputs import hargreaves, DROPPED
+    from mena_ew import evaluation as ev
     from mena_ew import features as F, gapfill, indices, quality
 
     grid, _ = quality.apply_qa(grid, qa)
@@ -151,6 +157,9 @@ def main(baseline: str = "extended"):
         q["target"] = q.date + pd.DateOffset(months=h)
         q["p_raw"], q["p"] = p[issue], p_cal[issue]
         q["clim"] = pd.MultiIndex.from_arrays([q.cell_id, tm[issue]]).map(clim).to_numpy()
+        # second reference: the cell's own record in the same calendar month over the three previous years
+        rec = ev.recent_frequency(d.cell_id, d.year + (d.month - 1 + h) // 12, tm, y)
+        q["recent"] = np.where(np.isnan(rec[issue]), q["clim"], rec[issue])
         q["observed"] = y[issue].to_numpy()
         rows.append(q.rename(columns={"date": "issue"}))
         print(f"lead {h}: fitted; recalibration slope {cal[h][0]:.2f}, intercept {cal[h][1]:.2f}", flush=True)

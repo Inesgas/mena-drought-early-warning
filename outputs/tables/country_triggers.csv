@@ -105,7 +105,7 @@ lead_months,country,threshold,rule,events,triggers,hit_rate,false_alarm_ratio
 3,Mauritania,0.3,two months running,40,46,0.8,0.3
 3,Mauritania,0.4,single month,40,44,0.82,0.25
 3,Mauritania,0.4,two months running,40,40,0.72,0.28
-3,Mauritania,0.5,single month,40,33,0.65,0.21
+3,Mauritania,0.5,single month,40,32,0.65,0.19
 3,Mauritania,0.5,two months running,40,25,0.5,0.2
 3,Morocco,0.3,single month,69,69,1.0,0.0
 3,Morocco,0.3,two months running,69,68,0.99,0.0
@@ -121,7 +121,7 @@ lead_months,country,threshold,rule,events,triggers,hit_rate,false_alarm_ratio
 3,Saudi Arabia,0.5,two months running,43,8,0.09,0.5
 3,Sudan,0.3,single month,8,32,0.88,0.78
 3,Sudan,0.3,two months running,8,25,0.62,0.8
-3,Sudan,0.4,single month,8,14,0.5,0.71
+3,Sudan,0.4,single month,8,13,0.5,0.69
 3,Sudan,0.4,two months running,8,8,0.38,0.62
 3,Sudan,0.5,single month,8,3,0.12,0.67
 3,Sudan,0.5,two months running,8,2,0.12,0.5

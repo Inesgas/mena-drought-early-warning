@@ -30,7 +30,7 @@ lead_months,irrigation_buffering,model,bss_vs_clim
 3,low,persist,0.273
 3,low,gbm,0.471
 3,low,gbm_memory,0.49
-3,low,gbm_memory_storage,0.516
+3,low,gbm_memory_storage,0.515
 3,low,rf_memory_storage,0.512
 3,low,blend,0.513
 3,low,blend_calibrated,0.526
@@ -39,7 +39,7 @@ lead_months,irrigation_buffering,model,bss_vs_clim
 3,medium,persist,-0.064
 3,medium,gbm,0.308
 3,medium,gbm_memory,0.311
-3,medium,gbm_memory_storage,0.334
+3,medium,gbm_memory_storage,0.335
 3,medium,rf_memory_storage,0.334
 3,medium,blend,0.335
 3,medium,blend_calibrated,0.34
@@ -50,7 +50,7 @@ lead_months,irrigation_buffering,model,bss_vs_clim
 3,high,gbm_memory,0.263
 3,high,gbm_memory_storage,0.276
 3,high,rf_memory_storage,0.273
-3,high,blend,0.274
+3,high,blend,0.275
 3,high,blend_calibrated,0.275
 3,high,best,0.275
 6,low,clim,0.0

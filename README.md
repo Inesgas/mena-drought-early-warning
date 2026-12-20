@@ -44,9 +44,13 @@ inputs published within about three weeks of each month's end.
 months or more before two out of three new droughts, and four months or more before two in five.
 Before months that stayed calm, it ran that long only one time in thirty, and one in sixty.
 
-**They track drought months ahead, and their probabilities can be taken at face value.** One month
-ahead, the forecast removes 60% of the error of a seasonal-average guess; three months ahead, 41%;
-six months ahead, 30%. Recalibrated each year on its own recent record, it was well calibrated on
+**They track drought a month ahead with real skill, and three months ahead with some; their
+probabilities can be taken at face value.** Measured against what a forecaster already knows at issue
+time, each place's drought record in the same month of the past three years, the forecast removes 45%
+of the error one month ahead and 18% three months ahead. Six months ahead it adds almost nothing to
+that record (4%). Against the older seasonal average of 2002–2015 the same forecasts score 60%, 41%
+and 30%, but the test years were drier than any before them, so that reference flatters every lead
+beyond the first. Recalibrated each year on its own recent record, it was well calibrated on
 the test years: when it said 70%, drought followed about 70% of the time.
 
 **They work a season ahead for the crops.** Issued in February for the decisive March–April window,
@@ -58,8 +62,8 @@ grain is in, the model picks out years of 15% or greater wheat and barley losses
 0.89 (0.78 already in January). The key was to measure losses as production, not yield: in a
 drought, about half of the shortfall is fields that were sown but never harvested.
 
-**Their limit is irrigation.** Six months ahead, skill is 0.42 on mostly rain-fed land and 0.17 where
-irrigation keeps vegetation green whatever the weather. Vegetation-based triggers are not the right
+**Their limit is irrigation.** Against the 2002–2015 seasonal average, six-month skill is 0.42 on
+mostly rain-fed land and 0.17 where irrigation keeps vegetation green whatever the weather. Vegetation-based triggers are not the right
 tool for Egypt or Saudi Arabia.
 
 ## What this adds
@@ -123,8 +127,8 @@ The data are split strictly in time. Models learn from 2002–2015. The years 20
 choose between models and settings. The years 2019–2024 are held back for the final test and scored
 once. A six-month forecast issued in October 2015 is about April 2016, so it is not used for
 training: no example the models learn from has its outcome in a later period. A forecast is only
-useful if it beats two simple rivals: the seasonal average, and *persistence*, which assumes next
-month will look like this one.
+useful if it beats simple rivals: the seasonal average, each place's record of the past three years,
+and *persistence*, which assumes next month will look like this one.
 
 ### How the scores are calculated
 
@@ -136,8 +140,11 @@ month will look like this one.
   squared difference between the forecast probability and the outcome (1 or 0). The reference is
   climatology: for each cell and each target calendar month, the share of 2002–2015 years in
   drought. Both are scored on exactly the same cell-months of 2019–2024. A score of 0 means no
-  better than knowing the usual drought frequency of that place and season; persistence is reported
-  beside it as a second, harder reference at one month.
+  better than knowing the usual drought frequency of that place and season. Because the test years
+  were drier than 2002–2015, every score is also given against a second climatology that follows such
+  a shift: the share of the three previous years in which the same cell was in drought in the same
+  calendar month, all of them known when the forecast is issued. Persistence is reported beside both
+  as a third, harder reference at one month.
 * **ROC AUC.** How well the probabilities rank drought months above non-drought months, on the same
   test cell-months (0.5 is chance, 1 is perfect).
 * **The time split.** Training 2002–2015; choice of model, size and blend weight on 2016–2018;
@@ -271,22 +278,23 @@ refitted, and recalibrated each year on its own forecasts of the three previous 
 years it scores the same as the blend reported above; on the months since, it is tested a second
 time, on 22 months that played no part in any choice:
 
-| Lead | Brier skill 2019–2024 | Brier skill 2025–26 | ROC AUC 2025–26 |
-|---|---|---|---|
-| 1 month | 0.60 (0.59–0.62) | 0.57 (0.53–0.60) | 0.92 (0.91–0.93) |
-| 3 months | 0.41 (0.39–0.42) | 0.31 (0.25–0.36) | 0.81 (0.80–0.83) |
-| 6 months | 0.30 (0.28–0.31) | 0.22 (0.16–0.28) | 0.76 (0.74–0.78) |
+| Lead | Against 2002–2015: 2019–2024 | Against 2002–2015: 2025–26 | Against the previous three years: 2019–2024 | Against the previous three years: 2025–26 | ROC AUC 2025–26 |
+|---|---|---|---|---|---|
+| 1 month | 0.60 (0.59–0.62) | 0.57 (0.53–0.60) | 0.45 (0.43–0.48) | 0.34 (0.28–0.38) | 0.92 (0.91–0.93) |
+| 3 months | 0.41 (0.39–0.42) | 0.31 (0.25–0.36) | 0.16 (0.12–0.20) | −0.06 (−0.13 to 0.01) | 0.81 (0.80–0.83) |
+| 6 months | 0.30 (0.28–0.31) | 0.22 (0.16–0.28) | 0.00 (−0.05 to 0.04) | −0.19 (−0.25 to −0.14) | 0.76 (0.74–0.78) |
 
-*Targets in 2019–2024 and from January 2025 to the latest observed month
-(`outputs/live/verification.csv`); same reference and definitions as in the test. In brackets, 90%
-ranges from resampling whole target months, since cells in the same month share the same weather;
-consecutive months are also alike, so the true ranges are somewhat wider.*
+*Brier skill score. Targets in 2019–2024 and from January 2025 to the latest observed month
+(`outputs/live/verification.csv`); same definitions as in the test. The first reference is each
+cell's drought frequency in 2002–2015; the second, each cell's frequency in the same calendar month
+over the three previous years. In brackets, 90% ranges from resampling whole target months, since
+cells in the same month share the same weather; consecutive months are also alike, so the true ranges
+are somewhat wider.*
 
-One month ahead the forecast keeps its skill: the 2025–26 range overlaps the test years. Three and
-six months ahead it loses about a quarter of it, a drop larger than the ranges. Even the lowest end
-of every range stays well above zero, so at all three leads the outlook beats the usual odds for each
-place and month. Twenty-two months is still a short record, dominated by one drought and one
-recovery.
+One month ahead the forecast keeps clear skill under both references: in 2025–26 it still removes a
+third of the error of each place's recent record. Three and six months ahead it beats the 2002–2015
+odds, but not the recent record: in 2025–26 a forecaster who simply used each place's last three years
+would have done as well three months ahead and better six months ahead. Twenty-two months is still a short record, dominated by one drought and one recovery.
 
 **Was the baseline to blame?** Drought is measured against each place's greening trend, fitted on
 2001–2015 and extended. By 2026 that line runs eleven years past its data, so two alternatives were
@@ -308,8 +316,8 @@ it gave 70% of the land likely in drought, and 18% was.
 
 ## Skill, lead by lead
 
-Brier skill score on the test years 2019–2024 (1 is perfect; 0 is no better than the seasonal
-average):
+Brier skill score on the test years 2019–2024 (1 is perfect; 0 is no better than the reference).
+Against each cell's seasonal drought frequency in 2002–2015:
 
 | Lead | Persistence | Logistic regression | Boosted trees | + drought memory | + memory + storage | Random forest | Blend | Blend, recalibrated |
 |---|---|---|---|---|---|---|---|---|
@@ -317,11 +325,26 @@ average):
 | 3 months | 0.06 | 0.32 | 0.36 | 0.38 | 0.40 | 0.40 | 0.40 | **0.41** |
 | 6 months | −0.10 | 0.18 | 0.25 | 0.27 | 0.29 | 0.29 | 0.29 | **0.30** |
 
+Against each cell's drought frequency in the same calendar month over the three previous years, a
+reference that follows the drier climate of the test years and is known when each forecast is issued:
+
+| Lead | Persistence | Logistic regression | Boosted trees | + drought memory | + memory + storage | Random forest | Blend | Blend, recalibrated |
+|---|---|---|---|---|---|---|---|---|
+| 1 month | 0.18 | 0.40 | 0.44 | 0.45 | 0.45 | 0.45 | 0.45 | **0.45** |
+| 3 months | −0.29 | 0.07 | 0.12 | 0.14 | 0.17 | 0.17 | 0.17 | **0.18** |
+| 6 months | −0.50 | −0.12 | −0.03 | −0.00 | 0.02 | 0.02 | 0.02 | **0.04** |
+
+The second table is the fairer measure of what the forecast adds. The recent record alone already
+scores 0.27 against the 2002–2015 frequency at every lead, so much of the apparent skill at three
+and six months in the first table is the shift to a drier climate, which any recent record would
+have caught. One month ahead the forecast is strong under both references; three months ahead it
+adds a modest amount; six months ahead it adds almost nothing.
+
 The forecast used everywhere below is the blend, its weight set on the validation years (60%
 boosted trees one month ahead, 10% three months ahead, the random forest alone at six), then
 recalibrated as described under *Can the probabilities be trusted?* Its ROC AUC is 0.93, 0.86 and
-0.79. Drought memory and water storage add most at three and six months, where persistence is no
-better than guessing the seasonal average. That matches what is known about the region's vegetation,
+0.79. Drought memory and water storage add most at three and six months, under both references
+(three months ahead, 0.12 to 0.17 against the recent record). That matches what is known about the region's vegetation,
 which responds to six to twelve months of water balance rather than to last month's rain
 (Vicente-Serrano et al., 2013). Both gains hold in every test year at three months; at six months
 each holds in five years out of six, though the interval for storage just reaches zero (a gain of
@@ -331,7 +354,7 @@ each holds in five years out of six, though the interval for storage just reache
 
 ![How far ahead drought can be forecast](outputs/figures/skill_horizon_map.png)
 
-Of the 3,328 cells that can be scored, 1,651 have useful skill six months ahead, most of them in
+Of the 3,328 cells that can be scored, 1,651 beat the 2002–2015 seasonal average six months ahead, most of them in
 Iran, Morocco, Sudan, Algeria and Mauritania.
 
 ## Why 0.25°
@@ -514,6 +537,10 @@ about the coming season, not by the choice of algorithm.
 * **Warnings come with false alarms.** A one-month alert is followed by drought about one time in
   three; a confirmed warning, a little under one time in two. They are a signal to prepare, not
   proof.
+* **The reference matters beyond one month.** The test years were drier than 2002–2015, so skill
+  against that period's seasonal average overstates what the forecast adds at three and six months.
+  Against each place's record of the previous three years, skill is 0.45, 0.18 and 0.04 at one,
+  three and six months on the test years, and 0.34, −0.06 and −0.19 in 2025–26.
 * **A short record.** Six test years, with a long Maghreb drought in the middle, and 34 national
   onsets, is a small sample for rare events. Confidence intervals and the 22-season crop-window test
   are reported alongside.

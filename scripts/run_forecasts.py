@@ -237,6 +237,9 @@ def main():
         clim = pd.DataFrame({"cell_id": d.cell_id, "tm": tmonth, "y": y})[tr & m].groupby(["cell_id", "tm"]).y.mean()
         p = {"clim": pd.Series(pd.MultiIndex.from_arrays([d.cell_id, tmonth]).map(clim), index=d.index).fillna(y[tr & m].mean()),
              "persist": (d.vci < THR).astype(float)}
+        # second reference: the cell's record in the same calendar month over the three previous years
+        tyear = d.year + (d.month - 1 + h) // 12
+        p["recent"] = pd.Series(ev.recent_frequency(d.cell_id, tyear, tmonth, y), index=d.index).fillna(p["clim"])
         X = d[F.BASE].fillna(0)
         p["logistic"] = pd.Series(LogisticRegression(max_iter=2000, C=0.5).fit(X[tr & m], y[tr & m]).predict_proba(X)[:, 1], index=d.index)
         sets = {"gbm": F.BASE, "gbm_memory": F.BASE + F.MEMORY}
