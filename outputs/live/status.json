@@ -1,20 +1,20 @@
 {
  "data_to": "2026-11",
  "latest_issue": "2026-11",
- "storage_observed_to": "2026-09",
+ "storage_observed_to": "2026-10",
  "storage_source": "JPL RL06.3 CRI mascons, PO.DAAC (whole record)",
  "recalibration": {
   "1": [
-   0.944,
-   -0.051
+   0.945,
+   -0.044
   ],
   "3": [
-   1.095,
-   -0.074
+   1.089,
+   -0.056
   ],
   "6": [
    1.361,
-   -0.126
+   -0.119
   ]
  },
  "model": "boosted trees with drought memory and storage, ERA5-Land inputs, fitted on 2002-2018, recalibrated yearly on its own record"
