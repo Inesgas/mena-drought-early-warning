@@ -280,9 +280,9 @@ time, on 22 months that played no part in any choice:
 
 | Lead | Against 2002–2015: 2019–2024 | Against 2002–2015: 2025–26 | Against the previous three years: 2019–2024 | Against the previous three years: 2025–26 | ROC AUC 2025–26 |
 |---|---|---|---|---|---|
-| 1 month | 0.60 (0.59–0.62) | 0.57 (0.53–0.60) | 0.45 (0.43–0.48) | 0.34 (0.28–0.38) | 0.92 (0.91–0.93) |
-| 3 months | 0.41 (0.39–0.42) | 0.31 (0.25–0.36) | 0.16 (0.12–0.20) | −0.06 (−0.13 to 0.01) | 0.81 (0.80–0.83) |
-| 6 months | 0.30 (0.28–0.31) | 0.22 (0.16–0.28) | 0.00 (−0.05 to 0.04) | −0.19 (−0.25 to −0.14) | 0.76 (0.74–0.78) |
+| 1 month | 0.60 (0.59–0.62) | 0.56 (0.53–0.59) | 0.45 (0.43–0.48) | 0.34 (0.29–0.39) | 0.92 (0.91–0.93) |
+| 3 months | 0.40 (0.39–0.42) | 0.30 (0.25–0.35) | 0.16 (0.12–0.20) | −0.05 (−0.12 to 0.02) | 0.81 (0.79–0.83) |
+| 6 months | 0.29 (0.28–0.31) | 0.21 (0.15–0.27) | −0.01 (−0.05 to 0.03) | −0.18 (−0.24 to −0.13) | 0.76 (0.73–0.77) |
 
 *Brier skill score. Targets in 2019–2024 and from January 2025 to the latest observed month
 (`outputs/live/verification.csv`); same definitions as in the test. The first reference is each
@@ -540,7 +540,7 @@ about the coming season, not by the choice of algorithm.
 * **The reference matters beyond one month.** The test years were drier than 2002–2015, so skill
   against that period's seasonal average overstates what the forecast adds at three and six months.
   Against each place's record of the previous three years, skill is 0.45, 0.18 and 0.04 at one,
-  three and six months on the test years, and 0.34, −0.06 and −0.19 in 2025–26.
+  three and six months on the test years, and 0.34, −0.05 and −0.18 in 2025–26.
 * **A short record.** Six test years, with a long Maghreb drought in the middle, and 34 national
   onsets, is a small sample for rare events. Confidence intervals and the 22-season crop-window test
   are reported alongside.
