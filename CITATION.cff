@@ -5,6 +5,7 @@ type: software
 authors:
   - family-names: Gasmi
     given-names: Ines
+    orcid: "https://orcid.org/0000-0003-4095-4071"
 doi: 10.5281/zenodo.25136041
 identifiers:
   - type: doi
@@ -13,11 +14,14 @@ identifiers:
   - type: doi
     value: 10.5281/zenodo.25136042
     description: Version 1.0.0
+  - type: doi
+    value: 10.5281/zenodo.25488283
+    description: Version 1.1.0
 repository-code: "https://github.com/Inesgas/mena-drought-early-warning"
 url: "https://github.com/Inesgas/mena-drought-early-warning"
 license: MIT
-date-released: 2026-12-12
-version: 1.0.0
+date-released: 2026-12-21
+version: 1.1.0
 keywords:
   - drought
   - early warning
@@ -30,6 +34,7 @@ references:
     authors:
       - family-names: Gasmi
         given-names: Ines
+        orcid: "https://orcid.org/0000-0003-4095-4071"
     doi: 10.5281/zenodo.25136039
     url: "https://github.com/Inesgas/mena-drought-risk-mapping"
   - type: software
@@ -37,5 +42,6 @@ references:
     authors:
       - family-names: Gasmi
         given-names: Ines
+        orcid: "https://orcid.org/0000-0003-4095-4071"
     doi: 10.5281/zenodo.25163967
     url: "https://github.com/Inesgas/mena-reservoir-monitor"

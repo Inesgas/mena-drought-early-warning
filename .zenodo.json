@@ -4,7 +4,8 @@
  "description": "Forecasts of agricultural drought one to six months ahead on a 0.25° grid for the Middle East and North Africa, warnings before a drought begins, a false-alarm budget that holds under climate shift, harvest-loss forecasts, and a monthly operational outlook tested on 2019–2024 and again from 2025.",
  "creators": [
   {
-   "name": "Gasmi, Ines"
+   "name": "Gasmi, Ines",
+   "orcid": "0000-0003-4095-4071"
   }
  ],
  "keywords": [
